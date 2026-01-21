@@ -43,7 +43,6 @@ const Navbar = () => {
           <a href="#about" className="nav-button" onClick={toggleMenu}>About</a>
           <a href="#skills" className="nav-button" onClick={toggleMenu}>Skills</a>
           <a href="#projects" className="nav-button" onClick={toggleMenu}>Projects</a>
-          <a href="#certificates" className="nav-button" onClick={toggleMenu}>Certificates</a>
           <a href="#contact" className="nav-button" onClick={toggleMenu}>Contact</a>
           
           {/* Resume Button */}

@@ -117,33 +117,6 @@ const Home = () => (
 
     <Projects />
 
-    {/* Certificates Section */}
-    <motion.section 
-      id="certificates" 
-      className="section certificates-section"
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={fadeIn}
-    >
-      <div className="container">
-        <h2 className="section-title certificates-title">My Certificates</h2>
-        <div className="certificates-grid">
-          <div className="certificate-card">
-            <img src="/pictures/responsive-web-design cover.png" alt="Responsive Web Design" className="certificate-image" />
-            <div className="certificate-content">
-              <h3 className="certificate-title">Responsive Web Design</h3>
-              <a href="https://www.freecodecamp.org/certification/andrewyashua/responsive-web-design" className="certificate-link">
-                View Credential
-                <svg className="link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                </svg>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </motion.section>
 
     {/* Contact Section */}
     <motion.section 

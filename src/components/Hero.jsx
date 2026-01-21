@@ -9,9 +9,6 @@ const Hero = () => {
       <div className="container text-center">
         <div className="hero-content">
           <div className="nav-boxes left-nav">
-            <a href="#home" className="nav-button">
-              <i className="fa-solid fa-house-user"></i>
-            </a>
             <a href="#about" className="nav-button">About</a>
             <a href="#skills" className="nav-button">Skills</a>
           </div>
@@ -24,7 +21,6 @@ const Hero = () => {
 
           <div className="nav-boxes right-nav">
             <a href="#projects" className="nav-button">Projects</a>
-            <a href="#certificates" className="nav-button">Certificates</a>
             <a href="#contact" className="nav-button">Contact</a>
           </div>
         </div>

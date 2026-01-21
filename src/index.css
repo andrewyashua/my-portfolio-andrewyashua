@@ -1471,3 +1471,47 @@ body.dark-mode .status-card {
     }
 }
 
+@media (max-width: 768px) {
+  .projects-container {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 1.5rem;
+    padding: 0 1.5rem; /* Padding for start/end */
+    height: auto !important;
+    perspective: none !important; /* Disable 3D */
+    align-items: flex-start; /* Align top */
+  }
+
+  .project-card-wrapper {
+    position: relative !important;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    flex: 0 0 85%; /* Card takes 85% width */
+    scroll-snap-align: center;
+    margin: 0 !important;
+    pointer-events: auto !important;
+  }
+  
+  /* Reset the card size for mobile */
+  .project-card {
+    width: 100% !important; 
+    height: auto !important;
+    min-height: 400px;
+  }
+}
+
+/* 2. Global Typography Polish */
+h1, h2, h3 {
+  letter-spacing: -0.02em; /* Tighter headings look more modern */
+}
+
+/* 3. Hide scrollbar for projects but keep functionality */
+.projects-container::-webkit-scrollbar {
+  display: none;
+}
+.projects-container {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
