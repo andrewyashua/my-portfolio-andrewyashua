@@ -14,7 +14,7 @@
     --gray-50: #f9fafb;
     --gray-100: #f3f4f6;
     --gray-800: #1f2937;
-    --shadow-light: rgba(0, 0, 0, 0.1);
+    --shadow-light: rgba(4, 4, 4, 0.1);
     --shadow-medium: rgba(0, 0, 0, 0.2);
 
     /* Fonts & Typography */
@@ -188,7 +188,7 @@ body {
 
 /* Hero Section */
 .hero-section {
-    background: linear-gradient(to right, var(--primary-indigo), var(--primary-purple));
+    /* background: linear-gradient(to right, var(--primary-indigo), var(--primary-purple)); */
     color: var(--white);
     padding: var(--spacing-20) 0 var(--spacing-32) 0;
     display: flex;
@@ -301,6 +301,7 @@ body {
 }
 
 .hero-title {
+    color: var(--black);
     font-size: var(--font-size-4xl);
     font-weight: var(--font-weight-extrabold);
     line-height: 1.25;
@@ -315,9 +316,19 @@ body {
 }
 
 .hero-subtitle {
+    font-family: 'Pacifico';
+    color: var(--black);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-light);
     margin-bottom: var(--spacing-8);
+}
+
+.hero-subtitle-highlight{
+    text-shadow:
+     1px 1px 0 #000000,  /* bottom-right shadow */
+    -1px 1px 0 #000000,  /* bottom-left shadow */
+     1px -1px 0 #000000, /* top-right shadow */
+    -1px -1px 0 #000000; /* top-left shadow */
 }
 
 @media (min-width: 768px) {
@@ -380,6 +391,14 @@ body {
     animation: fadeInUp 1s ease-out forwards;
     opacity: 0;
     animation-delay: 0.8s;
+}
+
+.hero-subtitle span {
+  transition: color 0.3s ease;
+}
+
+.hero-subtitle span:hover {
+  color: #8b5cf6;        /* subtle hover effect */
 }
 
 
@@ -1515,3 +1534,55 @@ h1, h2, h3 {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.hero-section {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background spinning image */
+.hero-bg-spin {
+  position: absolute;
+  top: 40%;
+  left: 51%;
+  transform: translate(-50%, -50%); /* perfect centering */
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-bg-spin img {
+  width: 1000px;           /* bigger size */
+  max-width: 90vw;         /* responsive on small screens */
+  height: auto;
+  opacity: 0.50;
+  animation: spinSlow 40s linear infinite;
+}
+
+
+
+
+/* Foreground content */
+.hero-foreground {
+  position: relative;
+  z-index: 2;
+}
+
+/* Spin animation */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+.typewriter {
+  color: #a855f7;        /* eye-catching purple */
+  font-weight: 700;
+  font-size: 1.65rem;    /* slightly bigger */
+  line-height: 1.3;
+  
+}
+

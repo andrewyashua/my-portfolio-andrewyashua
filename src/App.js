@@ -54,16 +54,17 @@ const Home = () => (
             <img src="/pictures/bannerpic.jpg" alt="Workspace" className="about-image" />
           </div>
           <div className="about-text">
-            <p className="about-paragraph">
-              Hello! I'm <span className="highlight-text">Andrew Yashua</span>, a Software Developer...
-            </p>
-            <p className="about-paragraph">
-              I began my coding journey in 2024 through FreeCodeCamp...
-            </p>
-            <p>
-              Outside of coding, I enjoy unwinding by playing games...
-            </p>
-          </div>
+  <p className="about-paragraph">
+    Hello! I'm <span className="highlight-text">Andrew Yashua</span>, a Software Developer passionate about building interactive and responsive web applications.
+  </p>
+  <p className="about-paragraph">
+    I began my coding journey in 2024 through FreeCodeCamp, learning front-end development and continuously expanding my skills toward full-stack development.
+  </p>
+  <p className="about-paragraph">
+    Outside of coding, I enjoy reading, solving puzzles, exploring new web technologies, and building small web apps.
+  </p>
+</div>
+
         </div>
       </div>
     </motion.section>
@@ -149,11 +150,30 @@ const Home = () => (
             </div>
           </form>
           <div className="social-links-container">
-            <p>Or connect with me on:</p>
-            <div className="social-links">
-              <a href="#" className="social-link" aria-label="LinkedIn"><i className="fa-brands fa-linkedin"></i></a>
-              <a href="#" className="social-link" aria-label="Github"><i className="fa-brands fa-github"></i></a>
-            </div>
+  <p>Or connect with me on:</p>
+  <div className="social-links">
+    {/* LinkedIn */}
+    <a href="https://www.linkedin.com/in/andrew-yashua-ab3434300" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="LinkedIn">
+      <i className="fa-brands fa-linkedin"></i>
+    </a>
+
+    {/* GitHub */}
+    <a href="https://github.com/andrewyashua" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="GitHub">
+      <i className="fa-brands fa-github"></i>
+    </a>
+
+    {/* Twitter */}
+    <a href="https://x.com/andrewblaq_" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Twitter">
+      <i className="fa-brands fa-twitter"></i>
+    </a>
+
+    {/* Instagram */}
+    <a href="https://www.instagram.com/andrewblaq_/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Instagram">
+      <i className="fa-brands fa-instagram"></i>
+    </a>
+
+  </div>
+
           </div>
         </div>
       </div>

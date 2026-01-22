@@ -27,7 +27,7 @@ const Footer = () => {
         </svg>
       </div>
       <div className="container text-center">
-        <p>&copy; 2025 Andrew Yashua. All rights reserved.</p>
+        <p>&copy; 2026 Andrew Yashua. All rights reserved.</p>
       </div>
     </footer>
   );

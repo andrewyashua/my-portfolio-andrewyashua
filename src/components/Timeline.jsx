@@ -1,7 +1,7 @@
 import React from 'react';
 import { VerticalTimeline, VerticalTimelineElement }  from 'react-vertical-timeline-component';
 import 'react-vertical-timeline-component/style.min.css';
-import { FaGraduationCap, FaBriefcase, FaCode, FaAward, FaExternalLinkAlt } from 'react-icons/fa';
+import { FaGraduationCap, FaBriefcase, FaCode, FaAward, FaLaptopCode,  FaExternalLinkAlt } from 'react-icons/fa';
 
 const Timeline = () => {
   // Common style for consistency
@@ -53,6 +53,10 @@ const Timeline = () => {
   iconStyle={{ background: '#8b5cf6', color: '#fff' }}
   icon={<FaAward />}  
 >
+  {/* Visual Cue that this is a certificate */}
+                <div className="bg-purple-100 text-purple-700 p-2 rounded-full">
+                    <FaAward />
+                </div>
   <h3 className="text-lg font-bold">Responsive Web Design</h3>
   <h4 className="text-sm text-purple-600 font-semibold">FreeCodeCamp Certification</h4>
   <p className="text-gray-600 text-sm">
@@ -72,19 +76,21 @@ const Timeline = () => {
             className="vertical-timeline-element--education"
             contentStyle={{...contentStyle, borderTop: '4px solid #8b5cf6'}}
             contentArrowStyle={arrowStyle}
-            date="2024"
+            date="2025"
             iconStyle={{ background: '#8b5cf6', color: '#fff' }}
             icon={<FaAward />}
           >
+
+            {/* Visual Cue that this is a certificate */}
+                <div className="bg-purple-100 text-purple-700 p-2 rounded-full">
+                    <FaAward />
+                </div>
             <div className="flex justify-between items-start">
                 <div>
                     <h3 className="text-lg font-bold">Front End Development Libraries</h3>
                     <h4 className="text-sm text-purple-600 font-semibold">FreeCodeCamp Certification</h4>
                 </div>
-                {/* Visual Cue that this is a certificate */}
-                <div className="bg-purple-100 text-purple-700 p-2 rounded-full">
-                    <FaAward />
-                </div>
+                
             </div>
             <p className="text-gray-600 text-sm mt-2">
               Mastered React, Redux, Sass, and Bootstrap. Built 5 major projects to verify skills.
@@ -106,6 +112,7 @@ const Timeline = () => {
             iconStyle={{ background: '#8b5cf6', color: '#fff' }}
             icon={<FaAward />}
           >
+            
             <h3 className="text-lg font-bold">JavaScript Algorithms & Data Structures</h3>
             <h4 className="text-sm text-purple-600 font-semibold">FreeCodeCamp Certification</h4>
             <p className="text-gray-600 text-sm">
@@ -124,22 +131,35 @@ const Timeline = () => {
             className="vertical-timeline-element--education"
             contentStyle={{...contentStyle, borderTop: '4px solid #ec4899'}}
             contentArrowStyle={arrowStyle}
-            date="2020 - 2024"
+            date="2026 - present"
             iconStyle={{ background: '#ec4899', color: '#fff' }}
             icon={<FaGraduationCap />}
           >
             <h3 className="text-lg font-bold">Education & Learning</h3>
 <h4 className="text-sm text-pink-600 font-semibold">Software Development Path</h4>
 <p className="text-gray-600 text-sm">
-  Actively learning web and software development through coding projects, tutorials, and practical experience.
+  Expanding from front-end to full-stack by learning Node.js, Express, and databases, 
+  while continuing to build responsive React interfaces.
 </p>
 
           </VerticalTimelineElement>
 
           <VerticalTimelineElement
-            iconStyle={{ background: '#10b981', color: '#fff' }}
-            icon={<FaBriefcase />}
-          />
+  className="vertical-timeline-element--work"
+  contentStyle={{ ...contentStyle, borderTop: '4px solid #6366f1' }}  /* Purple accent */
+  contentArrowStyle={arrowStyle}
+  date="2026 - Present"
+  iconStyle={{ background: '#6366f1', color: '#fff' }}
+  icon={<FaLaptopCode />}  /* Front-end related icon */
+>
+  <h3 className="text-lg font-bold">Front-End Developer</h3>
+  <h4 className="text-sm text-purple-500 font-semibold">React & Modern Web</h4>
+  <p className="text-gray-600 text-sm">
+    Designing and building responsive, interactive user interfaces using React, Tailwind CSS, and JavaScript.
+    Focused on creating smooth user experiences and pixel-perfect designs.
+  </p>
+</VerticalTimelineElement>
+
         </VerticalTimeline>
       </div>
     </section>
