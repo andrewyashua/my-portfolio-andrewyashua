@@ -1,7 +1,7 @@
 import React from 'react';
 import { VerticalTimeline, VerticalTimelineElement }  from 'react-vertical-timeline-component';
 import 'react-vertical-timeline-component/style.min.css';
-import { FaGraduationCap, FaBriefcase, FaCode, FaAward, FaLaptopCode,  FaExternalLinkAlt } from 'react-icons/fa';
+import { FaGraduationCap, FaCode, FaAward, FaLaptopCode,  FaExternalLinkAlt } from 'react-icons/fa';
 
 const Timeline = () => {
   // Common style for consistency
