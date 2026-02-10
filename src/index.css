@@ -1,9 +1,9 @@
 :root {
     /* Colors */
     --primary-indigo: #4f46e5;
-    --primary-purple: #8b5cf6;
+    --primary-brown: #8b5e3c;
     --hover-indigo: #4338ca;
-    --hover-purple: #c084fc;
+    --hover-brown: #a47148;
     --light-indigo: #eef2ff;
 
     --text-dark: #1f2937;
@@ -16,6 +16,8 @@
     --gray-800: #1f2937;
     --shadow-light: rgba(4, 4, 4, 0.1);
     --shadow-medium: rgba(0, 0, 0, 0.2);
+}
+
 
     /* Fonts & Typography */
     --font-family-inter: 'Inter', sans-serif;
