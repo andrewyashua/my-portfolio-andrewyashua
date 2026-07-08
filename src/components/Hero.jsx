@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import Typewriter from 'typewriter-effect';
-import { FaLinkedin, FaGithub, FaTwitter, FaInstagram, FaArrowRight, FaDownload } from 'react-icons/fa';
+import { FaLinkedin, FaGithub, FaTwitter, FaInstagram, FaArrowRight, FaDownload, FaReact, FaNodeJs } from 'react-icons/fa';
+import { SiTypescript, SiNextdotjs } from 'react-icons/si';
 import { motion } from 'framer-motion';
 
 const SOCIALS = [
@@ -114,8 +115,14 @@ const Hero = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.15, ease: 'easeOut' }}
           >
+            {/* Orbiting Tech Icons */}
+            <div className="orbit-item item-react" title="React"><FaReact /></div>
+            <div className="orbit-item item-ts" title="TypeScript"><SiTypescript /></div>
+            <div className="orbit-item item-next" title="Next.js"><SiNextdotjs /></div>
+            <div className="orbit-item item-node" title="Node.js"><FaNodeJs /></div>
+
             <img
-              src="/pictures/pp2.jpeg"
+              src="/pictures/profile.png"
               alt="Andrew Yashua"
               className="profile-picture"
             />
