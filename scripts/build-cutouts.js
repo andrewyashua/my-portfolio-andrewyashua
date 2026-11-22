@@ -16,7 +16,12 @@ async function buildCutouts() {
     fs.mkdirSync(outputDir, { recursive: true });
   }
 
-  const files = fs.readdirSync(inputDir).filter(f => !f.startsWith('.')).sort();
+  // Only read real cutout files, ignore dotfiles, subdirectories or comic-mockup
+  const files = fs
+    .readdirSync(inputDir)
+    .filter(f => !f.startsWith('.') && /\.(png|webp)$/i.test(f))
+    .sort();
+
   console.log(`Found ${files.length} cutout files:`, files);
 
   const cutoutsData = [];
@@ -39,7 +44,7 @@ async function buildCutouts() {
 
     console.log(`\nProcessing ${id} (${filename})...`);
 
-    // Check metadata and alpha
+    // Verify alpha
     const initialMeta = await sharp(srcPath).metadata();
     if (!initialMeta.hasAlpha) {
       console.warn(`WARNING: ${filename} does NOT have an alpha channel!`);
@@ -65,7 +70,7 @@ async function buildCutouts() {
       .toBuffer({ resolveWithObject: true });
 
     // 3. Add padding around image so border doesn't clip
-    const pad = 16;
+    const pad = 20;
     const padded = await sharp(resized.data)
       .extend({
         top: pad,
@@ -77,29 +82,28 @@ async function buildCutouts() {
       .png()
       .toBuffer({ resolveWithObject: true });
 
+    const { width, height } = padded.info;
+
     // 4. Extract alpha, dilate with blur + threshold to create ~6px white sticker border
-    const alphaChannel = await sharp(padded.data)
+    const rawAlpha = await sharp(padded.data)
       .extractChannel(3)
-      .toColourspace('b-w')
-      .toBuffer();
-
-    // Blur sigma ~ 3.5 spreads ~7px; threshold at 15 gives smooth solid ~6px dilation
-    const dilatedAlpha = await sharp(alphaChannel)
       .blur(3.5)
-      .threshold(15)
-      .toColourspace('b-w')
+      .threshold(10)
+      .raw()
       .toBuffer();
 
-    // Solid white base
-    const whiteBase = await sharp({
-      create: {
-        width: padded.info.width,
-        height: padded.info.height,
-        channels: 4,
-        background: { r: 255, g: 255, b: 255, alpha: 1 }
-      }
+    // 5. Build RGBA white silhouette mask (transparent where alpha == 0, pure white where dilated)
+    const whiteSilhouette = Buffer.alloc(width * height * 4);
+    for (let p = 0; p < width * height; p++) {
+      whiteSilhouette[p * 4 + 0] = 255;
+      whiteSilhouette[p * 4 + 1] = 255;
+      whiteSilhouette[p * 4 + 2] = 255;
+      whiteSilhouette[p * 4 + 3] = rawAlpha[p];
+    }
+
+    const whiteBase = await sharp(whiteSilhouette, {
+      raw: { width, height, channels: 4 }
     })
-      .joinChannel(dilatedAlpha)
       .png()
       .toBuffer();
 
@@ -111,6 +115,21 @@ async function buildCutouts() {
 
     const finalW = sticker1000.info.width;
     const finalH = sticker1000.info.height;
+
+    // Verify 4 corners are 100% transparent
+    const rawCheck = await sharp(sticker1000.data).raw().toBuffer({ resolveWithObject: true });
+    const cornerAlphas = [
+      rawCheck.data[0 * 4 + 3], // top-left
+      rawCheck.data[(finalW - 1) * 4 + 3], // top-right
+      rawCheck.data[((finalH - 1) * finalW) * 4 + 3], // bottom-left
+      rawCheck.data[((finalH - 1) * finalW + (finalW - 1)) * 4 + 3] // bottom-right
+    ];
+    const allCornersTransparent = cornerAlphas.every(a => a === 0);
+    if (!allCornersTransparent) {
+      console.warn(`  WARNING: Not all corners transparent on ${id}! Alphas:`, cornerAlphas);
+    } else {
+      console.log(`  All 4 corners verified fully transparent.`);
+    }
 
     // Export 1000px (desktop)
     const webp1000Path = path.join(outputDir, `${id}.webp`);
@@ -147,25 +166,33 @@ async function buildCutouts() {
       height: finalH,
       mobileWidth: mobileW,
       mobileHeight: mobileH,
-      alt: `Andrew Yashua sticker ${id} (TODO: placeholder)`,
+      alt: `Andrew Yashua sticker ${id}`,
       pose: poseDescriptions[i] || `pose-${i + 1}`
     });
   }
 
-  // Ensure src/data directory exists
-  const srcDataDir = path.dirname(dataFile);
-  if (!fs.existsSync(srcDataDir)) {
-    fs.mkdirSync(srcDataDir, { recursive: true });
+  // Create test composite over magenta for verification
+  if (files.length > 0) {
+    const testPath = path.join(outputDir, 'cutout-01.png');
+    if (fs.existsSync(testPath)) {
+      const meta = await sharp(testPath).metadata();
+      await sharp({
+        create: {
+          width: meta.width,
+          height: meta.height,
+          channels: 3,
+          background: { r: 255, g: 0, b: 255 }
+        }
+      })
+        .composite([{ input: testPath, blend: 'over' }])
+        .png()
+        .toFile(path.join(outputDir, 'test-cutout-magenta.png'));
+      console.log('Saved test composite over magenta to public/images/cutouts/test-cutout-magenta.png');
+    }
   }
 
   fs.writeFileSync(dataFile, JSON.stringify(cutoutsData, null, 2), 'utf8');
   console.log(`\nWrote metadata for ${cutoutsData.length} cutouts to ${dataFile}`);
-
-  if (noAlphaFiles.length > 0) {
-    console.warn(`Files without alpha channel: ${noAlphaFiles.join(', ')}`);
-  } else {
-    console.log('All cutout files have a verified alpha channel.');
-  }
 
   return { total: cutoutsData.length, noAlphaFiles };
 }
