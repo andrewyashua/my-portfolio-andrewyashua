@@ -1,4 +1,7 @@
 import React from 'react';
+import TornPaper from './TornPaper';
+import Sticker from './Sticker';
+import { SquiggleUnderline } from './Doodles';
 
 const ESSAYS = [
   {
@@ -40,16 +43,26 @@ const Journal = () => {
       <div className="comic-section-header">
         <span className="cap">Issue #04</span>
         <h2 className="comic-section-title font-comic">THE JOURNAL</h2>
+        <SquiggleUnderline color="var(--accent)" className="comic-journal-squiggle" />
         <span className="cap comic-journal-header-right">
           Andrew's Journal / Reality &amp; Time
         </span>
+        {/* Journal Thought Cutout Sticker (Cutout-07, 220px tall) */}
+        <div className="comic-journal-header-sticker-wrap" aria-hidden="true">
+          <Sticker placement="journal-heading" />
+        </div>
       </div>
 
       {/* 3-Column Paper Cards Grid */}
       <div className="comic-journal-grid">
-        {ESSAYS.map((essay) => (
-          <article
+        {ESSAYS.map((essay, idx) => (
+          <TornPaper
             key={essay.title}
+            seed={`journal-card-${idx}`}
+            sides={['top', 'right', 'bottom', 'left']}
+            amplitude={6}
+            tape={true}
+            tapeCorner={idx % 2 === 0 ? 'top-right' : 'top-left'}
             className={`comic-journal-card ${essay.bg}`}
             style={{ transform: `rotate(${essay.rot})` }}
           >
@@ -69,7 +82,7 @@ const Journal = () => {
             >
               Read on Substack →
             </a>
-          </article>
+          </TornPaper>
         ))}
       </div>
     </section>

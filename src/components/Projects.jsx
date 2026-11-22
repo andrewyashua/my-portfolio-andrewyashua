@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FaExternalLinkAlt, FaGithub, FaTimes } from 'react-icons/fa';
+import TornPaper from './TornPaper';
+import Sticker from './Sticker';
+import { SquiggleUnderline } from './Doodles';
 
 /* =========================================================================
    1. PRIMARY SHOWCASE PROJECTS (CASES #01 - #04)
@@ -77,7 +80,7 @@ const REEL_PROJECTS = [
     demoCaption: '[TODO: Replace with WikiScribe diff analyzer screenshot / demo]',
     colSpan: 'span-5',
     rotation: '0.6deg',
-    burst: { text: 'POW!', position: { left: '-40px', bottom: '150px' }, rot: '-10deg', size: '120px', fontSize: '28px' },
+    burst: { text: 'POW!', position: { right: '-35px', top: '-40px' }, rot: '8deg', size: '120px', fontSize: '28px' },
   },
   {
     id: 'verifi',
@@ -168,106 +171,125 @@ const PILE_PROJECTS = [
 ];
 
 // Helper to render individual Project Comic Card with interactive tabs
-const ComicWorkCard = ({ project }) => {
+const ComicWorkCard = ({ project, index }) => {
   const [activeTab, setActiveTab] = useState('brief');
   const isDev = process.env.NODE_ENV === 'development';
 
   return (
-    <article
-      className={`comic-work-card ${project.colSpan}`}
-      style={{ transform: `rotate(${project.rotation})` }}
-    >
-      {/* Burst Callout */}
-      {project.burst && (
-        <div
-          className="burst pulse"
-          aria-hidden="true"
-          style={{
-            ...project.burst.position,
-            width: project.burst.size,
-            height: project.burst.size,
-            transform: `rotate(${project.burst.rot})`,
-          }}
-        >
-          <div className="burst-in" style={{ fontSize: project.burst.fontSize }}>
-            {project.burst.text}
+    <div className={`comic-work-card-outer ${project.colSpan}`}>
+      <TornPaper
+        seed={`work-card-${project.id}`}
+        sides={['top', 'right', 'bottom', 'left']}
+        amplitude={7}
+        tape={true}
+        tapeCorner={index % 2 === 0 ? 'top-right' : 'top-left'}
+        className="comic-work-card"
+        style={{ transform: `rotate(${project.rotation})` }}
+      >
+        {/* Burst Callout */}
+        {project.burst && (
+          <div
+            className="burst pulse boiling-line"
+            aria-hidden="true"
+            style={{
+              ...project.burst.position,
+              width: project.burst.size,
+              height: project.burst.size,
+              transform: `rotate(${project.burst.rot})`,
+            }}
+          >
+            <div className="burst-in" style={{ fontSize: project.burst.fontSize }}>
+              {project.burst.text}
+            </div>
           </div>
+        )}
+
+        {/* Card Header */}
+        <div className="comic-work-card-header">
+          <span className="cap">{project.caseNum}</span>
+          <span className="comic-card-role font-mono">{project.role}</span>
+        </div>
+
+        {/* Visual / Screenshot Box with Halftone Dot Backdrop */}
+        <div className="comic-card-img-wrap">
+          <picture>
+            <source srcSet={project.screenshotWebp} type="image/webp" />
+            <img
+              src={project.screenshot}
+              alt={project.title}
+              className="comic-card-img"
+              loading="lazy"
+            />
+          </picture>
+          {isDev && project.demoCaption && (
+            <span className="comic-card-todo font-mono">{project.demoCaption}</span>
+          )}
+        </div>
+
+        {/* Title & One-liner Outcome */}
+        <h3 className="comic-card-title font-comic">{project.title}</h3>
+        <p className="comic-card-outcome">{project.outcome}</p>
+
+        {/* Tech Chips */}
+        <div className="comic-card-tags">
+          {project.tags.map((tag) => (
+            <span key={tag} className="comic-tag-chip font-mono">
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        {/* Tabs: Brief // Built // Result */}
+        <div className="comic-tabs-nav font-head">
+          {['brief', 'built', 'result'].map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              className={`comic-tab-btn ${activeTab === tab ? 'active' : ''}`}
+              onClick={() => setActiveTab(tab)}
+            >
+              {tab.toUpperCase()}
+            </button>
+          ))}
+        </div>
+
+        <div className="comic-tab-content font-mono">
+          <p>{project.tabs[activeTab]}</p>
+        </div>
+
+        {/* Action Links */}
+        <div className="comic-card-actions">
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="comic-read-link font-head"
+          >
+            Read the issue →
+          </a>
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="comic-code-link font-head"
+          >
+            Source Code <FaGithub style={{ marginLeft: '4px' }} />
+          </a>
+        </div>
+      </TornPaper>
+
+      {/* Card corner stickers (Card 0 gets cutout-03, Card 1 RAMPANT gets cutout-06) */}
+      {index === 0 && (
+        <div className="comic-work-corner-sticker-1" aria-hidden="true">
+          <Sticker placement="work-card-corner-1" />
         </div>
       )}
-
-      {/* Card Header */}
-      <div className="comic-work-card-header">
-        <span className="cap">{project.caseNum}</span>
-        <span className="comic-card-role font-mono">{project.role}</span>
-      </div>
-
-      {/* Visual / Screenshot Box with Halftone Dot Backdrop */}
-      <div className="comic-card-img-wrap">
-        <picture>
-          <source srcSet={project.screenshotWebp} type="image/webp" />
-          <img
-            src={project.screenshot}
-            alt={project.title}
-            className="comic-card-img"
-            loading="lazy"
-          />
-        </picture>
-        {isDev && project.demoCaption && (
-          <span className="comic-card-todo font-mono">{project.demoCaption}</span>
-        )}
-      </div>
-
-      {/* Title & One-liner Outcome */}
-      <h3 className="comic-card-title font-comic">{project.title}</h3>
-      <p className="comic-card-outcome">{project.outcome}</p>
-
-      {/* Tech Chips */}
-      <div className="comic-card-tags">
-        {project.tags.map((tag) => (
-          <span key={tag} className="comic-tag-chip font-mono">
-            {tag}
-          </span>
-        ))}
-      </div>
-
-      {/* Tabs: Brief // Built // Result */}
-      <div className="comic-tabs-nav font-head">
-        {['brief', 'built', 'result'].map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            className={`comic-tab-btn ${activeTab === tab ? 'active' : ''}`}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab.toUpperCase()}
-          </button>
-        ))}
-      </div>
-
-      <div className="comic-tab-content font-mono">
-        <p>{project.tabs[activeTab]}</p>
-      </div>
-
-      {/* Action Links */}
-      <div className="comic-card-actions">
-        <a
-          href={project.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="comic-read-link font-head"
-        >
-          Read the issue →
-        </a>
-        <a
-          href={project.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="comic-code-link font-head"
-        >
-          Source Code <FaGithub style={{ marginLeft: '4px' }} />
-        </a>
-      </div>
-    </article>
+      {index === 1 && (
+        <div className="comic-work-corner-sticker-2" aria-hidden="true">
+          <Sticker placement="work-card-corner-2" />
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -296,31 +318,40 @@ const Projects = () => {
     <section id="work" className="comic-work-section" data-theme="work">
       {/* Header: Exact reference styling */}
       <div className="comic-section-header">
-        <span className="cap">Issue #02</span>
-        <h2 className="comic-section-title font-comic">THE WORK</h2>
+        <div className="comic-work-header-left">
+          <span className="cap">Issue #02</span>
+          <div className="comic-work-title-sticker-row">
+            <h2 className="comic-section-title font-comic">THE WORK</h2>
+            {/* Work Heading Cutout Sticker (Cutout-02, 240px tall) standing beside title */}
+            <div className="comic-work-header-sticker-wrap">
+              <Sticker placement="work-heading" />
+            </div>
+          </div>
+          <SquiggleUnderline color="var(--accent)" className="comic-work-squiggle" />
+        </div>
 
-        {/* Header Hand Stickers and ZAP Burst */}
-        <img
-          src="/images/hand-human.png"
-          alt=""
-          className="die-cut-sticker comic-work-header-hand-human"
-          aria-hidden="true"
-        />
-        <img
-          src="/images/hand-robot.png"
-          alt=""
-          className="die-cut-sticker comic-work-header-hand-robot"
-          aria-hidden="true"
-        />
-        <div className="burst pulse comic-work-header-burst" aria-hidden="true">
-          <div className="burst-in">ZAP!</div>
+        {/* Header Hand Stickers and ZAP Burst on the right */}
+        <div className="comic-work-header-hands-group" aria-hidden="true">
+          <img
+            src="/images/hand-human.png"
+            alt=""
+            className="die-cut-sticker comic-work-header-hand-human"
+          />
+          <img
+            src="/images/hand-robot.png"
+            alt=""
+            className="die-cut-sticker comic-work-header-hand-robot"
+          />
+          <div className="burst pulse comic-work-header-burst boiling-line">
+            <div className="burst-in">ZAP!</div>
+          </div>
         </div>
       </div>
 
       {/* Staggered Grid of 4 Core Projects */}
       <div className="comic-work-grid">
-        {REEL_PROJECTS.map((project) => (
-          <ComicWorkCard key={project.id} project={project} />
+        {REEL_PROJECTS.map((project, idx) => (
+          <ComicWorkCard key={project.id} project={project} index={idx} />
         ))}
       </div>
 
@@ -336,8 +367,11 @@ const Projects = () => {
 
         <div className="comic-pile-grid">
           {PILE_PROJECTS.map((item) => (
-            <div
+            <TornPaper
               key={item.title}
+              seed={`pile-${item.title}`}
+              sides={['top', 'bottom']}
+              amplitude={5}
               className="comic-pile-card"
               role="button"
               tabIndex={0}
@@ -372,7 +406,7 @@ const Projects = () => {
                   ))}
                 </div>
               </div>
-            </div>
+            </TornPaper>
           ))}
         </div>
       </div>

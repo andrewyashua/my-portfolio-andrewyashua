@@ -1,0 +1,102 @@
+[
+  {
+    "id": "hero-headline",
+    "cutoutId": "cutout-04",
+    "section": "hero",
+    "side": "right",
+    "size": 340,
+    "rotate": -3,
+    "anchor": "headline",
+    "alt": "Andrew seated founder pose sticker cutout"
+  },
+  {
+    "id": "hero-ref-portrait",
+    "cutoutId": "portrait-cutout",
+    "section": "hero",
+    "side": "center",
+    "size": 150,
+    "rotate": 4,
+    "anchor": "hero-card",
+    "alt": "Andrew portrait cutout badge"
+  },
+  {
+    "id": "work-heading",
+    "cutoutId": "cutout-02",
+    "section": "work",
+    "side": "right",
+    "size": 240,
+    "rotate": 4,
+    "anchor": "heading",
+    "alt": "Andrew confident cap pose sticker cutout"
+  },
+  {
+    "id": "work-card-corner-1",
+    "cutoutId": "cutout-03",
+    "section": "work",
+    "side": "top-right",
+    "size": 180,
+    "rotate": -5,
+    "anchor": "card-0",
+    "alt": "Andrew turning with OK sign sticker cutout"
+  },
+  {
+    "id": "work-card-corner-2",
+    "cutoutId": "cutout-06",
+    "section": "work",
+    "side": "bottom-left",
+    "size": 180,
+    "rotate": 6,
+    "anchor": "card-2",
+    "alt": "Andrew contemplation sitting pose sticker cutout"
+  },
+  {
+    "id": "divider-peeker",
+    "cutoutId": "cutout-07",
+    "section": "divider",
+    "side": "right",
+    "size": 210,
+    "rotate": -2,
+    "anchor": "divider-work",
+    "alt": "Andrew peeking over torn paper section divider"
+  },
+  {
+    "id": "about-hands-over-face",
+    "cutoutId": "portrait-cutout",
+    "section": "about",
+    "side": "right",
+    "size": 260,
+    "rotate": -2,
+    "anchor": "owl-portrait",
+    "alt": "Andy with hands over his face standing cutout sticker"
+  },
+  {
+    "id": "about-timeline",
+    "cutoutId": "cutout-05",
+    "section": "about",
+    "side": "left",
+    "size": 270,
+    "rotate": 3,
+    "anchor": "timeline",
+    "alt": "Andrew standing action stance sticker cutout"
+  },
+  {
+    "id": "journal-heading",
+    "cutoutId": "cutout-07",
+    "section": "journal",
+    "side": "right",
+    "size": 220,
+    "rotate": -3,
+    "anchor": "journal-heading",
+    "alt": "Andrew journal thought cutout sticker"
+  },
+  {
+    "id": "footer-main",
+    "cutoutId": "cutout-01",
+    "section": "footer",
+    "side": "right",
+    "size": 360,
+    "rotate": 2,
+    "anchor": "footer-right",
+    "alt": "Andrew beside car standing sticker cutout"
+  }
+]

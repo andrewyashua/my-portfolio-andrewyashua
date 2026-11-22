@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import SpotifyWidget from './SpotifyWidget';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -35,9 +34,6 @@ const Navbar = () => {
         >
           <span>Resume</span>
         </a>
-        <div className="comic-header-spotify">
-          <SpotifyWidget variant="comic-chip" />
-        </div>
       </nav>
 
       {/* Mobile Menu Toggle */}

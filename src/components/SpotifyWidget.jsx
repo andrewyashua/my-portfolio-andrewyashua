@@ -63,6 +63,13 @@ const SpotifyWidget = ({ variant = 'default' }) => {
   if (variant === 'comic-bar') {
     return (
       <div className="comic-spotify-bar">
+        {data.albumArtUrl ? (
+          <img
+            src={data.albumArtUrl}
+            alt={data.trackName}
+            className="comic-footer-spotify-art"
+          />
+        ) : null}
         <div className="comic-eq-bars" aria-hidden="true">
           <span className="bar" style={{ background: 'var(--accent)' }} />
           <span className="bar" style={{ background: 'var(--accent)', animationDelay: '-0.4s' }} />

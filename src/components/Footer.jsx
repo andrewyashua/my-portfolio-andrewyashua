@@ -1,15 +1,34 @@
 import React from 'react';
 import SpotifyWidget from './SpotifyWidget';
+import Sticker from './Sticker';
 
 const Footer = () => {
   return (
     <footer id="footer" className="comic-footer" data-theme="footer" aria-label="Site footer">
       <div className="comic-footer-container">
-        {/* Massive Bangers "TO BE CONTINUED..." Header with Red Hard Shadow */}
-        <h2 className="comic-footer-tbc-title font-comic">
-          <span className="comic-tbc-line">TO BE</span>
-          <span className="comic-tbc-line">CONTINUED...</span>
-        </h2>
+        {/* Top Row: Title on Left, Character + Bubble on Right */}
+        <div className="comic-footer-top-row">
+          <h2 className="comic-footer-tbc-title font-comic">
+            <span className="comic-tbc-line">TO BE</span>
+            <span className="comic-tbc-line">CONTINUED...</span>
+          </h2>
+
+          <div className="comic-footer-character-col">
+            {/* Speech bubble positioned completely outside sticker head */}
+            <div className="bubble comic-footer-bubble boiling-line" aria-hidden="true">
+              <span>see you next issue!</span>
+              <div className="tail comic-footer-tail" />
+            </div>
+
+            {/* Real Cutout Sticker: Cutout-01 (Rolls Royce car cutout, 360px tall) */}
+            <div className="comic-footer-sticker-wrap">
+              <Sticker
+                placement="footer-main"
+                className="comic-footer-sticker"
+              />
+            </div>
+          </div>
+        </div>
 
         {/* 3 Main Social Comic Buttons */}
         <div className="comic-footer-social-row">
@@ -64,22 +83,6 @@ const Footer = () => {
         <p className="comic-footer-copy font-mono">
           © {new Date().getFullYear()} ANDREW YASHUA / ABUJA, NG — ALL RIGHTS RESERVED
         </p>
-
-        {/* Speech Bubble: "see you next issue!" */}
-        <div className="bubble comic-footer-bubble">
-          see you next issue!
-          <div className="tail comic-footer-tail" />
-        </div>
-
-        {/* Real Cutout Sticker (replacing ref-portrait-car-sticker) */}
-        <picture>
-          <source srcSet="/images/cutouts/cutout-02.webp" type="image/webp" />
-          <img
-            src="/images/cutouts/cutout-02.png"
-            alt="Andy standing pose cutout sticker"
-            className="die-cut-sticker comic-footer-sticker"
-          />
-        </picture>
       </div>
     </footer>
   );

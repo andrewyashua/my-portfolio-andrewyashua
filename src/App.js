@@ -18,6 +18,8 @@ import Contact from './components/contact';
 import Footer from './components/Footer';
 import NotFound from './components/NotFound';
 import Flipbook from './components/Flipbook';
+import MusicBar from './components/MusicBar';
+import TornDivider from './components/TornDivider';
 import stripsConfig from './data/strips.json';
 
 // Main Single-Page Portfolio View
@@ -50,6 +52,9 @@ const Home = ({ visitorName }) => {
 
       <Projects />
 
+      {/* Torn Paper Divider between Work and Flipbook with peeking cutout-07 */}
+      <TornDivider seed="div-work-flip" peekingCutoutId="cutout-07" peekingSide="right" />
+
       {/* Flipbook Section: Stop-motion panels after Work */}
       {groups.flipbooks && groups.flipbooks.length > 0 && (
         <section className="flipbook-section" data-theme="work">
@@ -61,7 +66,14 @@ const Home = ({ visitorName }) => {
         </section>
       )}
 
+      {/* Torn Paper Divider before About */}
+      <TornDivider seed="div-flip-about" />
+
       <About />
+
+      {/* Torn Paper Divider before Journal */}
+      <TornDivider seed="div-about-journal" />
+
       <Journal />
       <InstagramGrid />
       <Contact />
@@ -144,6 +156,9 @@ function App() {
             <Loader onFinish={handleLoaderComplete} />
           )}
         </AnimatePresence>
+
+        {/* Fixed Comic Music Telemetry Bar */}
+        <MusicBar />
 
         {/* Sticky Mini Navigation */}
         <Navbar />

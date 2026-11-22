@@ -83,8 +83,8 @@ async function run() {
       sessionStorage.setItem('portfolio_loader_seen', 'true');
     });
 
-    await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(1000);
+    await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(1200);
 
     // Full page screenshot
     await page.screenshot({ path: 'portfolio_1440.png', fullPage: true });
@@ -113,7 +113,6 @@ async function run() {
       await page.waitForTimeout(600);
       await flipbookEl.screenshot({ path: 'test_flipbook_1440_t1.png' });
       console.log('Captured test_flipbook_1440_t1.png');
-      // Wait for stop-motion playback to advance frames (at 8fps, ~8 frames in 1s)
       await page.waitForTimeout(1000);
       await flipbookEl.screenshot({ path: 'test_flipbook_1440_t2.png' });
       console.log('Captured test_flipbook_1440_t2.png');
@@ -127,6 +126,14 @@ async function run() {
       console.log('Captured test_about_1440.png');
     }
 
+    const journalEl = await page.$('#journal');
+    if (journalEl) {
+      await journalEl.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await journalEl.screenshot({ path: 'test_journal_1440.png' });
+      console.log('Captured test_journal_1440.png');
+    }
+
     const footerEl = await page.$('#footer');
     if (footerEl) {
       await footerEl.scrollIntoViewIfNeeded();
@@ -134,6 +141,15 @@ async function run() {
       await footerEl.screenshot({ path: 'test_footer_1440.png' });
       console.log('Captured test_footer_1440.png');
     }
+
+    // Fixed Music Bar while scrolled screenshot
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForTimeout(400);
+    await page.screenshot({
+      path: 'test_musicbar_scrolled_1440.png',
+      clip: { x: 0, y: 0, width: 1440, height: 160 },
+    });
+    console.log('Captured test_musicbar_scrolled_1440.png');
 
     // 2. Mobile 390x844
     console.log('Testing Mobile 390x844...');
@@ -148,11 +164,27 @@ async function run() {
       sessionStorage.setItem('portfolio_loader_seen', 'true');
     });
 
-    await mobilePage.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
-    await mobilePage.waitForTimeout(1000);
+    await mobilePage.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded' });
+    await mobilePage.waitForTimeout(1200);
 
     await mobilePage.screenshot({ path: 'portfolio_390.png', fullPage: true });
     console.log('Captured portfolio_390.png');
+
+    const mHero = await mobilePage.$('.comic-hero-section');
+    if (mHero) {
+      await mHero.scrollIntoViewIfNeeded();
+      await mobilePage.waitForTimeout(400);
+      await mHero.screenshot({ path: 'test_hero_390.png' });
+      console.log('Captured test_hero_390.png');
+    }
+
+    const mWork = await mobilePage.$('#work');
+    if (mWork) {
+      await mWork.scrollIntoViewIfNeeded();
+      await mobilePage.waitForTimeout(400);
+      await mWork.screenshot({ path: 'test_work_390.png' });
+      console.log('Captured test_work_390.png');
+    }
 
     const mobileFlipbookEl = await mobilePage.$('.flipbook-section');
     if (mobileFlipbookEl) {
@@ -164,6 +196,39 @@ async function run() {
       await mobileFlipbookEl.screenshot({ path: 'test_flipbook_390_t2.png' });
       console.log('Captured test_flipbook_390_t2.png');
     }
+
+    const mAbout = await mobilePage.$('#about');
+    if (mAbout) {
+      await mAbout.scrollIntoViewIfNeeded();
+      await mobilePage.waitForTimeout(400);
+      await mAbout.screenshot({ path: 'test_about_390.png' });
+      console.log('Captured test_about_390.png');
+    }
+
+    const mJournal = await mobilePage.$('#journal');
+    if (mJournal) {
+      await mJournal.scrollIntoViewIfNeeded();
+      await mobilePage.waitForTimeout(400);
+      await mJournal.screenshot({ path: 'test_journal_390.png' });
+      console.log('Captured test_journal_390.png');
+    }
+
+    const mFooter = await mobilePage.$('#footer');
+    if (mFooter) {
+      await mFooter.scrollIntoViewIfNeeded();
+      await mobilePage.waitForTimeout(400);
+      await mFooter.screenshot({ path: 'test_footer_390.png' });
+      console.log('Captured test_footer_390.png');
+    }
+
+    // Scrolled Music Bar on Mobile
+    await mobilePage.evaluate(() => window.scrollTo(0, 600));
+    await mobilePage.waitForTimeout(400);
+    await mobilePage.screenshot({
+      path: 'test_musicbar_scrolled_390.png',
+      clip: { x: 0, y: 0, width: 390, height: 160 },
+    });
+    console.log('Captured test_musicbar_scrolled_390.png');
 
     const scrollWidth = await mobilePage.evaluate(() => document.documentElement.scrollWidth);
     const clientWidth = await mobilePage.evaluate(() => document.documentElement.clientWidth);

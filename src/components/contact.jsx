@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { FaPaperPlane } from 'react-icons/fa';
+import TornPaper from './TornPaper';
+import { SquiggleUnderline } from './Doodles';
 
 const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -38,9 +40,17 @@ const Contact = () => {
       <div className="comic-section-header">
         <span className="cap">Issue #05</span>
         <h2 className="comic-section-title font-comic">SAY HI</h2>
+        <SquiggleUnderline color="var(--accent)" className="comic-contact-squiggle" />
       </div>
 
-      <div className="comic-contact-card">
+      <TornPaper
+        seed="contact-card-dispatch"
+        sides={['top', 'right', 'bottom', 'left']}
+        amplitude={7}
+        tape={true}
+        tapeCorner="top-left"
+        className="comic-contact-card"
+      >
         <div className="comic-contact-meta font-mono">
           <span className="cap" style={{ alignSelf: 'flex-start' }}>COMMUNICATIONS // DISPATCH</span>
           <p className="comic-contact-intro">
@@ -113,7 +123,7 @@ const Contact = () => {
             )}
           </button>
         </form>
-      </div>
+      </TornPaper>
     </section>
   );
 };
