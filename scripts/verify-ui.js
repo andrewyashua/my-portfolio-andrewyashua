@@ -107,12 +107,16 @@ async function run() {
       console.log('Captured test_work_1440.png');
     }
 
-    const filmStripEl = await page.$('.film-strip-band');
-    if (filmStripEl) {
-      await filmStripEl.scrollIntoViewIfNeeded();
+    const flipbookEl = await page.$('.flipbook-section');
+    if (flipbookEl) {
+      await flipbookEl.scrollIntoViewIfNeeded();
       await page.waitForTimeout(600);
-      await filmStripEl.screenshot({ path: 'test_filmstrip_1440.png' });
-      console.log('Captured test_filmstrip_1440.png');
+      await flipbookEl.screenshot({ path: 'test_flipbook_1440_t1.png' });
+      console.log('Captured test_flipbook_1440_t1.png');
+      // Wait for stop-motion playback to advance frames (at 8fps, ~8 frames in 1s)
+      await page.waitForTimeout(1000);
+      await flipbookEl.screenshot({ path: 'test_flipbook_1440_t2.png' });
+      console.log('Captured test_flipbook_1440_t2.png');
     }
 
     const aboutEl = await page.$('#about');
@@ -150,6 +154,17 @@ async function run() {
     await mobilePage.screenshot({ path: 'portfolio_390.png', fullPage: true });
     console.log('Captured portfolio_390.png');
 
+    const mobileFlipbookEl = await mobilePage.$('.flipbook-section');
+    if (mobileFlipbookEl) {
+      await mobileFlipbookEl.scrollIntoViewIfNeeded();
+      await mobilePage.waitForTimeout(600);
+      await mobileFlipbookEl.screenshot({ path: 'test_flipbook_390_t1.png' });
+      console.log('Captured test_flipbook_390_t1.png');
+      await mobilePage.waitForTimeout(1000);
+      await mobileFlipbookEl.screenshot({ path: 'test_flipbook_390_t2.png' });
+      console.log('Captured test_flipbook_390_t2.png');
+    }
+
     const scrollWidth = await mobilePage.evaluate(() => document.documentElement.scrollWidth);
     const clientWidth = await mobilePage.evaluate(() => document.documentElement.clientWidth);
     console.log(`Mobile Viewport check: clientWidth=${clientWidth}, scrollWidth=${scrollWidth}`);
@@ -165,6 +180,7 @@ async function run() {
   } finally {
     await browser.close();
     server.close();
+    process.exit(0);
   }
 }
 

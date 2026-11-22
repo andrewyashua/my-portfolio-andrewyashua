@@ -17,13 +17,19 @@ import InstagramGrid from './components/InstagramGrid';
 import Contact from './components/contact';
 import Footer from './components/Footer';
 import NotFound from './components/NotFound';
-import FilmStrip from './components/FilmStrip';
+import Flipbook from './components/Flipbook';
 import stripsConfig from './data/strips.json';
 
 // Main Single-Page Portfolio View
 const Home = ({ visitorName }) => {
-  const workStrips = stripsConfig.filter((s) => s.after === 'work');
-  const aboutStrips = stripsConfig.filter((s) => s.after === 'about');
+  // Group flipbooks by their "group" field
+  const groups = {};
+  stripsConfig.forEach((s) => {
+    if (s.group) {
+      if (!groups[s.group]) groups[s.group] = [];
+      groups[s.group].push(s);
+    }
+  });
 
   return (
     <>
@@ -44,18 +50,18 @@ const Home = ({ visitorName }) => {
 
       <Projects />
 
-      {/* Film Strip 1 after Work */}
-      {workStrips.map((strip) => (
-        <FilmStrip key={strip.id} id={strip.id} />
-      ))}
+      {/* Flipbook Section: Stop-motion panels after Work */}
+      {groups.flipbooks && groups.flipbooks.length > 0 && (
+        <section className="flipbook-section" data-theme="work">
+          <div className="flipbook-row">
+            {groups.flipbooks.map((s) => (
+              <Flipbook key={s.id} id={s.id} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <About />
-
-      {/* Film Strip 2 after About */}
-      {aboutStrips.map((strip) => (
-        <FilmStrip key={strip.id} id={strip.id} />
-      ))}
-
       <Journal />
       <InstagramGrid />
       <Contact />
