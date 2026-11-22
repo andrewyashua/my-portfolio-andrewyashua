@@ -27,8 +27,8 @@ const Hero = ({ visitorName }) => {
 
         {/* Layer B: Content & Stickers Layer (Unclipped: stickers may break out or bleed without being cut) */}
         <div className="comic-hero-content-layer">
-          {/* "HI!" Starburst Shape */}
-          <div className="burst pulse comic-hero-burst boiling-line" aria-hidden="true">
+          {/* "HI!" Starburst Shape: subtle, tasteful comic zap between reaching fingers */}
+          <div className="burst comic-hero-burst" aria-hidden="true">
             <div className="burst-in">HI!</div>
           </div>
 
@@ -84,20 +84,19 @@ const Hero = ({ visitorName }) => {
             </a>
           </div>
 
-          {/* Speech Bubble: sits above the cutout sticker, tail pointing toward it, >=24px inside edges */}
-          <div className="bubble comic-hero-bubble boiling-line" aria-hidden="true">
-            <span>hi there,</span>
-            <div className="tail comic-hero-tail" />
-          </div>
-
-          {/* Large Founder Cutout Sticker (Cutout-04, 340px tall, width >= 150px)
-              Unclipped: feet and shoes break out naturally at bottom-right */}
-          <div className="comic-hero-large-sticker-wrap">
-            <Sticker
-              placement="hero-headline"
-              priority={true}
-              className="comic-hero-large-sticker"
-            />
+          {/* Founder Character Group: cutout sticker + "hi there," speech bubble directly over his head */}
+          <div className="comic-hero-character-group">
+            <div className="bubble comic-hero-bubble boiling-line" aria-hidden="true">
+              <span>hi there,</span>
+              <div className="tail comic-hero-tail" />
+            </div>
+            <div className="comic-hero-large-sticker-wrap">
+              <Sticker
+                placement="hero-headline"
+                priority={true}
+                className="comic-hero-large-sticker"
+              />
+            </div>
           </div>
         </div>
       </div>

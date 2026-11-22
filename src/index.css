@@ -645,15 +645,18 @@ h1, h2, h3, h4, h5, h6,
   pointer-events: auto;
 }
 
+/* HI! burst: smaller, tasteful, no pulse/jitter, sits between the two reaching hands */
 .comic-hero-burst {
   position: absolute;
-  left: 580px;
-  top: 175px;
-  width: 190px;
-  height: 190px;
+  left: 600px;
+  top: 185px;
+  width: 110px;
+  height: 110px;
+  opacity: 0.92;
+  z-index: 4;
 }
 .comic-hero-burst .burst-in {
-  font-size: 60px;
+  font-size: 34px;
 }
 
 .comic-hero-hand-human {
@@ -759,30 +762,56 @@ h1, h2, h3, h4, h5, h6,
   color: var(--ink);
 }
 
-.comic-hero-bubble {
-  position: absolute;
-  left: 1060px;
-  top: 150px;
-  width: 220px;
-  height: 92px;
-  font-size: 34px;
-  transform: rotate(-3deg);
-  z-index: 6;
-}
+/* ============================================================
+   HERO CHARACTER GROUP  — sticker + "hi there," bubble
+   The group anchors bottom-right; the bubble always floats
+   above the character's head, never drifting away from it.
+   ============================================================ */
 
-.comic-hero-tail {
-  left: 120px;
-  bottom: -16px;
-}
-
-/* Large Cutout Sticker in Hero: unclipped, >= 150px width, sits at bottom right */
-.comic-hero-large-sticker-wrap {
+/* Outer anchor: aligns with the sticker column, right side */
+.comic-hero-character-group {
   position: absolute;
-  right: 40px;
-  bottom: 0px;
+  right: 32px;
+  bottom: 0;
   width: 215px;
   min-width: 150px;
-  z-index: 6;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+/* Speech bubble — directly above the sticker, tail pointing down */
+.comic-hero-bubble {
+  position: relative;        /* flows in group, NOT absolutely positioned on the panel */
+  width: 190px;
+  min-height: 72px;
+  font-size: 28px;
+  transform: rotate(-2deg);
+  z-index: 11;
+  margin-bottom: 8px;        /* gap between bubble and sticker */
+  padding: 10px 18px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* bubble base styles already set in .bubble: white bg, ink border, border-radius */
+}
+
+/* Tail points downward from the bottom-centre of the bubble toward the character */
+.comic-hero-tail {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Sticker sits immediately below the bubble */
+.comic-hero-large-sticker-wrap {
+  position: relative;
+  width: 100%;
+  z-index: 10;
   pointer-events: none;
 }
 
@@ -2354,6 +2383,17 @@ h1, h2, h3, h4, h5, h6,
   .comic-hero-burst {
     left: 480px;
     top: 190px;
+    width: 110px;
+    height: 110px;
+  }
+  .comic-hero-burst .burst-in {
+    font-size: 34px;
+  }
+
+  /* Character group shifts left a bit at 1280 */
+  .comic-hero-character-group {
+    right: 20px;
+    width: 190px;
   }
 
   .comic-about-grid {
@@ -2444,14 +2484,27 @@ h1, h2, h3, h4, h5, h6,
     pointer-events: none;
   }
 
-  /* Hide bursts and speech bubbles on phone/tablet to prevent clutter */
-  .comic-hero-burst,
-  .comic-hero-bubble,
+  /* Hide bursts and speech bubbles on other sections, but hero burst & bubble scale responsively */
   .comic-about-bubble,
   .comic-footer-bubble,
   .comic-work-zap,
   .comic-work-card .burst {
     display: none !important;
+  }
+
+  /* HI! burst on tablet: scaled down, tasteful, between reaching hands */
+  .comic-hero-burst {
+    display: block !important;
+    position: absolute;
+    left: 175px;
+    top: 55px;
+    width: 75px;
+    height: 75px;
+    z-index: 5;
+    opacity: 0.95;
+  }
+  .comic-hero-burst .burst-in {
+    font-size: 24px;
   }
 
   .comic-hero-chips-wrap {
@@ -2490,21 +2543,47 @@ h1, h2, h3, h4, h5, h6,
     width: 100%;
   }
 
-  /* Hero portrait sticker in mobile: scaled down to ~60% (min 110px tall), placed without covering text */
+  /* Character group: collapses to small inline group aligned right, below the buttons */
+  .comic-hero-character-group {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    min-width: unset;
+    align-self: flex-end;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Show the bubble on mobile but scaled down */
+  .comic-hero-bubble {
+    display: flex !important;
+    width: 140px;
+    min-height: 52px;
+    font-size: 20px;
+    padding: 7px 12px;
+    transform: rotate(-2deg);
+    margin-bottom: 6px;
+  }
+
+  /* Sticker at ~60% size, min 110px tall */
   .comic-hero-large-sticker-wrap {
     position: relative;
     right: auto;
     bottom: auto;
-    display: flex !important;
-    justify-content: flex-end;
-    margin-top: 20px;
-    width: 100%;
-  }
-  .comic-hero-large-sticker-wrap .comic-sticker,
-  .comic-hero-large-sticker-wrap img {
     width: 130px;
-    height: auto;
-    min-height: 110px;
+    min-width: unset;
+  }
+  .comic-hero-large-sticker-wrap .comic-sticker {
+    height: 190px !important;
+    width: auto !important;
+  }
+  .comic-hero-large-sticker-wrap img {
+    height: 190px !important;
+    width: auto !important;
+    max-height: 190px !important;
   }
 
   /* Ticker */
@@ -2679,6 +2758,15 @@ h1, h2, h3, h4, h5, h6,
     left: auto;
     top: 50px;
     opacity: 0.25;
+  }
+  .comic-hero-burst {
+    left: 135px;
+    top: 40px;
+    width: 62px;
+    height: 62px;
+  }
+  .comic-hero-burst .burst-in {
+    font-size: 19px;
   }
 }
 
