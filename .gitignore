@@ -19,6 +19,11 @@
 .env.test.local
 .env.production.local
 
+# raw video assets (only generated sequence frames are committed)
+image/video/
+image/*.mp4
+image/*.webm
+
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

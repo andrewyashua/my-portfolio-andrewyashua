@@ -17,9 +17,14 @@ import InstagramGrid from './components/InstagramGrid';
 import Contact from './components/contact';
 import Footer from './components/Footer';
 import NotFound from './components/NotFound';
+import ScrollSequence from './components/ScrollSequence';
+import scrollVideosConfig from './data/scrollVideos.json';
 
 // Main Single-Page Portfolio View
 const Home = ({ visitorName }) => {
+  const heroSequences = scrollVideosConfig.filter((s) => s.placement === 'hero');
+  const workSequences = scrollVideosConfig.filter((s) => s.placement === 'work');
+
   return (
     <>
       <Helmet>
@@ -36,7 +41,19 @@ const Home = ({ visitorName }) => {
 
       <Hero visitorName={visitorName} />
       <NavTiles />
+
+      {/* Sequence after Hero / before Work (e.g. transparent alpha sequence) */}
+      {heroSequences.map((seq) => (
+        <ScrollSequence key={seq.id} id={seq.id} />
+      ))}
+
       <Projects />
+
+      {/* Sequence after Work / before About (e.g. keyed greenscreen sequence) */}
+      {workSequences.map((seq) => (
+        <ScrollSequence key={seq.id} id={seq.id} />
+      ))}
+
       <About />
       <Journal />
       <InstagramGrid />
