@@ -1,18 +1,30 @@
 [
   {
-    "id": "strip-work",
+    "id": "flip-work",
     "source": "image/video/video_transparent.webm",
     "mode": "alpha",
-    "frames": 12,
-    "after": "work",
-    "alt": "Stop-motion film strip of Andrew in action"
+    "frames": 32,
+    "fps": 8,
+    "playback": "loop",
+    "group": "flipbooks",
+    "accent": "red",
+    "tilt": "-1.2deg",
+    "burst": "CLICK!",
+    "bubble": "keep shipping!",
+    "alt": "Stop-motion flipbook of Andrew in action"
   },
   {
-    "id": "strip-about",
+    "id": "flip-about",
     "source": "image/video/video_greenscreen.mp4",
     "mode": "greenscreen",
-    "frames": 12,
-    "after": "about",
-    "alt": "Stop-motion film strip of Andrew in the zone"
+    "frames": 32,
+    "fps": 8,
+    "playback": "loop",
+    "group": "flipbooks",
+    "accent": "purple",
+    "tilt": "1.5deg",
+    "burst": "SNAP!",
+    "bubble": "frame by frame.",
+    "alt": "Stop-motion flipbook of Andrew in the zone"
   }
 ]
