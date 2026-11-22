@@ -1686,9 +1686,18 @@ img, video {
 
 .about-cutout-img {
   width: 100%;
-  height: 280px;
+  height: 380px;
   object-fit: cover;
-  filter: contrast(1.1) grayscale(0.2);
+  object-position: center 18%;
+  filter: contrast(1.08) grayscale(0.1);
+  display: block;
+}
+
+.about-cutout-card.secondary .about-cutout-img {
+  height: 340px;
+  object-fit: contain;
+  object-position: bottom center;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 122, 26, 0.08) 0%, transparent 70%);
 }
 
 .frame-corner {
@@ -2583,8 +2592,9 @@ img, video {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.15;
-  filter: contrast(1.2) grayscale(0.4);
+  object-position: center 48%;
+  opacity: 0.18;
+  filter: contrast(1.2) grayscale(0.25);
   pointer-events: none;
 }
 
@@ -2606,9 +2616,9 @@ img, video {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 30%;
-  opacity: 0.22;
-  filter: contrast(1.15) grayscale(0.2);
+  object-position: center 48%;
+  opacity: 0.28;
+  filter: contrast(1.15) grayscale(0.15);
   transform: scale(1.05);
   transition: transform 0.2s ease-out;
 }
@@ -2616,20 +2626,21 @@ img, video {
 .hero-gradient-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 60% 40%, rgba(11, 8, 5, 0.4) 0%, rgba(11, 8, 5, 0.95) 85%),
-              linear-gradient(180deg, rgba(11, 8, 5, 0.6) 0%, #0b0805 100%);
+  background: radial-gradient(circle at 50% 48%, rgba(11, 8, 5, 0.3) 0%, rgba(11, 8, 5, 0.92) 85%),
+              linear-gradient(180deg, rgba(11, 8, 5, 0.5) 0%, #0b0805 100%);
 }
 
 .hero-spark-glow {
   position: absolute;
-  top: 36%;
-  left: 52%;
-  width: 48px;
-  height: 48px;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 52px;
+  height: 52px;
   background: radial-gradient(circle, var(--accent) 0%, rgba(255, 122, 26, 0.4) 30%, transparent 70%);
   border-radius: 50%;
   filter: blur(8px);
-  opacity: 0.7;
+  opacity: 0.75;
   animation: sparkPulse 3.5s ease-in-out infinite;
   pointer-events: none;
 }
@@ -2651,8 +2662,13 @@ img, video {
 }
 
 .cutout-img {
+  width: 100%;
+  height: 460px;
+  object-fit: contain;
+  object-position: bottom center;
   filter: contrast(1.08) drop-shadow(0 0 1px var(--accent)) drop-shadow(4px 6px 0px rgba(255, 122, 26, 0.45)) !important;
   border: 1px solid var(--border-accent) !important;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 122, 26, 0.08) 0%, transparent 70%);
 }
 
 /* 3. The Reel: Device Screenshot Layer */
@@ -2689,8 +2705,8 @@ img, video {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 38%;
-  filter: contrast(1.15) grayscale(0.15);
+  object-position: center 46%;
+  filter: contrast(1.15) grayscale(0.12);
   animation: kenBurns 28s ease-in-out infinite alternate;
 }
 
@@ -2735,9 +2751,9 @@ img, video {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 25%;
-  filter: contrast(1.15) grayscale(0.25);
-  opacity: 0.72;
+  object-position: center 42%;
+  filter: contrast(1.15) grayscale(0.2);
+  opacity: 0.78;
 }
 
 .journal-banner-scrim {
