@@ -89,6 +89,20 @@ const Journal = () => {
             </div>
           </div>
 
+          {/* Creation wide banner with focused crop under clock */}
+          <div className="journal-banner-wrap">
+            <picture>
+              <source srcSet="/images/banner-creation-wide.webp" type="image/webp" />
+              <img
+                src="/images/banner-creation-wide.jpg"
+                alt="Creation fresco — human agency meets artificial intelligence"
+                className="journal-banner-img"
+                loading="lazy"
+              />
+            </picture>
+            <div className="journal-banner-scrim" />
+          </div>
+
           <div className="section-head" style={{ marginTop: '24px', marginBottom: '16px' }}>
             <div className="section-meta font-mono">
               <span className="section-num">[03]</span>

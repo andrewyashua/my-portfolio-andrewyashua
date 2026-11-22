@@ -1,8 +1,22 @@
 /* ==========================================================================
    ANDREW YASHUA // PORTFOLIO DESIGN SYSTEM 2026
    Vibe: Dark, bold, confident, solo founder who ships.
-   Palette: Warm near-black (#0b0805), amber/orange (#ff7a1a), off-white (#f5efe6).
+   Palette: Warm near-black (#0b0805), accent amber (#ff7a1a) or violet (#7c3aed), off-white (#f5efe6).
    Type: Bebas Neue / Anton for headlines, Space Grotesk for body, JetBrains Mono for details.
+
+   ACCENT COLOR PRESETS (To swap accents, replace the --accent variables below):
+   --------------------------------------------------------------------------
+   PRESET 1: AMBER / WARM ORANGE (DEFAULT)
+     --accent: #ff7a1a;
+     --accent-bright: #ff9347;
+     --accent-dim: #b85006;
+     --accent-glow: rgba(255, 122, 26, 0.2);
+
+   PRESET 2: VIOLET / ELECTRIC PURPLE (ALTERNATIVE)
+     --accent: #7c3aed;
+     --accent-bright: #a78bfa;
+     --accent-dim: #5b21b6;
+     --accent-glow: rgba(124, 58, 237, 0.2);
    ========================================================================== */
 
 :root {
@@ -15,6 +29,7 @@
   --border-strong: #3d2c1f;
   --border-accent: rgba(255, 122, 26, 0.35);
 
+  /* Active Accent: Preset 1 (Amber) */
   --accent: #ff7a1a;
   --accent-bright: #ff9347;
   --accent-dim: #b85006;
@@ -2557,6 +2572,281 @@ img, video {
   }
 }
 
+/* ==========================================================================
+   PHASE 2 ASSET & IMAGE PIPELINE STYLES
+   ========================================================================== */
+
+/* 1. Loader Fresco Background */
+.loader-reveal-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.15;
+  filter: contrast(1.2) grayscale(0.4);
+  pointer-events: none;
+}
+
+/* 2. Hero Background Layer, Gradient, Spark & Cutout */
+.hero-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  opacity: 0.22;
+  filter: contrast(1.15) grayscale(0.2);
+  transform: scale(1.05);
+  transition: transform 0.2s ease-out;
+}
+
+.hero-gradient-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 60% 40%, rgba(11, 8, 5, 0.4) 0%, rgba(11, 8, 5, 0.95) 85%),
+              linear-gradient(180deg, rgba(11, 8, 5, 0.6) 0%, #0b0805 100%);
+}
+
+.hero-spark-glow {
+  position: absolute;
+  top: 36%;
+  left: 52%;
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(circle, var(--accent) 0%, rgba(255, 122, 26, 0.4) 30%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(8px);
+  opacity: 0.7;
+  animation: sparkPulse 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sparkPulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.hero-container {
+  position: relative;
+  z-index: 1;
+}
+
+.cutout-img {
+  filter: contrast(1.08) drop-shadow(0 0 1px var(--accent)) drop-shadow(4px 6px 0px rgba(255, 122, 26, 0.45)) !important;
+  border: 1px solid var(--border-accent) !important;
+}
+
+/* 3. The Reel: Device Screenshot Layer */
+.device-screenshot-layer {
+  position: relative;
+  width: 100%;
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.device-screenshot-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  filter: contrast(1.05);
+}
+
+/* 4. About: Wide Fresco Banner with Ken Burns & Secondary Cutout */
+.about-banner-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(220px, 30vw, 360px);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  margin-bottom: 48px;
+  background-color: var(--bg-surface);
+}
+
+.about-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  filter: contrast(1.15) grayscale(0.15);
+  animation: kenBurns 28s ease-in-out infinite alternate;
+}
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate(-1.5%, -1%);
+  }
+}
+
+.about-banner-caption {
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
+  background-color: rgba(11, 8, 5, 0.88);
+  backdrop-filter: blur(4px);
+  padding: 6px 14px;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--border-accent);
+}
+
+.about-cutout-card.secondary {
+  margin-top: 20px;
+}
+
+/* 5. Journal: Focused Fresco Banner */
+.journal-banner-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(140px, 18vw, 200px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-top: 20px;
+  margin-bottom: 12px;
+  background-color: var(--bg);
+}
+
+.journal-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  filter: contrast(1.15) grayscale(0.25);
+  opacity: 0.72;
+}
+
+.journal-banner-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(18, 13, 9, 0.95) 100%);
+}
+
+/* 6. Instagram Section ("On The Gram") */
+.instagram-section {
+  padding: 90px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ig-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.ig-tile {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  aspect-ratio: 1 / 1;
+  text-decoration: none;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.ig-tile:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.ig-tile-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ig-tile-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.08) grayscale(0.15);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+  display: block;
+}
+
+.ig-tile:hover .ig-tile-img {
+  transform: scale(1.08);
+  filter: contrast(1.15) grayscale(0);
+}
+
+.ig-tile-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 8, 5, 0.88);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.ig-tile:hover .ig-tile-overlay {
+  opacity: 1;
+}
+
+.ig-tile-caption {
+  font-size: 0.78rem;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.ig-tile-view {
+  font-size: 0.72rem;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+.ig-follow-bar {
+  margin-top: 36px;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .ig-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  .ig-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -2576,6 +2866,14 @@ img, video {
   }
 
   .live-pulse-dot::after {
+    animation: none !important;
+  }
+
+  .about-banner-img {
+    animation: none !important;
+  }
+
+  .hero-spark-glow {
     animation: none !important;
   }
 }

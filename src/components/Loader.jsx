@@ -15,7 +15,9 @@ const Loader = ({ onFinish }) => {
   ];
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')?.matches
+      : false;
     const incrementDuration = prefersReducedMotion ? 10 : 25;
 
     const interval = setInterval(() => {
@@ -70,8 +72,13 @@ const Loader = ({ onFinish }) => {
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }}
     >
-      {/* Background Animated Atmosphere */}
+      {/* Background Animated Atmosphere with fresco reveal */}
       <div className="loader-bg-media" aria-hidden="true">
+        <img
+          src="/images/hero-bg-hands.jpg"
+          alt=""
+          className="loader-reveal-bg"
+        />
         {clips.map((clip, idx) => (
           <div
             key={clip.title}

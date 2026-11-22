@@ -8,8 +8,13 @@ const CustomCursor = () => {
 
   useEffect(() => {
     // Only enable on desktop with fine pointer and no reduced motion preference
-    const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof window === 'undefined' || !window.matchMedia) {
+      setIsTouchDevice(true);
+      return;
+    }
+
+    const hasFinePointer = window.matchMedia('(pointer: fine)')?.matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')?.matches;
 
     if (!hasFinePointer || prefersReducedMotion) {
       setIsTouchDevice(true);

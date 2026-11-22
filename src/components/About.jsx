@@ -10,7 +10,9 @@ const AnimatedStat = ({ endValue, label, suffix = '', prefix = '' }) => {
   useEffect(() => {
     if (!isInView) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')?.matches
+      : false;
     if (prefersReducedMotion) {
       setCount(endValue);
       return;
@@ -117,6 +119,22 @@ const About = () => {
           </p>
         </div>
 
+        {/* Wide fresco banner with Ken Burns zoom */}
+        <div className="about-banner-wrap">
+          <picture>
+            <source srcSet="/images/banner-creation-wide.webp" type="image/webp" />
+            <img
+              src="/images/banner-creation-wide.jpg"
+              alt="Human and machine — the Creation of Adam reimagined with technology"
+              className="about-banner-img"
+              loading="lazy"
+            />
+          </picture>
+          <p className="about-banner-caption font-mono">
+            <span className="text-accent">HUMAN + MACHINE.</span> I BUILD WITH BOTH.
+          </p>
+        </div>
+
         {/* Narrative & Photo Grid */}
         <div className="about-narrative-grid">
           <div className="about-story-col">
@@ -144,24 +162,51 @@ const About = () => {
             </div>
           </div>
 
-          {/* Secondary Cutout Photo with witty caption */}
+          {/* Portraits column: owl motif & secondary cutout */}
           <div className="about-photo-col">
+            {/* Primary Owl Portrait */}
             <div className="about-cutout-card">
               <div className="cutout-frame-border">
-                <img
-                  src="/pictures/bannerpic.jpg"
-                  alt="Andrew Yashua Workspace and Command Center in Abuja"
-                  className="about-cutout-img"
-                  loading="lazy"
-                />
+                <picture>
+                  <source srcSet="/images/about-portrait-owl.webp" type="image/webp" />
+                  <img
+                    src="/images/about-portrait-owl.jpg"
+                    alt="Andrew Yashua — sepia portrait with ghostly owl motif"
+                    className="about-cutout-img"
+                    loading="lazy"
+                  />
+                </picture>
                 <div className="frame-corner top-left" />
                 <div className="frame-corner top-right" />
                 <div className="frame-corner bottom-left" />
                 <div className="frame-corner bottom-right" />
-                <span className="frame-indicator font-mono">FIG. 02 // COMMAND STATION</span>
+                <span className="frame-indicator font-mono">FIG. 02 // NIGHT WATCH [OWL MOTIF]</span>
               </div>
               <p className="cutout-caption font-mono">
-                <span>[CAPTION]:</span> The Abuja lab. Dual monitors, cold brew, and an ongoing fight against flaky Wi-Fi.
+                <span>[CAPTION]:</span> The owl doesn't sleep when production systems are live in Abuja. {/* TODO: Replace with your own witty caption */}
+              </p>
+            </div>
+
+            {/* Secondary Cutout Photo */}
+            <div className="about-cutout-card secondary">
+              <div className="cutout-frame-border">
+                <picture>
+                  <source srcSet="/images/portrait-cutout.webp" type="image/webp" />
+                  <img
+                    src="/images/portrait-cutout.png"
+                    alt="Andrew Yashua — cutout portrait, hands over face"
+                    className="about-cutout-img"
+                    loading="lazy"
+                  />
+                </picture>
+                <div className="frame-corner top-left" />
+                <div className="frame-corner top-right" />
+                <div className="frame-corner bottom-left" />
+                <div className="frame-corner bottom-right" />
+                <span className="frame-indicator font-mono">FIG. 03 // THE MYSTERY</span>
+              </div>
+              <p className="cutout-caption font-mono">
+                <span>[CAPTION]:</span> No face reveal. Just the work. {/* TODO: Replace with your own witty caption */}
               </p>
             </div>
 

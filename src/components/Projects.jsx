@@ -22,6 +22,8 @@ const REEL_PROJECTS = [
     link: 'https://camply.app', // TODO: Replace with live production URL if available
     github: 'https://github.com/andrewyashua',
     mockupType: 'mobile',
+    screenshot: '/images/project-camply.jpg',
+    screenshotWebp: '/images/project-camply.webp',
     tabs: {
       brief: 'Nigerian university students lacked a safe, localized space to discuss campus reality, share confidential academic intel, and access mentorship without administrative surveillance or social stigma.',
       built: 'Built a full-stack Next.js and PWA application with anonymous cryptographic student badges, ephemeral campus feeds powered by Upstash Redis, and a dual-mode "Campus Hub" for verified academic resources.',
@@ -39,6 +41,8 @@ const REEL_PROJECTS = [
     link: '#', // TODO: Replace with live shop URL
     github: 'https://github.com/andrewyashua',
     mockupType: 'browser',
+    screenshot: '/images/project-rampant.jpg',
+    screenshotWebp: '/images/project-rampant.webp',
     tabs: {
       brief: 'An indie streetwear clothing label needed an unapologetic, high-contrast digital flagship store capable of high-traffic drop surges without cart abandonment.',
       built: 'Engineered a headless catalog and custom checkout flow with persistent local cart state, instant inventory subtraction, and frictionless payment gateway webhooks.',
@@ -56,6 +60,8 @@ const REEL_PROJECTS = [
     link: '#', // TODO: Replace with live tool URL or repository
     github: 'https://github.com/andrewyashua',
     mockupType: 'browser',
+    screenshot: '/images/project-wikiscribe.jpg',
+    screenshotWebp: '/images/project-wikiscribe.webp',
     tabs: {
       brief: 'Active Wikipedia editors spend the majority of their time fact-checking dead links, verifying quotes against behind-the-paywall archives, and mitigating implicit bias.',
       built: 'Crafted a toolkit that parses draft Wikipedia diffs, checks claims against open archival repositories (Wayback, CrossRef), and generates compliant citation tags.',
@@ -73,6 +79,8 @@ const REEL_PROJECTS = [
     link: '#', // TODO: Replace with live registry URL
     github: 'https://github.com/andrewyashua',
     mockupType: 'mobile',
+    screenshot: '/images/project-verifi.jpg',
+    screenshotWebp: '/images/project-verifi.webp',
     tabs: {
       brief: 'Social media vendor scams and fraudulent transfer accounts plague emerging markets with virtually zero instant lookup registries for buyers before sending funds.',
       built: 'Created an anti-fraud registry featuring fast multi-field lookup (phone, bank account number, Instagram handle), cryptographic report validation, and reputation scoring.',
@@ -273,6 +281,19 @@ const Projects = () => {
                               </div>
                             </div>
                           )}
+                        </div>
+
+                        {/* Project screenshot layer */}
+                        <div className="device-screenshot-layer">
+                          <picture>
+                            <source srcSet={activeProject.screenshotWebp} type="image/webp" />
+                            <img
+                              src={activeProject.screenshot}
+                              alt={`${activeProject.title} interface preview`}
+                              className="device-screenshot-img"
+                              loading="lazy"
+                            />
+                          </picture>
                         </div>
 
                         {/* TODO Placeholder Indicator for User replacement */}

@@ -13,6 +13,7 @@ import NavTiles from './components/NavTiles';
 import Projects from './components/Projects';
 import About from './components/About';
 import Journal from './components/Journal';
+import InstagramGrid from './components/InstagramGrid';
 import Contact from './components/contact';
 import Footer from './components/Footer';
 import NotFound from './components/NotFound';
@@ -38,6 +39,7 @@ const Home = ({ visitorName }) => {
       <Projects />
       <About />
       <Journal />
+      <InstagramGrid />
       <Contact />
     </>
   );
@@ -66,7 +68,9 @@ function App() {
 
   // Initialize Lenis smooth scroll (respecting prefers-reduced-motion)
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')?.matches
+      : false;
     if (prefersReducedMotion) return;
 
     const lenis = new Lenis({
@@ -88,7 +92,9 @@ function App() {
 
     return () => {
       cancelAnimationFrame(rafId);
-      lenis.destroy();
+      if (lenis && typeof lenis.destroy === 'function') {
+        lenis.destroy();
+      }
     };
   }, []);
 

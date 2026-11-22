@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ig-01",
+    "image": "/images/instagram/ig-01.jpg",
+    "url": "https://instagram.com/andrewblaq_",
+    "caption": "Late night terminal session in Abuja. When the problem won't solve itself, you ship at 2 AM."
+  },
+  {
+    "id": "ig-02",
+    "image": "/images/instagram/ig-02.jpg",
+    "url": "https://instagram.com/andrewblaq_",
+    "caption": "Human hand meeting machine intellect. A reminder of what we are building toward."
+  },
+  {
+    "id": "ig-03",
+    "image": "/images/instagram/ig-03.jpg",
+    "url": "https://instagram.com/andrewblaq_",
+    "caption": "Camply prototype sprint #04. Testing anonymous encrypted feeds under real network constraints."
+  },
+  {
+    "id": "ig-04",
+    "image": "/images/instagram/ig-04.jpg",
+    "url": "https://instagram.com/andrewblaq_",
+    "caption": "Notes on reality & time. Drafting the next dispatch for Andrew's Journal on Substack."
+  },
+  {
+    "id": "ig-05",
+    "image": "/images/instagram/ig-05.jpg",
+    "url": "https://instagram.com/andrewblaq_",
+    "caption": "The owl watching the code. Mystery, stillness, and relentless execution."
+  },
+  {
+    "id": "ig-06",
+    "image": "/images/instagram/ig-06.jpg",
+    "url": "https://instagram.com/andrewblaq_",
+    "caption": "Hands over face, purple durag. Head down, zero noise, pure signal."
+  },
+  {
+    "id": "ig-07",
+    "image": "/images/instagram/ig-07.jpg",
+    "url": "https://instagram.com/andrewblaq_",
+    "caption": "Refactoring the RAMPANT checkout pipeline. 99 Lighthouse performance or bust."
+  },
+  {
+    "id": "ig-08",
+    "image": "/images/instagram/ig-08.jpg",
+    "url": "https://instagram.com/andrewblaq_",
+    "caption": "Wikipedia citation triage at midnight. Neutral point of view isn't passive; it's defended."
+  },
+  {
+    "id": "ig-09",
+    "image": "/images/instagram/ig-09.jpg",
+    "url": "https://instagram.com/andrewblaq_",
+    "caption": "Abuja skyline at dusk. The city that fuels the grind."
+  }
+]

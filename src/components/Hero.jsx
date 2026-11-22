@@ -46,6 +46,21 @@ const Hero = ({ visitorName }) => {
 
   return (
     <section id="top" className="hero-section">
+      {/* Full-bleed fresco background with parallax */}
+      <div className="hero-bg-layer" aria-hidden="true">
+        <picture>
+          <source srcSet="/images/hero-bg-hands.webp" type="image/webp" />
+          <img
+            src="/images/hero-bg-hands.jpg"
+            alt=""
+            className="hero-bg-img"
+            loading="eager"
+            fetchPriority="high"
+          />
+        </picture>
+        <div className="hero-gradient-overlay" />
+        <div className="hero-spark-glow" />
+      </div>
       <div className="container hero-container">
         {/* Top telemetry status line */}
         <div className="hero-status-strip font-mono">
@@ -140,11 +155,15 @@ const Hero = ({ visitorName }) => {
           >
             <div className="cutout-wrapper">
               <div className="cutout-frame">
-                <img
-                  src="/pictures/profile.png"
-                  alt="Andrew Yashua — Solo Founder and Software Developer"
-                  className="cutout-img"
-                />
+                <picture>
+                  <source srcSet="/images/portrait-cutout.webp" type="image/webp" />
+                  <img
+                    src="/images/portrait-cutout.png"
+                    alt="Andrew Yashua — Solo Founder and Software Developer"
+                    className="cutout-img"
+                    loading="eager"
+                  />
+                </picture>
                 <div className="cutout-crosshair top-left" />
                 <div className="cutout-crosshair top-right" />
                 <div className="cutout-crosshair bottom-left" />
