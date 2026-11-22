@@ -21,11 +21,27 @@ The "Now Playing" telemetry in the footer and Journal header queries Spotify's `
 2. Click **Create app**.
    - **App name**: `Andrew Yashua Portfolio Telemetry`
    - **App description**: `Portfolio now-playing telemetry widget`
-   - **Redirect URIs**: `http://localhost:3000/callback` (or `https://andyashua.netlify.app/callback`)
-3. Copy your **Client ID** and **Client Secret**.
+   - **Redirect URIs**: Add `http://127.0.0.1:8888/callback` (and optionally `http://localhost:3000/callback`)
+3. Save the app, go to **Settings**, and copy your **Client ID** and **Client Secret**.
 
 ### 2. Generate your Refresh Token
-To obtain a persistent refresh token with the required permissions (`user-read-currently-playing` and `user-read-recently-played`):
+
+#### Method A: Automatic (Recommended)
+1. Add your Client ID and Client Secret to `.env`:
+   ```bash
+   SPOTIFY_CLIENT_ID=your_client_id_here
+   SPOTIFY_CLIENT_SECRET=your_client_secret_here
+   ```
+2. Run the one-time helper script:
+   ```bash
+   npm run spotify:token
+   # or: node get-spotify-token.js
+   ```
+3. Your browser will open Spotify's authorization page automatically. Click **Agree**.
+4. The local callback server exchanges the code and prints your `SPOTIFY_REFRESH_TOKEN` directly in the terminal!
+
+#### Method B: Manual via cURL
+To obtain a persistent refresh token manually with permissions (`user-read-currently-playing` and `user-read-recently-played`):
 
 1. Direct your browser to the following authorization URL (replace `YOUR_CLIENT_ID` with your actual Client ID):
    ```
