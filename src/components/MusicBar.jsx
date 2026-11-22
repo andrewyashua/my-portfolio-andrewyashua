@@ -1,21 +1,57 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { FaSpotify, FaExternalLinkAlt } from 'react-icons/fa';
+import { tornPolygon } from '../utils/tornPaper';
 
 /**
  * <MusicBar />
  * Fixed top comic-style music bar with live Spotify telemetry, album artwork,
- * animated equalizer bars, and marquee title scrolling.
+ * animated equalizer bars, responsive breakpoints, and torn bottom edge.
  */
+const DEFAULT_TRACK = {
+  isPlaying: false,
+  trackName: 'Midnight City',
+  artistName: 'M83',
+  albumArtUrl: 'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&w=300&q=80',
+  songUrl: 'https://open.spotify.com/track/1eyzqe2QqGZUmfcPZtrIyt',
+  statusText: 'Last played',
+};
+
 const MusicBar = () => {
-  const [data, setData] = useState({
-    isPlaying: false,
-    trackName: 'Midnight City',
-    artistName: 'M83',
-    albumArtUrl: 'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&w=300&q=80',
-    songUrl: 'https://open.spotify.com',
-    statusText: 'Last played',
-  });
+  const [data, setData] = useState(DEFAULT_TRACK);
+  const [barWidth, setBarWidth] = useState(1440);
+  const barRef = useRef(null);
   const timerRef = useRef(null);
+
+  // Measure bar width for torn bottom edge clip-path
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+
+    let timeoutId = null;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry && entry.contentRect.width > 0) {
+        if (timeoutId) clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+          setBarWidth(Math.round(entry.contentRect.width));
+        }, 60);
+      }
+    });
+
+    observer.observe(el);
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      observer.disconnect();
+    };
+  }, []);
+
+  const tornClipPath = useMemo(() => {
+    // Height is 60px max; tear only the bottom edge
+    return tornPolygon('music-bar-torn', barWidth, 64, {
+      sides: ['bottom'],
+      amplitude: 5,
+      step: 22,
+    });
+  }, [barWidth]);
 
   const fetchSpotify = useCallback(async () => {
     try {
@@ -27,7 +63,7 @@ const MusicBar = () => {
         }
       }
     } catch (e) {
-      // Quiet fallback
+      // Quiet fallback to sample track on localhost or network error
     }
   }, []);
 
@@ -63,9 +99,24 @@ const MusicBar = () => {
 
   const isPlaying = Boolean(data.isPlaying);
   const statusLabel = isPlaying ? 'NOW PLAYING' : 'LAST PLAYED';
+  const songLink = data.songUrl || 'https://open.spotify.com';
 
   return (
-    <aside className="comic-fixed-music-bar" aria-label="Music Player Telemetry">
+    <aside
+      ref={barRef}
+      className="comic-fixed-music-bar"
+      aria-label="Music Player Telemetry"
+      style={{ clipPath: tornClipPath }}
+    >
+      {/* Full bar click target for mobile touch (< 640px) */}
+      <a
+        href={songLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="comic-music-mobile-overlay-link"
+        aria-label={`Open ${data.trackName} by ${data.artistName} on Spotify`}
+      />
+
       <div className="comic-music-bar-inner">
         {/* Album Cover with white sticker outline & slight tilt */}
         <div className="comic-music-cover-wrap">
@@ -98,7 +149,7 @@ const MusicBar = () => {
         {/* Track Title & Artist marquee */}
         <div className="comic-music-track-meta">
           <a
-            href={data.songUrl || 'https://open.spotify.com'}
+            href={songLink}
             target="_blank"
             rel="noopener noreferrer"
             className="comic-music-link"
@@ -113,20 +164,18 @@ const MusicBar = () => {
           </a>
         </div>
 
-        {/* Desktop link pill */}
+        {/* Desktop link pill (shows icon + text on desktop, icon only on tablet, hidden on mobile) */}
         <a
-          href={data.songUrl || 'https://open.spotify.com'}
+          href={songLink}
           target="_blank"
           rel="noopener noreferrer"
           className="cap comic-music-cta"
+          aria-label="Open on Spotify"
         >
           <FaSpotify className="comic-spotify-icon" />
-          <span>SPOTIFY</span>
+          <span className="comic-spotify-cta-text">SPOTIFY</span>
         </a>
       </div>
-
-      {/* Jagged ripped paper bottom fringe */}
-      <div className="comic-music-bar-torn-edge" aria-hidden="true" />
     </aside>
   );
 };

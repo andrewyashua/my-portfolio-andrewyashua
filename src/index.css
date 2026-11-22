@@ -180,6 +180,20 @@ img, video {
   font-family: var(--font-display);
 }
 
+/* Ensure all comic headings, logo, titles, and chips are strictly upright (no slant/italics) */
+h1, h2, h3, h4, h5, h6,
+.font-comic,
+.comic-header-logo,
+.comic-hero-title,
+.comic-section-title,
+.comic-modal-title,
+.comic-footer-tbc-title,
+.cap,
+.nav,
+.btn {
+  font-style: normal !important;
+}
+
 .truncate {
   white-space: nowrap;
   overflow: hidden;
@@ -413,15 +427,15 @@ img, video {
    ========================================================================== */
 .comic-site-header {
   position: sticky;
-  top: 0;
-  z-index: 100;
+  top: var(--music-bar-h);
+  z-index: 940;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 24px 48px 12px 48px;
   width: 100%;
   max-width: 1440px;
-  margin: 0 auto;
+  margin-inline: auto;
   box-sizing: border-box;
   background: rgba(11, 8, 5, 0.94);
   backdrop-filter: blur(10px);
@@ -440,6 +454,7 @@ img, video {
   color: var(--paper);
   text-shadow: 3px 3px 0 var(--accent);
   line-height: 1;
+  font-style: normal !important;
 }
 
 .comic-issue-tag {
@@ -459,41 +474,95 @@ img, video {
 
 .comic-mobile-toggle {
   display: none;
-  background: none;
-  border: none;
+  background: var(--ink);
+  color: var(--paper);
+  border: 3px solid var(--paper);
+  box-shadow: 4px 4px 0 var(--accent);
+  min-height: 44px;
+  padding: 0 16px;
+  font-family: var(--font-head);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.comic-mobile-toggle:hover {
+  transform: translate(-1px, -1px);
 }
 
 .comic-mobile-drawer {
   position: fixed;
   inset: 0;
-  top: 75px;
-  background: rgba(11, 8, 5, 0.95);
-  backdrop-filter: blur(12px);
-  z-index: 99;
+  z-index: 1000;
   display: flex;
-  flex-direction: column;
-  padding: 30px 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.comic-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 8, 5, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.comic-drawer-card-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
 }
 
 .comic-drawer-card {
-  background: var(--paper);
-  border: 4px solid var(--ink);
-  box-shadow: 8px 8px 0 var(--accent);
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.comic-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 12px;
+}
+
+.comic-drawer-close-btn {
+  font-size: 24px;
+  line-height: 1;
+  background: none;
+  border: none;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 4px 8px;
 }
 
 .comic-drawer-links {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
-.comic-drawer-links .nav {
-  width: 100%;
+
+.comic-drawer-link.nav {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  width: 100%;
+  font-size: 20px;
+}
+
+.comic-drawer-resume {
+  margin-top: 8px;
+  background: var(--yellow) !important;
+  color: var(--ink) !important;
+  border-color: var(--ink) !important;
 }
 
 /* ==========================================================================
@@ -502,7 +571,7 @@ img, video {
 .comic-hero-section {
   position: relative;
   max-width: 1440px;
-  margin: 10px auto 70px auto;
+  margin: 28px auto 70px auto;
   padding: 0 48px;
   box-sizing: border-box;
   width: 100%;
@@ -514,6 +583,15 @@ img, video {
   max-width: 1344px;
   height: 820px;
   margin: 0 auto;
+}
+
+/* Layer A: Torn Paper Backdrop Layer (Clipped) */
+.comic-hero-backdrop-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
 }
 
 .comic-hero-panel-wrapper {
@@ -552,7 +630,23 @@ img, video {
   pointer-events: none;
 }
 
+/* Layer B: Content & Stickers Layer (Unclipped) */
+.comic-hero-content-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.comic-hero-content-layer > * {
+  pointer-events: auto;
+}
+
 .comic-hero-burst {
+  position: absolute;
   left: 580px;
   top: 175px;
   width: 190px;
@@ -615,6 +709,7 @@ img, video {
   margin: 0;
   font-family: var(--font-comic);
   font-weight: 400;
+  font-style: normal !important;
   font-size: 96px;
   line-height: 0.98;
   letter-spacing: 0.02em;
@@ -665,12 +760,14 @@ img, video {
 }
 
 .comic-hero-bubble {
-  left: 1090px;
-  top: 190px;
+  position: absolute;
+  left: 1060px;
+  top: 150px;
   width: 220px;
   height: 92px;
   font-size: 34px;
   transform: rotate(-3deg);
+  z-index: 6;
 }
 
 .comic-hero-tail {
@@ -678,16 +775,22 @@ img, video {
   bottom: -16px;
 }
 
-/* Single cutout portrait sticker in hero */
-.comic-hero-portrait {
+/* Large Cutout Sticker in Hero: unclipped, >= 150px width, sits at bottom right */
+.comic-hero-large-sticker-wrap {
   position: absolute;
-  left: 1145px;
-  top: 300px;
-  width: 149px;
-  height: auto;
-  transform: rotate(3deg);
+  right: 40px;
+  bottom: 0px;
+  width: 215px;
+  min-width: 150px;
+  z-index: 6;
   pointer-events: none;
-  z-index: 5;
+}
+
+.comic-hero-large-sticker-wrap .comic-sticker,
+.comic-hero-large-sticker-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 /* ==========================================================================
@@ -2276,10 +2379,12 @@ img, video {
     padding: 16px 20px;
   }
   .comic-header-nav {
-    display: none;
+    display: none !important;
   }
   .comic-mobile-toggle {
-    display: block;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
   }
   .comic-header-logo {
     font-size: 32px;
@@ -2287,32 +2392,56 @@ img, video {
 
   .comic-hero-section {
     padding: 0 16px;
-    margin-bottom: 50px;
+    margin: 20px auto 50px auto;
   }
   .comic-hero-container {
     height: auto;
-    min-height: 680px;
-  }
-  .comic-hero-panel {
+    min-height: 640px;
     position: relative;
-    height: auto;
-    min-height: 680px;
-    padding: 40px 20px;
+  }
+  .comic-hero-backdrop-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .comic-hero-panel-wrapper,
+  .comic-hero-panel {
+    height: 100%;
+    min-height: 640px;
   }
   .comic-hero-halftone {
     height: 100%;
   }
 
-  /* Hands in hero: scale down */
+  .comic-hero-content-layer {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    min-height: 640px;
+    padding: 28px 20px 36px 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  /* Hands in hero: scale down, place so they don't block text */
   .comic-hero-hand-human {
-    width: 320px;
-    left: -40px;
+    width: 240px;
+    left: -20px;
     top: 40px;
+    opacity: 0.35;
+    pointer-events: none;
   }
   .comic-hero-hand-robot {
-    width: 220px;
-    left: 200px;
+    width: 180px;
+    right: -20px;
+    left: auto;
     top: 70px;
+    opacity: 0.35;
+    pointer-events: none;
   }
 
   /* Hide bursts and speech bubbles on phone/tablet to prevent clutter */
@@ -2329,7 +2458,8 @@ img, video {
     position: static;
     flex-direction: column;
     align-items: flex-start;
-    margin-bottom: 120px;
+    gap: 8px;
+    margin-bottom: 24px;
   }
   .comic-hero-chip-mid {
     display: none;
@@ -2337,32 +2467,44 @@ img, video {
 
   .comic-hero-title {
     position: static;
-    font-size: 56px;
-    line-height: 1;
-    margin-top: 20px;
+    font-size: 58px;
+    line-height: 1.02;
+    margin-top: 10px;
+    max-width: 100%;
   }
 
   .comic-hero-subline {
     position: static;
     width: 100%;
-    margin-top: 18px;
-    font-size: 17px;
+    margin-top: 16px;
+    font-size: 18px;
+    line-height: 1.4;
   }
 
   .comic-hero-btns {
     position: static;
     margin-top: 24px;
-    flex-wrap: wrap;
-    gap: 12px;
+    display: flex;
+    flex-direction: row;
+    gap: 14px;
+    width: 100%;
   }
 
-  /* Hero portrait sticker in mobile */
-  .comic-hero-portrait {
-    width: 90px;
-    left: auto;
-    right: 16px;
-    top: auto;
-    bottom: 20px;
+  /* Hero portrait sticker in mobile: scaled down to ~60% (min 110px tall), placed without covering text */
+  .comic-hero-large-sticker-wrap {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    display: flex !important;
+    justify-content: flex-end;
+    margin-top: 20px;
+    width: 100%;
+  }
+  .comic-hero-large-sticker-wrap .comic-sticker,
+  .comic-hero-large-sticker-wrap img {
+    width: 130px;
+    height: auto;
+    min-height: 110px;
   }
 
   /* Ticker */
@@ -2504,7 +2646,7 @@ img, video {
 /* 390px Mobile Viewport: Absolute zero horizontal scroll */
 @media (max-width: 420px) {
   .comic-hero-title {
-    font-size: 46px;
+    font-size: 52px;
   }
   .comic-section-title {
     font-size: 58px;
@@ -2515,23 +2657,69 @@ img, video {
   .comic-card-title {
     font-size: 40px;
   }
+  .comic-hero-btns {
+    flex-direction: column;
+    gap: 10px;
+  }
   .comic-btn-dispatch,
   .comic-hero-btn-work,
   .comic-hero-btn-sayhi {
     width: 100%;
+    min-height: 48px;
+  }
+  .comic-hero-hand-human {
+    width: 180px;
+    left: -10px;
+    top: 30px;
+    opacity: 0.25;
+  }
+  .comic-hero-hand-robot {
+    width: 130px;
+    right: -10px;
+    left: auto;
+    top: 50px;
+    opacity: 0.25;
+  }
+}
+
+@media (max-width: 350px) {
+  .comic-hero-title {
+    font-size: 44px;
+  }
+  .comic-header-logo {
+    font-size: 28px;
   }
 }
 
 /* ==========================================================================
-   FIXED COMIC MUSIC BAR
+   FIXED COMIC MUSIC BAR & BREAKPOINTS
    ========================================================================== */
+:root {
+  --music-bar-h: 60px;
+}
+@media (max-width: 1023px) {
+  :root {
+    --music-bar-h: 56px;
+  }
+}
+@media (max-width: 639px) {
+  :root {
+    --music-bar-h: 52px;
+  }
+}
+@media (max-height: 499px) and (orientation: landscape) {
+  :root {
+    --music-bar-h: 44px;
+  }
+}
+
 .portfolio-app {
-  padding-top: 56px;
+  padding-top: var(--music-bar-h);
 }
 
 .comic-site-header {
   position: sticky;
-  top: 56px;
+  top: var(--music-bar-h);
   z-index: 940;
 }
 
@@ -2542,7 +2730,7 @@ img, video {
 #contact,
 #footer,
 section[id] {
-  scroll-margin-top: 130px;
+  scroll-margin-top: calc(var(--music-bar-h) + 80px);
 }
 
 .comic-fixed-music-bar {
@@ -2550,13 +2738,28 @@ section[id] {
   top: 0;
   left: 0;
   right: 0;
-  height: 56px;
+  height: var(--music-bar-h);
   z-index: 950;
   background: var(--paper);
-  border-bottom: 3px solid var(--ink);
-  box-shadow: 0 4px 18px rgba(11, 8, 5, 0.35);
+  filter: drop-shadow(0 4px 6px rgba(11, 8, 5, 0.35));
   display: flex;
   align-items: center;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.comic-music-mobile-overlay-link {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .comic-music-mobile-overlay-link {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    min-height: 44px;
+  }
 }
 
 .comic-music-bar-inner {
@@ -2564,18 +2767,56 @@ section[id] {
   align-items: center;
   gap: 16px;
   width: 100%;
-  max-width: 1344px;
-  margin: 0 auto;
-  padding: 0 24px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 0 48px;
   height: 100%;
+  box-sizing: border-box;
+  position: relative;
 }
 
+@media (max-width: 1023px) {
+  .comic-music-bar-inner {
+    padding: 0 24px;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 639px) {
+  .comic-music-bar-inner {
+    padding: 0 16px;
+    gap: 10px;
+  }
+}
+
+/* Album Cover with white sticker outline & slight tilt */
 .comic-music-cover-wrap {
   position: relative;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   transform: rotate(-2deg);
+}
+
+@media (max-width: 1023px) {
+  .comic-music-cover-wrap {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 639px) {
+  .comic-music-cover-wrap {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-height: 499px) and (orientation: landscape) {
+  .comic-music-cover-wrap {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 .comic-music-cover {
@@ -2597,7 +2838,7 @@ section[id] {
   justify-content: center;
   border: 2px solid #ffffff;
   box-shadow: 3px 3px 0 var(--ink);
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .comic-music-pulse-dot {
@@ -2611,6 +2852,7 @@ section[id] {
   border-radius: 50%;
 }
 
+/* Status Chip / Badge */
 .comic-music-badge {
   display: flex;
   align-items: center;
@@ -2625,6 +2867,25 @@ section[id] {
   font-weight: 700;
   letter-spacing: 0.05em;
   flex-shrink: 0;
+}
+
+.comic-music-badge-text {
+  font-weight: 700;
+}
+
+@media (max-width: 639px) {
+  .comic-music-badge-text {
+    display: none;
+  }
+  .comic-music-badge {
+    padding: 3px 5px;
+  }
+}
+
+@media (max-width: 359px) {
+  .comic-music-badge {
+    display: none !important;
+  }
 }
 
 .comic-music-eq {
@@ -2643,6 +2904,7 @@ section[id] {
 .comic-music-eq.is-active .eq-b3 { animation: eq 0.9s ease-in-out infinite -0.5s; }
 .comic-music-eq.is-idle .eq-bar { height: 4px; }
 
+/* Track Meta & Marquee */
 .comic-music-track-meta {
   flex: 1;
   min-width: 0;
@@ -2659,7 +2921,7 @@ section[id] {
   font-family: var(--font-head);
   font-size: 16px;
   letter-spacing: 0.04em;
-  transition: color 0.15s ease;
+  max-width: 100%;
 }
 .comic-music-link:hover {
   color: var(--accent);
@@ -2669,10 +2931,12 @@ section[id] {
   display: inline-flex;
   gap: 6px;
   align-items: center;
+  white-space: nowrap;
 }
 
 .comic-music-title {
   font-weight: 700;
+  font-size: 15px;
 }
 .comic-music-sep {
   opacity: 0.6;
@@ -2685,11 +2949,12 @@ section[id] {
 }
 
 .comic-music-ext-icon {
-  font-size: 12px;
+  font-size: 11px;
   opacity: 0.6;
   flex-shrink: 0;
 }
 
+/* Spotify CTA pill */
 .comic-music-cta {
   display: inline-flex;
   align-items: center;
@@ -2705,14 +2970,23 @@ section[id] {
   color: var(--paper);
 }
 
-.comic-music-bar-torn-edge {
-  position: absolute;
-  bottom: -6px;
-  left: 0;
-  right: 0;
-  height: 6px;
-  background-image: repeating-linear-gradient(45deg, var(--ink) 0, var(--ink) 4px, transparent 4px, transparent 8px);
-  opacity: 0.25;
+.comic-spotify-icon {
+  font-size: 13px;
+}
+
+@media (max-width: 1023px) {
+  .comic-spotify-cta-text {
+    display: none;
+  }
+  .comic-music-cta {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 639px) {
+  .comic-music-cta {
+    display: none !important;
+  }
 }
 
 /* ==========================================================================
@@ -2858,14 +3132,22 @@ section[id] {
 .doodle-circle-wrap {
   position: relative;
   display: inline-block;
+  padding: 0.08em 0.18em;
+}
+.doodle-circle-text {
+  color: #ffd400;
+  position: relative;
+  z-index: 2;
 }
 .doodle-circle {
   position: absolute;
-  left: -14px;
-  top: -8px;
-  width: calc(100% + 28px);
-  height: calc(100% + 16px);
+  left: -12%;
+  top: -18%;
+  width: 124%;
+  height: 136%;
+  overflow: visible;
   pointer-events: none;
+  z-index: 3;
 }
 .comic-doodle path {
   stroke-dasharray: 400;
@@ -2879,24 +3161,6 @@ section[id] {
 /* ==========================================================================
    CUTOUTS LAYOUT & OVERLAP PREVENTION
    ========================================================================== */
-.comic-hero-large-sticker-wrap {
-  position: absolute;
-  right: 40px;
-  bottom: 24px;
-  z-index: 10;
-  pointer-events: none;
-}
-
-.comic-hero-bubble {
-  position: absolute;
-  right: 48px;
-  top: 36px;
-  z-index: 12;
-  padding: 10px 22px;
-  text-wrap: balance;
-  font-size: 28px;
-}
-
 .comic-work-header-sticker-wrap {
   position: static;
   margin-left: 20px;
@@ -3030,7 +3294,6 @@ section[id] {
   .comic-music-track-meta {
     font-size: 14px;
   }
-  .comic-hero-large-sticker-wrap,
   .comic-work-header-hands-group,
   .comic-work-header-hand-human,
   .comic-work-header-hand-robot,

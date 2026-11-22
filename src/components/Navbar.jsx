@@ -1,8 +1,57 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import TornPaper from './TornPaper';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const drawerRef = useRef(null);
+  const toggleBtnRef = useRef(null);
   const closeMenu = () => setMobileMenuOpen(false);
+
+  // ESC key to close mobile menu
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        if (toggleBtnRef.current) toggleBtnRef.current.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  // Trap focus inside modal drawer
+  useEffect(() => {
+    if (!mobileMenuOpen || !drawerRef.current) return;
+
+    const focusableEls = drawerRef.current.querySelectorAll(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    if (focusableEls.length > 0) {
+      focusableEls[0].focus();
+    }
+
+    const handleTab = (e) => {
+      if (e.key !== 'Tab') return;
+      const first = focusableEls[0];
+      const last = focusableEls[focusableEls.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    const drawer = drawerRef.current;
+    drawer.addEventListener('keydown', handleTab);
+    return () => drawer.removeEventListener('keydown', handleTab);
+  }, [mobileMenuOpen]);
 
   return (
     <header className="comic-site-header">
@@ -13,6 +62,7 @@ const Navbar = () => {
         <span className="cap comic-issue-tag">Issue #01 / Nov 2026</span>
       </div>
 
+      {/* Desktop Navigation (>= 900px) */}
       <nav className="comic-header-nav" aria-label="Main Navigation">
         <a className="nav" href="#work">
           <span style={{ color: 'var(--accent)' }}>01</span>
@@ -36,50 +86,83 @@ const Navbar = () => {
         </a>
       </nav>
 
-      {/* Mobile Menu Toggle */}
+      {/* Comic-style MENU button for small screens (< 900px) */}
       <button
+        ref={toggleBtnRef}
         type="button"
         className="comic-mobile-toggle"
-        aria-label="Toggle navigation menu"
+        aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={mobileMenuOpen}
+        aria-controls="comic-mobile-nav-dialog"
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
       >
-        <span className="cap" style={{ padding: '6px 12px', fontSize: '14px' }}>
+        <span className="comic-menu-btn-inner">
           {mobileMenuOpen ? 'CLOSE ✕' : 'MENU ☰'}
         </span>
       </button>
 
-      {/* Mobile Drawer */}
+      {/* Full-screen torn-paper mobile menu modal */}
       {mobileMenuOpen && (
-        <div className="comic-mobile-drawer" role="dialog" aria-modal="true">
-          <div className="comic-drawer-card">
-            <span className="cap" style={{ alignSelf: 'flex-start' }}>ISSUE #01 DIRECTORY</span>
-            <div className="comic-drawer-links">
-              <a className="nav" href="#work" onClick={closeMenu}>
-                <span style={{ color: 'var(--accent)' }}>01</span>
-                <span>Work</span>
-              </a>
-              <a className="nav" href="#about" onClick={closeMenu}>
-                <span style={{ color: 'var(--accent)' }}>02</span>
-                <span>About</span>
-              </a>
-              <a className="nav" href="#journal" onClick={closeMenu}>
-                <span style={{ color: 'var(--accent)' }}>03</span>
-                <span>Journal</span>
-              </a>
-              <a className="nav" href="#footer" onClick={closeMenu}>
-                <span style={{ color: 'var(--accent)' }}>04</span>
-                <span>Contact</span>
-              </a>
-              <a
-                className="nav"
-                href="/my-resume.pdf"
-                download="andrew-yashua-resume.pdf"
-                onClick={closeMenu}
-              >
-                <span>Download Resume [PDF]</span>
-              </a>
-            </div>
+        <div
+          id="comic-mobile-nav-dialog"
+          ref={drawerRef}
+          className="comic-mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation directory"
+        >
+          <div className="comic-drawer-backdrop" onClick={closeMenu} aria-hidden="true" />
+          <div className="comic-drawer-card-wrap">
+            <TornPaper
+              seed="drawer-torn-menu"
+              sides={['top', 'right', 'bottom', 'left']}
+              amplitude={7}
+              step={20}
+              tape={true}
+              tapeCorner="top-right"
+              className="comic-drawer-torn-panel"
+            >
+              <div className="comic-drawer-card">
+                <div className="comic-drawer-header">
+                  <span className="cap">ISSUE #01 DIRECTORY</span>
+                  <button
+                    type="button"
+                    className="comic-drawer-close-btn font-comic"
+                    onClick={closeMenu}
+                    aria-label="Close menu"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="comic-drawer-links">
+                  <a className="nav comic-drawer-link" href="#work" onClick={closeMenu}>
+                    <span style={{ color: 'var(--accent)' }}>01</span>
+                    <span>Work</span>
+                  </a>
+                  <a className="nav comic-drawer-link" href="#about" onClick={closeMenu}>
+                    <span style={{ color: 'var(--accent)' }}>02</span>
+                    <span>About</span>
+                  </a>
+                  <a className="nav comic-drawer-link" href="#journal" onClick={closeMenu}>
+                    <span style={{ color: 'var(--accent)' }}>03</span>
+                    <span>Journal</span>
+                  </a>
+                  <a className="nav comic-drawer-link" href="#footer" onClick={closeMenu}>
+                    <span style={{ color: 'var(--accent)' }}>04</span>
+                    <span>Contact</span>
+                  </a>
+                  <a
+                    className="nav comic-drawer-link comic-drawer-resume"
+                    href="/my-resume.pdf"
+                    download="andrew-yashua-resume.pdf"
+                    onClick={closeMenu}
+                  >
+                    <span>Download Resume [PDF]</span>
+                  </a>
+                </div>
+              </div>
+            </TornPaper>
           </div>
         </div>
       )}

@@ -62,6 +62,7 @@ export const SquiggleUnderline = ({ color = 'var(--accent)', className = '' }) =
 
 /**
  * Hand-drawn circle around a word (e.g. "actually")
+ * Wraps the word in an inline-block span and encircles it with an organic hand-drawn SVG ellipse.
  */
 export const HandCircle = ({ children, color = 'var(--accent)', className = '' }) => {
   const [ref, drawn] = useInViewDraw();
@@ -70,16 +71,17 @@ export const HandCircle = ({ children, color = 'var(--accent)', className = '' }
     <span ref={ref} className={`doodle-circle-wrap ${className}`}>
       <span className="doodle-circle-text">{children}</span>
       <svg
-        viewBox="0 0 160 55"
+        viewBox="0 0 240 90"
+        preserveAspectRatio="none"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={`comic-doodle doodle-circle ${drawn ? 'is-drawn' : ''}`}
         aria-hidden="true"
       >
         <path
-          d="M 20 28 C 15 10, 85 5, 140 12 C 160 16, 155 42, 105 48 C 45 54, 5 45, 12 25 C 16 12, 60 7, 100 8"
+          d="M 32 38 C 28 14, 92 6, 152 7 C 206 8, 235 24, 231 52 C 226 77, 162 85, 92 84 C 26 83, 6 66, 8 45 C 10 22, 64 12, 126 10"
           stroke={color}
-          strokeWidth="3.5"
+          strokeWidth="5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
