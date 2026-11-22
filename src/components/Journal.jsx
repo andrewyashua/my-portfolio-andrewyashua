@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FaExternalLinkAlt, FaBookOpen } from 'react-icons/fa';
 import SpotifyWidget from './SpotifyWidget';
+import Sticker from './Sticker';
 
 const ESSAYS = [
   {
@@ -61,7 +62,7 @@ const Journal = () => {
   }, []);
 
   return (
-    <section id="journal" className="journal-section" aria-label="Journal and Essays">
+    <section id="journal" className="journal-section" data-theme="blue" aria-label="Journal and Essays">
       <div className="container">
         {/* Section Header with Abuja Metadata and live Lagos clock */}
         <div className="journal-header-box">
@@ -93,7 +94,10 @@ const Journal = () => {
             <div className="journal-banner-scrim" />
           </div>
 
-          <div className="section-head" style={{ marginTop: '24px', marginBottom: '16px' }}>
+          <div className="section-head" style={{ marginTop: '24px', marginBottom: '16px', position: 'relative' }}>
+            <div className="section-head-sticker-slot">
+              <Sticker id="cutout-06" size="sm" rotation={-4} shadowColor="blue" />
+            </div>
             <div className="section-meta font-mono">
               <span className="section-num">[03]</span>
               <span className="section-tag">DISPATCHES &amp; PHILOSOPHY</span>

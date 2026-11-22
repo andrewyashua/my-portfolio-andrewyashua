@@ -1,6 +1,7 @@
 import React from 'react';
 import { FaGithub, FaTwitter, FaLinkedin, FaInstagram, FaBookOpen, FaEnvelope, FaArrowUp } from 'react-icons/fa';
 import SpotifyWidget from './SpotifyWidget';
+import Sticker from './Sticker';
 
 const Footer = () => {
   const scrollToTop = () => {
@@ -8,8 +9,19 @@ const Footer = () => {
   };
 
   return (
-    <footer className="site-footer" aria-label="Site footer">
+    <footer className="site-footer" data-theme="footer" aria-label="Site footer">
       <div className="container">
+        {/* Comic "To Be Continued..." Banner */}
+        <div className="footer-tbc-banner" style={{ position: 'relative' }}>
+          <div className="footer-tbc-content">
+            <h2 className="footer-tbc-title font-display">TO BE CONTINUED...</h2>
+            <p className="footer-tbc-sub font-mono">ISSUE #01 &bull; NEXT MISSION IN PROGRESS &bull; SHIP NEVER STOPS</p>
+          </div>
+          <div className="footer-sticker-slot">
+            <Sticker id="cutout-07" size="xs" rotation={-5} shadowColor="red" />
+          </div>
+        </div>
+
         {/* Footer Top Grid: Brand, Spotify, Socials */}
         <div className="footer-main-grid">
           {/* Brand & Manifesto */}

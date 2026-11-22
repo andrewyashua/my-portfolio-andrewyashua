@@ -7,6 +7,7 @@ import {
   FaPlay,
   FaPause,
 } from 'react-icons/fa';
+import Sticker from './Sticker';
 
 /* =========================================================================
    1. THE REEL: PRIMARY SHOWCASE PROJECTS
@@ -183,10 +184,13 @@ const Projects = () => {
   }, [selectedPileItem]);
 
   return (
-    <section id="work" className="work-section" aria-label="Work and Projects">
+    <section id="work" className="work-section" data-theme="red" aria-label="Work and Projects">
       <div className="container">
         {/* Section Header */}
-        <div className="section-head">
+        <div className="section-head" style={{ position: 'relative' }}>
+          <div className="section-head-sticker-slot">
+            <Sticker id="cutout-02" size="sm" rotation={5} shadowColor="red" />
+          </div>
           <div className="section-meta font-mono">
             <span className="section-num">[01]</span>
             <span className="section-tag">SELECTED REPERTOIRE</span>
@@ -335,7 +339,11 @@ const Projects = () => {
               </div>
 
               {/* Active Project Card */}
-              <div className="reel-active-card">
+              <div className="reel-active-card" style={{ position: 'relative' }}>
+                {/* Overlapping Work Card Corner Sticker */}
+                <div className="work-card-corner-sticker" aria-hidden="true">
+                  <Sticker id="cutout-03" size="xs" rotation={-6} shadowColor="red" />
+                </div>
                 <div className="reel-counter-badge font-mono">
                   <span className="current-num">{activeProject.number}</span>
                   <span className="total-num">/ 04</span>

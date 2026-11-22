@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FaArrowDown, FaPaperPlane } from 'react-icons/fa';
+import Sticker from './Sticker';
 
 const CYCLER_LINES = [
   'WRITES THE CODE',
@@ -45,7 +46,12 @@ const Hero = ({ visitorName }) => {
   }, []);
 
   return (
-    <section id="top" className="hero-section">
+    <section id="top" className="hero-section" data-theme="amber">
+      {/* Hero Stickers: 1 large, 2 small */}
+      <div className="hero-sticker-slot hero-sticker-slot-tr mobile-hide-sticker" aria-hidden="true">
+        <Sticker id="cutout-06" size="xs" rotation={6} shadowColor="purple" float={5} />
+      </div>
+
       {/* Full-bleed fresco background with parallax */}
       <div className="hero-bg-layer" aria-hidden="true">
         <picture>
@@ -143,6 +149,9 @@ const Hero = ({ visitorName }) => {
               <a href="#contact" className="btn-wire font-mono">
                 SAY HI <FaPaperPlane className="btn-icon-right" />
               </a>
+              <div className="hero-sticker-badge mobile-hide-sticker">
+                <Sticker id="cutout-07" size="xs" rotation={4} shadowColor="red" />
+              </div>
             </motion.div>
           </div>
 
@@ -153,6 +162,18 @@ const Hero = ({ visitorName }) => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
+            {/* Hero Large Cutout Sticker */}
+            <div className="hero-large-sticker-wrapper">
+              <Sticker
+                id="cutout-01"
+                size="md"
+                rotation={-4}
+                shadowColor="amber"
+                priority
+                float={4.5}
+                alt="Andrew Yashua hero sticker"
+              />
+            </div>
             <div className="cutout-wrapper">
               <div className="cutout-frame">
                 <picture>

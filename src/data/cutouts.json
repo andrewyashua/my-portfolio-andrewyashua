@@ -1,0 +1,93 @@
+[
+  {
+    "id": "cutout-01",
+    "src": "/images/cutouts/cutout-01.webp",
+    "srcFallback": "/images/cutouts/cutout-01.png",
+    "srcSet": "/images/cutouts/cutout-01-500w.webp 500w, /images/cutouts/cutout-01.webp 1000w",
+    "srcSetFallback": "/images/cutouts/cutout-01-500w.png 500w, /images/cutouts/cutout-01.png 1000w",
+    "width": 755,
+    "height": 1032,
+    "mobileWidth": 366,
+    "mobileHeight": 500,
+    "alt": "Andrew Yashua sticker cutout-01 (TODO: placeholder)",
+    "pose": "portrait-arms-crossed"
+  },
+  {
+    "id": "cutout-02",
+    "src": "/images/cutouts/cutout-02.webp",
+    "srcFallback": "/images/cutouts/cutout-02.png",
+    "srcSet": "/images/cutouts/cutout-02-500w.webp 500w, /images/cutouts/cutout-02.webp 1000w",
+    "srcSetFallback": "/images/cutouts/cutout-02-500w.png 500w, /images/cutouts/cutout-02.png 1000w",
+    "width": 700,
+    "height": 1032,
+    "mobileWidth": 339,
+    "mobileHeight": 500,
+    "alt": "Andrew Yashua sticker cutout-02 (TODO: placeholder)",
+    "pose": "confident-stride"
+  },
+  {
+    "id": "cutout-03",
+    "src": "/images/cutouts/cutout-03.webp",
+    "srcFallback": "/images/cutouts/cutout-03.png",
+    "srcSet": "/images/cutouts/cutout-03-500w.webp 500w, /images/cutouts/cutout-03.webp 1000w",
+    "srcSetFallback": "/images/cutouts/cutout-03-500w.png 500w, /images/cutouts/cutout-03.png 1000w",
+    "width": 331,
+    "height": 1032,
+    "mobileWidth": 160,
+    "mobileHeight": 500,
+    "alt": "Andrew Yashua sticker cutout-03 (TODO: placeholder)",
+    "pose": "thoughtful-look"
+  },
+  {
+    "id": "cutout-04",
+    "src": "/images/cutouts/cutout-04.webp",
+    "srcFallback": "/images/cutouts/cutout-04.png",
+    "srcSet": "/images/cutouts/cutout-04-500w.webp 500w, /images/cutouts/cutout-04.webp 1000w",
+    "srcSetFallback": "/images/cutouts/cutout-04-500w.png 500w, /images/cutouts/cutout-04.png 1000w",
+    "width": 629,
+    "height": 1032,
+    "mobileWidth": 305,
+    "mobileHeight": 500,
+    "alt": "Andrew Yashua sticker cutout-04 (TODO: placeholder)",
+    "pose": "founder-pose"
+  },
+  {
+    "id": "cutout-05",
+    "src": "/images/cutouts/cutout-05.webp",
+    "srcFallback": "/images/cutouts/cutout-05.png",
+    "srcSet": "/images/cutouts/cutout-05-500w.webp 500w, /images/cutouts/cutout-05.webp 1000w",
+    "srcSetFallback": "/images/cutouts/cutout-05-500w.png 500w, /images/cutouts/cutout-05.png 1000w",
+    "width": 375,
+    "height": 1032,
+    "mobileWidth": 182,
+    "mobileHeight": 500,
+    "alt": "Andrew Yashua sticker cutout-05 (TODO: placeholder)",
+    "pose": "action-stance"
+  },
+  {
+    "id": "cutout-06",
+    "src": "/images/cutouts/cutout-06.webp",
+    "srcFallback": "/images/cutouts/cutout-06.png",
+    "srcSet": "/images/cutouts/cutout-06-500w.webp 500w, /images/cutouts/cutout-06.webp 1000w",
+    "srcSetFallback": "/images/cutouts/cutout-06-500w.png 500w, /images/cutouts/cutout-06.png 1000w",
+    "width": 727,
+    "height": 1032,
+    "mobileWidth": 352,
+    "mobileHeight": 500,
+    "alt": "Andrew Yashua sticker cutout-06 (TODO: placeholder)",
+    "pose": "mini-gesture"
+  },
+  {
+    "id": "cutout-07",
+    "src": "/images/cutouts/cutout-07.webp",
+    "srcFallback": "/images/cutouts/cutout-07.png",
+    "srcSet": "/images/cutouts/cutout-07-500w.webp 500w, /images/cutouts/cutout-07.webp 1000w",
+    "srcSetFallback": "/images/cutouts/cutout-07-500w.png 500w, /images/cutouts/cutout-07.png 1000w",
+    "width": 546,
+    "height": 1032,
+    "mobileWidth": 265,
+    "mobileHeight": 500,
+    "alt": "Andrew Yashua sticker cutout-07 (TODO: placeholder)",
+    "pose": "expressive-reaction"
+  }
+]

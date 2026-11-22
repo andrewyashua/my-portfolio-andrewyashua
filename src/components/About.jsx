@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useInView } from 'framer-motion';
+import Sticker from './Sticker';
 
 // Animated Counter Component
 const AnimatedStat = ({ endValue, label, suffix = '', prefix = '' }) => {
@@ -103,10 +104,13 @@ const SKILL_GROUPS = [
 
 const About = () => {
   return (
-    <section id="about" className="about-section" aria-label="About Andrew Yashua">
+    <section id="about" className="about-section" data-theme="purple" aria-label="About Andrew Yashua">
       <div className="container">
         {/* Section Header */}
-        <div className="section-head">
+        <div className="section-head" style={{ position: 'relative' }}>
+          <div className="section-head-sticker-slot">
+            <Sticker id="cutout-05" size="sm" rotation={-6} shadowColor="purple" />
+          </div>
           <div className="section-meta font-mono">
             <span className="section-num">[02]</span>
             <span className="section-tag">{'STORY // CV // CAPABILITIES'}</span>
@@ -163,7 +167,10 @@ const About = () => {
           </div>
 
           {/* Portraits column: owl motif & secondary cutout */}
-          <div className="about-photo-col">
+          <div className="about-photo-col" style={{ position: 'relative' }}>
+            <div className="about-sticker-floating mobile-hide-sticker" aria-hidden="true">
+              <Sticker id="cutout-04" size="md" rotation={6} shadowColor="purple" float={4} />
+            </div>
             {/* Primary Owl Portrait */}
             <div className="about-cutout-card">
               <div className="cutout-frame-border">
