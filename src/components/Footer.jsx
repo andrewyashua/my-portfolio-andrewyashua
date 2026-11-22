@@ -1,142 +1,85 @@
 import React from 'react';
-import { FaGithub, FaTwitter, FaLinkedin, FaInstagram, FaBookOpen, FaEnvelope, FaArrowUp } from 'react-icons/fa';
 import SpotifyWidget from './SpotifyWidget';
-import Sticker from './Sticker';
 
 const Footer = () => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <footer className="site-footer" data-theme="footer" aria-label="Site footer">
-      <div className="container">
-        {/* Comic "To Be Continued..." Banner */}
-        <div className="footer-tbc-banner" style={{ position: 'relative' }}>
-          <div className="footer-tbc-content">
-            <h2 className="footer-tbc-title font-display">TO BE CONTINUED...</h2>
-            <p className="footer-tbc-sub font-mono">ISSUE #01 &bull; NEXT MISSION IN PROGRESS &bull; SHIP NEVER STOPS</p>
-          </div>
-          <div className="footer-sticker-slot">
-            <Sticker id="cutout-07" size="xs" rotation={-5} shadowColor="red" />
-          </div>
-        </div>
+    <footer id="footer" className="comic-footer" data-theme="footer" aria-label="Site footer">
+      <div className="comic-footer-container">
+        {/* Massive Bangers "TO BE CONTINUED..." Header with Red Hard Shadow */}
+        <h2 className="comic-footer-tbc-title font-comic">
+          <span className="comic-tbc-line">TO BE</span>
+          <span className="comic-tbc-line">CONTINUED...</span>
+        </h2>
 
-        {/* Footer Top Grid: Brand, Spotify, Socials */}
-        <div className="footer-main-grid">
-          {/* Brand & Manifesto */}
-          <div className="footer-brand-col">
-            <span className="footer-logo font-display">
-              ANDREW YASHUA <span className="brand-dot" />
-            </span>
-            <p className="footer-tagline">
-              Solo founder &amp; software developer based in Abuja, Nigeria. Building high-velocity, production-grade web systems.
-            </p>
-            <div className="footer-status-indicator font-mono">
-              <span className="live-dot" />
-              <span>TERMINAL STATUS: ONLINE &bull; READY TO SHIP</span>
-            </div>
-          </div>
-
-          {/* Full Spotify Widget */}
-          <div className="footer-spotify-col">
-            <span className="footer-col-label font-mono">{'// AUDIO TELEMETRY'}</span>
-            <SpotifyWidget variant="full" />
-          </div>
-
-          {/* Directory & Social Links */}
-          <div className="footer-links-col font-mono">
-            <span className="footer-col-label">{'// NAVIGATION'}</span>
-            <div className="footer-nav-list">
-              <a href="#work" className="footer-link">01. THE WORK</a>
-              <a href="#about" className="footer-link">02. ABOUT &amp; CV</a>
-              <a href="#journal" className="footer-link">03. JOURNAL (SUBSTACK)</a>
-              <a href="#contact" className="footer-link">04. SAY HI</a>
-              <a href="/my-resume.pdf" download="andrew-yashua-resume.pdf" className="footer-link text-accent">
-                DOWNLOAD RESUME [PDF]
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer Bottom Strip */}
-        <div className="footer-bottom-strip font-mono">
-          <div className="footer-copy">
-            &copy; {new Date().getFullYear()} ANDREW YASHUA &mdash; ALL RIGHTS RESERVED. CRAFTED IN ABUJA, NIGERIA.
-          </div>
-
-          <div className="footer-social-row">
-            <a
-              href="mailto:andrewyashua@gmail.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="Email"
-              title="andrewyashua@gmail.com"
-            >
-              <FaEnvelope />
-            </a>
-            <a
-              href="https://github.com/andrewyashua"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="GitHub"
-              title="GitHub Profile"
-            >
-              <FaGithub />
-            </a>
-            <a
-              href="https://x.com/andr_vrse"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="Twitter / X"
-              title="X Profile (@andr_vrse)"
-            >
-              <FaTwitter />
-            </a>
-            <a
-              href="https://notjustandy.substack.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="Substack"
-              title="Andrew's Journal on Substack (@notjustandy)"
-            >
-              <FaBookOpen />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/andrew-yashua-ab3434300"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="LinkedIn"
-              title="LinkedIn Profile"
-            >
-              <FaLinkedin />
-            </a>
-            <a
-              href="https://www.instagram.com/andr_vrse/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="Instagram"
-              title="Instagram Profile (@andr_vrse)"
-            >
-              <FaInstagram />
-            </a>
-          </div>
-
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="footer-back-to-top font-mono"
-            aria-label="Scroll back to top"
+        {/* 3 Main Social Comic Buttons */}
+        <div className="comic-footer-social-row">
+          <a
+            className="btn comic-footer-social-btn instagram"
+            href="https://www.instagram.com/andr_vrse/"
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            TOP <FaArrowUp className="icon-right" />
-          </button>
+            Instagram
+          </a>
+          <a
+            className="btn comic-footer-social-btn twitter"
+            href="https://x.com/andr_vrse"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            X
+          </a>
+          <a
+            className="btn comic-footer-social-btn substack"
+            href="https://substack.com/@notjustandy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Substack
+          </a>
         </div>
+
+        {/* Live Spotify Now Playing Telemetry Bar */}
+        <div className="comic-footer-spotify-wrap">
+          <SpotifyWidget variant="comic-bar" />
+        </div>
+
+        {/* Secondary Nav & Directory Links */}
+        <div className="comic-footer-nav-row font-mono">
+          <a href="#top" className="comic-footer-link">00 // TOP ↑</a>
+          <a href="#work" className="comic-footer-link">01 // WORK</a>
+          <a href="#about" className="comic-footer-link">02 // ABOUT</a>
+          <a href="#journal" className="comic-footer-link">03 // JOURNAL</a>
+          <a href="#contact" className="comic-footer-link">04 // SAY HI</a>
+          <a
+            href="/my-resume.pdf"
+            download="andrew-yashua-resume.pdf"
+            className="comic-footer-link"
+          >
+            RESUME [PDF]
+          </a>
+        </div>
+
+        {/* Copyright Line */}
+        <p className="comic-footer-copy font-mono">
+          © {new Date().getFullYear()} ANDREW YASHUA / ABUJA, NG — ALL RIGHTS RESERVED
+        </p>
+
+        {/* Speech Bubble: "see you next issue!" */}
+        <div className="bubble comic-footer-bubble">
+          see you next issue!
+          <div className="tail comic-footer-tail" />
+        </div>
+
+        {/* Real Cutout Sticker (replacing ref-portrait-car-sticker) */}
+        <picture>
+          <source srcSet="/images/cutouts/cutout-02.webp" type="image/webp" />
+          <img
+            src="/images/cutouts/cutout-02.png"
+            alt="Andy standing pose cutout sticker"
+            className="die-cut-sticker comic-footer-sticker"
+          />
+        </picture>
       </div>
     </footer>
   );

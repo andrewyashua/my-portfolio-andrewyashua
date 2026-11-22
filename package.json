@@ -26,6 +26,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "build:strips": "node scripts/build-strips.js",
     "build:sequences": "node scripts/build-sequences.js",
     "build:cutouts": "node scripts/build-cutouts.js",
     "test": "react-scripts test",
@@ -52,6 +53,7 @@
   },
   "devDependencies": {
     "ffmpeg-static": "^5.3.0",
+    "playwright": "^1.65.1",
     "sharp": "^0.35.5"
   }
 }

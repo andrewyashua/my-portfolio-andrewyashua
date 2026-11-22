@@ -1,0 +1,174 @@
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+// Simple static file server for build/ directory
+function createStaticServer(dir, port) {
+  const mimeTypes = {
+    '.html': 'text/html',
+    '.js': 'application/javascript',
+    '.css': 'text/css',
+    '.json': 'application/json',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.webp': 'image/webp',
+    '.svg': 'image/svg+xml',
+    '.pdf': 'application/pdf',
+    '.woff2': 'font/woff2',
+    '.woff': 'font/woff',
+    '.ttf': 'font/ttf',
+  };
+
+  const server = http.createServer((req, res) => {
+    let reqPath = req.url.split('?')[0];
+    if (reqPath === '/') reqPath = '/index.html';
+    let filePath = path.join(dir, reqPath);
+
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      filePath = path.join(dir, 'index.html');
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = mimeTypes[ext] || 'application/octet-stream';
+
+    fs.readFile(filePath, (err, content) => {
+      if (err) {
+        console.error('Server 404/500:', req.url, '->', filePath);
+        res.writeHead(404);
+        res.end('Not Found: ' + req.url);
+      } else {
+        res.writeHead(200, { 'Content-Type': contentType });
+        res.end(content, 'utf-8');
+      }
+    });
+  });
+
+  return new Promise((resolve) => {
+    server.listen(port, () => {
+      resolve(server);
+    });
+  });
+}
+
+async function run() {
+  const buildDir = path.resolve(__dirname, '..', 'build');
+  const port = 3456;
+  console.log(`Starting static server on port ${port}...`);
+  const server = await createStaticServer(buildDir, port);
+
+  console.log('Launching browser (msedge or chrome)...');
+  let browser;
+  try {
+    browser = await chromium.launch({ channel: 'msedge', headless: true });
+  } catch (e) {
+    try {
+      browser = await chromium.launch({ channel: 'chrome', headless: true });
+    } catch (e2) {
+      browser = await chromium.launch({ headless: true });
+    }
+  }
+
+  try {
+    // 1. Desktop 1440x900
+    console.log('Testing Desktop 1440x900...');
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      deviceScaleFactor: 1,
+    });
+    const page = await context.newPage();
+
+    // Set localStorage / sessionStorage to bypass loader for direct visual inspection
+    await page.addInitScript(() => {
+      sessionStorage.setItem('portfolio_loader_seen', 'true');
+    });
+
+    await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1000);
+
+    // Full page screenshot
+    await page.screenshot({ path: 'portfolio_1440.png', fullPage: true });
+    console.log('Captured portfolio_1440.png');
+
+    // Section specific screenshots
+    const heroEl = await page.$('.comic-hero-section');
+    if (heroEl) {
+      await heroEl.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await heroEl.screenshot({ path: 'test_hero_1440.png' });
+      console.log('Captured test_hero_1440.png');
+    }
+
+    const workEl = await page.$('#work');
+    if (workEl) {
+      await workEl.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await workEl.screenshot({ path: 'test_work_1440.png' });
+      console.log('Captured test_work_1440.png');
+    }
+
+    const filmStripEl = await page.$('.film-strip-band');
+    if (filmStripEl) {
+      await filmStripEl.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(600);
+      await filmStripEl.screenshot({ path: 'test_filmstrip_1440.png' });
+      console.log('Captured test_filmstrip_1440.png');
+    }
+
+    const aboutEl = await page.$('#about');
+    if (aboutEl) {
+      await aboutEl.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await aboutEl.screenshot({ path: 'test_about_1440.png' });
+      console.log('Captured test_about_1440.png');
+    }
+
+    const footerEl = await page.$('#footer');
+    if (footerEl) {
+      await footerEl.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await footerEl.screenshot({ path: 'test_footer_1440.png' });
+      console.log('Captured test_footer_1440.png');
+    }
+
+    // 2. Mobile 390x844
+    console.log('Testing Mobile 390x844...');
+    const mobileContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+    });
+    const mobilePage = await mobileContext.newPage();
+    await mobilePage.addInitScript(() => {
+      sessionStorage.setItem('portfolio_loader_seen', 'true');
+    });
+
+    await mobilePage.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
+    await mobilePage.waitForTimeout(1000);
+
+    await mobilePage.screenshot({ path: 'portfolio_390.png', fullPage: true });
+    console.log('Captured portfolio_390.png');
+
+    const scrollWidth = await mobilePage.evaluate(() => document.documentElement.scrollWidth);
+    const clientWidth = await mobilePage.evaluate(() => document.documentElement.clientWidth);
+    console.log(`Mobile Viewport check: clientWidth=${clientWidth}, scrollWidth=${scrollWidth}`);
+
+    if (scrollWidth > clientWidth) {
+      console.warn(`WARNING: Horizontal scroll detected on mobile! scrollWidth (${scrollWidth}) > clientWidth (${clientWidth})`);
+    } else {
+      console.log('PASS: No horizontal scroll on mobile 390px.');
+    }
+
+    await context.close();
+    await mobileContext.close();
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
