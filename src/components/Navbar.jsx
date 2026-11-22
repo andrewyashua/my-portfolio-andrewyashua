@@ -1,110 +1,107 @@
 import React, { useState, useEffect } from 'react';
-import { FaBars, FaTimes, FaDownload, FaMoon, FaSun } from 'react-icons/fa';
-
-const NAV_LINKS = [
-  { href: '#home', label: 'Home', id: 'home' },
-  { href: '#about', label: 'About', id: 'about' },
-  { href: '#journey', label: 'Journey', id: 'journey' },
-  { href: '#skills', label: 'Skills', id: 'skills' },
-  { href: '#projects', label: 'Projects', id: 'projects' },
-  { href: '#contact', label: 'Contact', id: 'contact' },
-];
+import { FaDownload } from 'react-icons/fa';
+import SpotifyWidget from './SpotifyWidget';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [activeSection, setActiveSection] = useState('home');
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Theme: dark is the default; light mode adds a body class
-  useEffect(() => {
-    document.body.classList.toggle('light', theme === 'light');
-    localStorage.setItem('theme', theme);
-  }, [theme]);
-
-  // Scroll state + reading progress
   useEffect(() => {
     const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setIsScrolled(scrollTop > 40);
-      setProgress(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
+      if (window.scrollY > 120) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
     };
-    handleScroll();
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Scroll-spy: highlight the section currently in view
-  useEffect(() => {
-    const sections = NAV_LINKS
-      .map((link) => document.getElementById(link.id))
-      .filter(Boolean);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
-        }
-      },
-      { rootMargin: '-40% 0px -55% 0px' }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  const closeMenu = () => setIsOpen(false);
+  const closeMenu = () => setMobileMenuOpen(false);
 
   return (
-    <header className={`site-header ${isScrolled ? 'scrolled' : ''}`}>
-      <div className="scroll-progress" style={{ width: `${progress}%` }} />
-
-      <nav className="nav-container">
-        <a href="#home" className="portfolio-logo" onClick={closeMenu}>
-          Andrew Yashua<span className="logo-dot">.</span>
+    <header className={`mini-navbar ${isScrolled ? 'is-sticky' : 'is-top'}`}>
+      <div className="mini-navbar-inner">
+        {/* Brand / Logo */}
+        <a href="#top" className="navbar-brand font-display" onClick={closeMenu}>
+          ANDREW YASHUA <span className="brand-dot" />
         </a>
 
-        <button
-          className="mobile-menu-icon"
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={isOpen}
-        >
-          {isOpen ? <FaTimes /> : <FaBars />}
-        </button>
+        {/* Desktop Quick Spotify snippet */}
+        <div className="navbar-spotify-wrapper">
+          <SpotifyWidget variant="compact" />
+        </div>
 
-        <div className={`header-nav ${isOpen ? 'active' : ''}`}>
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.id}
-              href={link.href}
-              className={`nav-button ${activeSection === link.id ? 'active' : ''}`}
-              onClick={closeMenu}
-            >
-              {link.label}
-            </a>
-          ))}
+        {/* Desktop Navigation Links */}
+        <nav className="navbar-links font-mono" aria-label="Main Navigation">
+          <a href="#work" className="nav-link">
+            <span className="nav-index">01.</span> WORK
+          </a>
+          <a href="#about" className="nav-link">
+            <span className="nav-index">02.</span> ABOUT
+          </a>
+          <a href="#journal" className="nav-link">
+            <span className="nav-index">03.</span> JOURNAL
+          </a>
+          <a href="#contact" className="nav-link">
+            <span className="nav-index">04.</span> CONTACT
+          </a>
+        </nav>
 
+        {/* Action Button */}
+        <div className="navbar-actions">
           <a
             href="/my-resume.pdf"
             download="andrew-yashua-resume.pdf"
-            className="nav-button resume-btn"
-            onClick={closeMenu}
+            className="btn-resume font-mono"
+            title="Download Resume (PDF)"
           >
-            Resume <FaDownload size={12} />
+            <FaDownload className="btn-icon" /> RESUME
           </a>
 
+          {/* Mobile hamburger button */}
           <button
-            className="theme-toggle"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            type="button"
+            className="mobile-menu-toggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
-            {theme === 'dark' ? <FaSun /> : <FaMoon />}
+            <span className={`bar ${mobileMenuOpen ? 'bar-1-open' : ''}`} />
+            <span className={`bar ${mobileMenuOpen ? 'bar-2-open' : ''}`} />
           </button>
         </div>
-      </nav>
+      </div>
+
+      {/* Mobile Drawer Menu */}
+      {mobileMenuOpen && (
+        <div className="mobile-drawer" role="dialog" aria-modal="true">
+          <div className="mobile-drawer-links font-mono">
+            <a href="#work" onClick={closeMenu} className="mobile-nav-link">
+              <span>01.</span> WORK
+            </a>
+            <a href="#about" onClick={closeMenu} className="mobile-nav-link">
+              <span>02.</span> ABOUT
+            </a>
+            <a href="#journal" onClick={closeMenu} className="mobile-nav-link">
+              <span>03.</span> JOURNAL
+            </a>
+            <a href="#contact" onClick={closeMenu} className="mobile-nav-link">
+              <span>04.</span> CONTACT
+            </a>
+            <a
+              href="/my-resume.pdf"
+              download="andrew-yashua-resume.pdf"
+              onClick={closeMenu}
+              className="mobile-nav-link resume-link"
+            >
+              DOWNLOAD RESUME [PDF] &rarr;
+            </a>
+          </div>
+        </div>
+      )}
     </header>
   );
 };
