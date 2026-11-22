@@ -24,6 +24,14 @@ image/video/
 image/*.mp4
 image/*.webm
 
+# design reference
+image/comic-mockup/
+reference_target_*.png
+compare_*.png
+test_*.png
+site_shot_*.png
+portfolio_*.png
+
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

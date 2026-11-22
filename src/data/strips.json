@@ -1,0 +1,18 @@
+[
+  {
+    "id": "strip-work",
+    "source": "image/video/video_transparent.webm",
+    "mode": "alpha",
+    "frames": 12,
+    "after": "work",
+    "alt": "Stop-motion film strip of Andrew in action"
+  },
+  {
+    "id": "strip-about",
+    "source": "image/video/video_greenscreen.mp4",
+    "mode": "greenscreen",
+    "frames": 12,
+    "after": "about",
+    "alt": "Stop-motion film strip of Andrew in the zone"
+  }
+]
