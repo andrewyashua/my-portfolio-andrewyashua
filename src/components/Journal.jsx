@@ -5,43 +5,33 @@ import SpotifyWidget from './SpotifyWidget';
 const ESSAYS = [
   {
     number: 'ESSAY 01',
-    date: 'OCTOBER 2026',
-    title: 'THE ILLUSION OF REVERSIBILITY: WHY SPEED IS THE ONLY MOAT IN SOLO SOFTWARE',
-    readTime: '8 MIN READ',
-    topic: 'SOFTWARE & VELOCITY',
-    link: 'https://substack.com', // TODO: Replace with your actual Substack essay URL
+    date: 'JUNE 2026',
+    title: 'REALITY & TIME — PART 3: THE INFINITE PATHS',
+    readTime: '5 MIN READ',
+    topic: 'TIME & REALITY',
+    link: 'https://notjustandy.substack.com/p/reality-and-time-part-3-the-infinite',
     excerpt:
-      'Most software failures aren\'t caused by poor code; they are caused by hesitation. In solo engineering, every day an idea sits in staging is a day reality moves ahead of you. Here is why rapid production deployment beats endless architecture reviews every time.',
+      'On the lives we almost lived, the choices that quietly vanished, and the one path we call real. Why branching possibilities collapse into the singular thread of our experienced existence.',
   },
   {
     number: 'ESSAY 02',
-    date: 'AUGUST 2026',
-    title: 'TIME, ENTROPY, AND HUMAN MEMORY: NOTES ON BUILDING EPHEMERAL NETWORKS',
-    readTime: '12 MIN READ',
-    topic: 'PHILOSOPHY & SYSTEMS',
-    link: 'https://substack.com', // TODO: Replace with your actual Substack essay URL
+    date: 'JUNE 2026',
+    title: 'REALITY & TIME — PART 2: YESTERDAY NO LONGER EXISTS',
+    readTime: '6 MIN READ',
+    topic: 'MEMORY & ENTROPY',
+    link: 'https://notjustandy.substack.com/p/reality-and-time-part-2-yesterday',
     excerpt:
-      'The modern internet suffers from digital permanence. When human conversations are archived forever, people perform instead of speaking truthfully. Designing Camply taught me that intentional ephemerality is the foundation of genuine community.',
+      'On memory, impermanence, and the versions of yourself that time quietly takes away. An exploration of psychological persistence and the illusion of temporal continuity.',
   },
   {
     number: 'ESSAY 03',
-    date: 'MAY 2026',
-    title: 'AGAINST CORPORATE SOFTWARE: WHY I EDIT WIKIPEDIA AT 2 AM',
-    readTime: '6 MIN READ',
-    topic: 'KNOWLEDGE & BIAS',
-    link: 'https://substack.com', // TODO: Replace with your actual Substack essay URL
+    date: 'JUNE 2026',
+    title: 'REALITY & TIME — PART 1: THE TREE OF REALITY',
+    readTime: '4 MIN READ',
+    topic: 'CHOICE & AGENCY',
+    link: 'https://notjustandy.substack.com/p/reality-and-time-part-1-the-tree',
     excerpt:
-      'Commercial platforms optimize for screen addiction and advertising revenue. Wikipedia remains one of the last stubborn bastions of human collaborative knowledge. Fact-checking historical entries at midnight is my antidote to algorithmic cynicism.',
-  },
-  {
-    number: 'ESSAY 04',
-    date: 'FEBRUARY 2026',
-    title: 'LIVING IN THE GRID: HOW NIGERIAN CONSTRAINTS BREED RELENTLESS ENGINEERING',
-    readTime: '10 MIN READ',
-    topic: 'ENGINEERING & RESILIENCE',
-    link: 'https://substack.com', // TODO: Replace with your actual Substack essay URL
-    excerpt:
-      'When power cuts and bandwidth drops are weekly norms, you stop building bloated 15MB client bundles. You learn to write lean, resilient web software that works on a 3G phone in an Abuja heatwave.',
+      'Why every small choice matters more than you think. Understanding deterministic forks, personal agency, and the compounding trajectory of everyday decisions.',
   },
 ];
 
@@ -122,12 +112,12 @@ const Journal = () => {
               <FaBookOpen /> ANDREW'S JOURNAL ON SUBSTACK
             </span>
             <a
-              href="https://substack.com" // TODO: Replace with your Substack publication URL (e.g. https://andyashua.substack.com)
+              href="https://notjustandy.substack.com"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-solid font-mono"
             >
-              SUBSCRIBE ON SUBSTACK [TODO URL] <FaExternalLinkAlt className="icon-right" />
+              READ ON SUBSTACK <FaExternalLinkAlt className="icon-right" />
             </a>
           </div>
         </div>

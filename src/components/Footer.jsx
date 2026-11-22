@@ -75,22 +75,22 @@ const Footer = () => {
               <FaGithub />
             </a>
             <a
-              href="https://x.com/andrewblaq_"
+              href="https://x.com/andr_vrse"
               target="_blank"
               rel="noopener noreferrer"
               className="footer-icon-link"
               aria-label="Twitter / X"
-              title="X Profile"
+              title="X Profile (@andr_vrse)"
             >
               <FaTwitter />
             </a>
             <a
-              href="https://substack.com" // TODO: Add exact Substack handle
+              href="https://notjustandy.substack.com"
               target="_blank"
               rel="noopener noreferrer"
               className="footer-icon-link"
               aria-label="Substack"
-              title="Andrew's Journal on Substack"
+              title="Andrew's Journal on Substack (@notjustandy)"
             >
               <FaBookOpen />
             </a>
@@ -105,12 +105,12 @@ const Footer = () => {
               <FaLinkedin />
             </a>
             <a
-              href="https://www.instagram.com/andrewblaq_/"
+              href="https://www.instagram.com/andr_vrse/"
               target="_blank"
               rel="noopener noreferrer"
               className="footer-icon-link"
               aria-label="Instagram"
-              title="Instagram Profile"
+              title="Instagram Profile (@andr_vrse)"
             >
               <FaInstagram />
             </a>

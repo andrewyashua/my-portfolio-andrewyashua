@@ -95,20 +95,20 @@ const Contact = () => {
                   <FaGithub /> <span>{'GITHUB // @andrewyashua'}</span>
                 </a>
                 <a
-                  href="https://x.com/andrewblaq_"
+                  href="https://x.com/andr_vrse"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="social-strip-link"
                 >
-                  <FaTwitter /> <span>{'X (TWITTER) // @andrewblaq_'}</span>
+                  <FaTwitter /> <span>{'X (TWITTER) // @andr_vrse'}</span>
                 </a>
                 <a
-                  href="https://substack.com" // TODO: Add exact Substack handle
+                  href="https://notjustandy.substack.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="social-strip-link"
                 >
-                  <FaBookOpen /> <span>{"SUBSTACK // ANDREW'S JOURNAL [TODO]"}</span>
+                  <FaBookOpen /> <span>{"SUBSTACK // @notjustandy"}</span>
                 </a>
                 <a
                   href="https://www.linkedin.com/in/andrew-yashua-ab3434300"
@@ -119,14 +119,12 @@ const Contact = () => {
                   <FaLinkedin /> <span>{'LINKEDIN // ANDREW YASHUA'}</span>
                 </a>
                 <a
-                  href="https://www.instagram.com/andrewblaq_/"
+                  href="https://www.instagram.com/andr_vrse/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="social-strip-link"
                 >
-                  <FaInstagram /> <span>{'INSTAGRAM // @andrewblaq_'}</span>
-                >
-                  <FaInstagram /> <span>INSTAGRAM // @andrewblaq_</span>
+                  <FaInstagram /> <span>{'INSTAGRAM // @andr_vrse'}</span>
                 </a>
               </div>
             </div>

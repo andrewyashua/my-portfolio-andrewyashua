@@ -55,13 +55,13 @@ const InstagramGrid = () => {
 
         <div className="ig-follow-bar font-mono">
           <a
-            href="https://instagram.com/andrewblaq_" // TODO: Replace with your verified handle if different
+            href="https://www.instagram.com/andr_vrse/"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-wire"
           >
             <FaInstagram className="btn-icon-left" />
-            {'FOLLOW @ANDREWBLAQ_ [TODO HANDLE]'}
+            FOLLOW @ANDR_VRSE
           </a>
         </div>
       </div>
