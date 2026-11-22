@@ -1,70 +1,91 @@
-# Getting Started with Create React App
+# Andrew Yashua — Portfolio & Systems Lab
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+> Personal portfolio and production showcase for **Andrew Yashua** — solo founder and software developer based in Abuja, Nigeria. Deployed at [andyashua.netlify.app](https://andyashua.netlify.app).
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## ⚡ The Vibe & Stack
+- **Aesthetic**: Dark, bold, confident, solo founder brutalism (`#0b0805` warm near-black background, `#ff7a1a` amber accent, off-white text, 1px borders, subtle noise grain overlay).
+- **Typography**: Bebas Neue / Anton for headlines, Space Grotesk for body, JetBrains Mono for telemetry/labels.
+- **Framework & Libraries**: React 19, Framer Motion, Lenis Smooth Scroll, React Icons, Netlify Serverless Functions.
+- **Audio Telemetry**: Real-time Spotify integration with animated equalizer and 30s serverless caching.
 
-### `npm start`
+---
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## 🛠️ Spotify Web API Setup (Now Playing Widget)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+The "Now Playing" telemetry in the footer and Journal header queries Spotify's `currently-playing` and `recently-played` endpoints via the Netlify serverless function at `netlify/functions/spotify.js`.
 
-### `npm test`
+### 1. Create a Spotify Developer App
+1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and log in.
+2. Click **Create app**.
+   - **App name**: `Andrew Yashua Portfolio Telemetry`
+   - **App description**: `Portfolio now-playing telemetry widget`
+   - **Redirect URIs**: `http://localhost:3000/callback` (or `https://andyashua.netlify.app/callback`)
+3. Copy your **Client ID** and **Client Secret**.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 2. Generate your Refresh Token
+To obtain a persistent refresh token with the required permissions (`user-read-currently-playing` and `user-read-recently-played`):
 
-### `npm run build`
+1. Direct your browser to the following authorization URL (replace `YOUR_CLIENT_ID` with your actual Client ID):
+   ```
+   https://accounts.spotify.com/authorize?client_id=YOUR_CLIENT_ID&response_type=code&redirect_uri=http://localhost:3000/callback&scope=user-read-currently-playing%20user-read-recently-played
+   ```
+2. Log in and click **Agree**. Spotify will redirect you to:
+   ```
+   http://localhost:3000/callback?code=AQD...[AUTHORIZATION_CODE]...
+   ```
+3. Copy the `code` parameter value from the URL address bar.
+4. Open your terminal and run the following curl request to exchange the code for your permanent refresh token (replace `CLIENT_ID`, `CLIENT_SECRET`, and `AUTHORIZATION_CODE`):
+   ```bash
+   curl -X POST https://accounts.spotify.com/api/token \
+     -H "Content-Type: application/x-www-form-urlencoded" \
+     -d "grant_type=authorization_code" \
+     -d "code=AUTHORIZATION_CODE" \
+     -d "redirect_uri=http://localhost:3000/callback" \
+     -u "CLIENT_ID:CLIENT_SECRET"
+   ```
+5. The response JSON will contain `"refresh_token": "..."`. Save this token.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### 3. Set Environment Variables in Netlify
+1. Log in to [Netlify Dashboard](https://app.netlify.com).
+2. Select your site (`andyashua`).
+3. Navigate to **Site configuration** &rarr; **Environment variables**.
+4. Add the following 3 variables:
+   - `SPOTIFY_CLIENT_ID` = `(Your Spotify Client ID)`
+   - `SPOTIFY_CLIENT_SECRET` = `(Your Spotify Client Secret)`
+   - `SPOTIFY_REFRESH_TOKEN` = `(Your Spotify Refresh Token)`
+5. Trigger a new deploy.
+*(Note: If environment variables are not set or during local development without credentials, the widget displays a graceful fallback track with no broken UI).*
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 📋 Manual Customization Checklist
 
-### `npm run eject`
+Search the codebase for `TODO` to replace any placeholder content with your real links and assets:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- [ ] **Camply Screen Recording / Screenshot**:
+  - Replace demo placeholder in `src/components/Projects.jsx` with your MP4 or high-res snapshot of the Camply feed.
+- [ ] **RAMPANT, WikiScribe & Verifi URLs & Screenshots**:
+  - Update `link` URLs and mockup captions in `src/components/Projects.jsx`.
+- [ ] **Substack URL**:
+  - Update `https://substack.com` in `src/components/Journal.jsx` and `src/components/Contact.jsx` with your exact publication link (e.g. `https://andyashua.substack.com`).
+- [ ] **Cutout Captions**:
+  - Customize the witty photo captions under FIG. 01 (`src/components/Hero.jsx`) and FIG. 02 (`src/components/About.jsx`).
+- [ ] **Resume**:
+  - Verify your PDF resume at `public/my-resume.pdf`.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+---
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 🚀 Local Development & Build
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```bash
+# Install dependencies
+npm install
 
-## Learn More
+# Start local development server
+npm start
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+# Run production build
+npm run build
+```
