@@ -20,7 +20,23 @@
    ========================================================================== */
 
 :root {
-  /* Color Palette */
+  /* Core Comic Palette */
+  --ink: #0b0805;
+  --paper: #f2ebe0;
+  --brown-deep: #2a1a0e;
+  --brown: #6b4226;
+  --amber: #ff7a1a;
+  --yellow: #ffd400;
+
+  /* Section Colors & Text-Safe Tints (contrast >= 4.5:1 on --ink / --bg) */
+  --purple: #7c3aed;
+  --purple-tint: #a78bfa;
+  --red: #e63946;
+  --red-tint: #ff6b75;
+  --blue: #2f6bff;
+  --blue-tint: #6f9bff;
+
+  /* Base Backgrounds & Surfaces */
   --bg: #0b0805;
   --bg-surface: #120d09;
   --bg-card: #18120c;
@@ -29,11 +45,13 @@
   --border-strong: #3d2c1f;
   --border-accent: rgba(255, 122, 26, 0.35);
 
-  /* Active Accent: Preset 1 (Amber) */
-  --accent: #ff7a1a;
+  /* Active Accent: Default Amber */
+  --accent: var(--amber);
+  --accent-text: var(--amber);
   --accent-bright: #ff9347;
   --accent-dim: #b85006;
   --accent-glow: rgba(255, 122, 26, 0.2);
+  --halftone-dot: rgba(255, 122, 26, 0.16);
 
   --text: #f5efe6;
   --text-muted: #94887b;
@@ -54,6 +72,71 @@
   --transition-normal: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: dark;
+}
+
+/* ==========================================================================
+   SECTION COLOR SYSTEM VIA data-theme ATTRIBUTE
+   Rule: Each section gets ONE dominant accent remapped to --accent,
+   --accent-text, and halftone dot color.
+   - Hero = Amber (#ff7a1a)
+   - Work = Red (#e63946, text-safe tint #ff6b75)
+   - About = Purple (#7c3aed, text-safe tint #a78bfa)
+   - Journal = Blue (#2f6bff, text-safe tint #6f9bff)
+   - Footer / "To be continued" = Amber with Red hard shadow
+   ========================================================================== */
+
+[data-theme="amber"],
+[data-theme="hero"] {
+  --accent: var(--amber);
+  --accent-text: var(--amber);
+  --accent-bright: #ff9347;
+  --accent-dim: #b85006;
+  --accent-glow: rgba(255, 122, 26, 0.2);
+  --halftone-dot: rgba(255, 122, 26, 0.16);
+  --border-accent: rgba(255, 122, 26, 0.35);
+}
+
+[data-theme="red"],
+[data-theme="work"] {
+  --accent: var(--red);
+  --accent-text: var(--red-tint);
+  --accent-bright: var(--red-tint);
+  --accent-dim: #a6202c;
+  --accent-glow: rgba(230, 57, 70, 0.22);
+  --halftone-dot: rgba(230, 57, 70, 0.16);
+  --border-accent: rgba(230, 57, 70, 0.4);
+}
+
+[data-theme="purple"],
+[data-theme="about"] {
+  --accent: var(--purple);
+  --accent-text: var(--purple-tint);
+  --accent-bright: var(--purple-tint);
+  --accent-dim: #5b21b6;
+  --accent-glow: rgba(124, 58, 237, 0.22);
+  --halftone-dot: rgba(124, 58, 237, 0.16);
+  --border-accent: rgba(124, 58, 237, 0.4);
+}
+
+[data-theme="blue"],
+[data-theme="journal"] {
+  --accent: var(--blue);
+  --accent-text: var(--blue-tint);
+  --accent-bright: var(--blue-tint);
+  --accent-dim: #1d4ed8;
+  --accent-glow: rgba(47, 107, 255, 0.22);
+  --halftone-dot: rgba(47, 107, 255, 0.16);
+  --border-accent: rgba(47, 107, 255, 0.4);
+}
+
+[data-theme="footer"] {
+  --accent: var(--amber);
+  --accent-text: var(--amber);
+  --accent-bright: #ff9347;
+  --accent-dim: #b85006;
+  --accent-glow: rgba(255, 122, 26, 0.2);
+  --halftone-dot: rgba(255, 122, 26, 0.16);
+  --border-accent: rgba(255, 122, 26, 0.35);
 }
 
 /* Reset & Base */
@@ -121,7 +204,7 @@ img, video {
 }
 
 .text-accent {
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
 }
 
 .text-faint {
@@ -143,7 +226,7 @@ img, video {
 
 /* Accent Word Highlight in Display Headlines */
 .accent-word {
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   display: inline-block;
   font-style: italic;
 }
@@ -2956,7 +3039,373 @@ img, video {
   }
 }
 
-/* Respect prefers-reduced-motion */
+/* ==========================================================================
+   COMIC THEME ADD-ONS: STICKERS, HALFTIMES, BURSTS, SCROLL SEQUENCES
+   ========================================================================== */
+
+/* Halftone dot pattern background */
+.comic-halftone-bg {
+  background-color: var(--ink);
+  background-image: radial-gradient(var(--halftone-dot) 1.5px, transparent 1.5px);
+  background-size: 14px 14px;
+}
+
+/* Comic Yellow Caption Box & Sound Bursts */
+.comic-caption-box {
+  background-color: var(--yellow);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0px var(--ink);
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+  padding: 6px 14px;
+  display: inline-block;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.comic-caption-prefix {
+  opacity: 0.75;
+  font-size: 0.85em;
+  margin-right: 4px;
+}
+
+.comic-burst {
+  background-color: var(--yellow);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0px var(--ink);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  letter-spacing: 0.08em;
+  padding: 8px 22px;
+  display: inline-block;
+  transform: rotate(-5deg);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Sticker Placement Helper Slots */
+.section-head-sticker-slot {
+  position: absolute;
+  top: -15px;
+  right: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.section-head-sticker-slot .comic-sticker {
+  pointer-events: auto;
+}
+
+.hero-sticker-slot-tr {
+  position: absolute;
+  top: 100px;
+  right: 40px;
+  z-index: 8;
+  pointer-events: none;
+}
+.hero-sticker-slot-tr .comic-sticker {
+  pointer-events: auto;
+}
+
+.hero-sticker-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 8px;
+}
+
+.hero-large-sticker-wrapper {
+  position: absolute;
+  bottom: -20px;
+  left: -30px;
+  z-index: 15;
+  pointer-events: none;
+}
+.hero-large-sticker-wrapper .comic-sticker {
+  pointer-events: auto;
+}
+
+.work-card-corner-sticker {
+  position: absolute;
+  top: -20px;
+  right: -15px;
+  z-index: 10;
+  pointer-events: none;
+}
+.work-card-corner-sticker .comic-sticker {
+  pointer-events: auto;
+}
+
+.about-sticker-floating {
+  position: absolute;
+  top: -25px;
+  left: -25px;
+  z-index: 12;
+  pointer-events: none;
+}
+.about-sticker-floating .comic-sticker {
+  pointer-events: auto;
+}
+
+.footer-sticker-slot {
+  position: absolute;
+  top: 0;
+  right: 15px;
+  z-index: 5;
+  pointer-events: none;
+}
+.footer-sticker-slot .comic-sticker {
+  pointer-events: auto;
+}
+
+@media (max-width: 768px) {
+  .hero-large-sticker-wrapper {
+    left: 0;
+    bottom: -10px;
+  }
+  .work-card-corner-sticker {
+    top: -15px;
+    right: -5px;
+  }
+  .section-head-sticker-slot {
+    top: -10px;
+    right: 0;
+  }
+  .about-sticker-floating {
+    top: -15px;
+    left: 0;
+  }
+}
+
+/* Sticker Component & Hard Offset Shadows */
+.comic-sticker {
+  display: inline-block;
+  position: relative;
+  user-select: none;
+  pointer-events: auto;
+  transform-origin: center center;
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  max-width: 100%;
+}
+
+.comic-sticker img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+/* Hard Offset Shadows in 4 Accent Colors */
+.comic-sticker[data-shadow="purple"] img {
+  filter: drop-shadow(5px 5px 0px var(--purple));
+}
+.comic-sticker[data-shadow="red"] img {
+  filter: drop-shadow(5px 5px 0px var(--red));
+}
+.comic-sticker[data-shadow="blue"] img {
+  filter: drop-shadow(5px 5px 0px var(--blue));
+}
+.comic-sticker[data-shadow="amber"] img {
+  filter: drop-shadow(5px 5px 0px var(--amber));
+}
+
+/* Desktop Wiggle on Hover */
+@media (hover: hover) and (pointer: fine) {
+  .comic-sticker.can-hover:hover {
+    animation: sticker-wiggle 0.35s ease-in-out infinite alternate;
+    z-index: 20 !important;
+  }
+}
+
+@keyframes sticker-wiggle {
+  0% {
+    transform: rotate(calc(var(--sticker-rot, 0deg) - 4deg)) scale(1.05);
+  }
+  100% {
+    transform: rotate(calc(var(--sticker-rot, 0deg) + 4deg)) scale(1.05);
+  }
+}
+
+/* Floating animation */
+.comic-sticker.comic-sticker-float {
+  animation: sticker-float var(--sticker-float-dur, 4s) ease-in-out infinite alternate;
+}
+
+@keyframes sticker-float {
+  0% {
+    transform: rotate(var(--sticker-rot, 0deg)) translateY(0px);
+  }
+  100% {
+    transform: rotate(var(--sticker-rot, 0deg)) translateY(-10px);
+  }
+}
+
+/* Phone Viewport Constraint: scaled down, prevent overlap/overflow */
+@media (max-width: 640px) {
+  .comic-sticker {
+    max-width: 130px !important;
+  }
+  .comic-sticker[data-shadow="purple"] img {
+    filter: drop-shadow(3px 3px 0px var(--purple));
+  }
+  .comic-sticker[data-shadow="red"] img {
+    filter: drop-shadow(3px 3px 0px var(--red));
+  }
+  .comic-sticker[data-shadow="blue"] img {
+    filter: drop-shadow(3px 3px 0px var(--blue));
+  }
+  .comic-sticker[data-shadow="amber"] img {
+    filter: drop-shadow(3px 3px 0px var(--amber));
+  }
+  /* Limit visible stickers on small mobile viewports */
+  .mobile-hide-sticker {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   SCROLL-DRIVEN VIDEO SEQUENCES
+   ========================================================================== */
+
+.scroll-sequence-wrapper {
+  position: relative;
+  width: 100%;
+  background-color: var(--ink);
+  overflow: clip;
+}
+
+.scroll-sequence-sticky-panel {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-top: 4px solid var(--ink);
+  border-bottom: 4px solid var(--ink);
+  box-shadow: inset 0 0 0 2px var(--border);
+}
+
+.comic-panel-frame {
+  position: absolute;
+  inset: 12px;
+  border: 3px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.comic-halftone-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--halftone-dot) 1.5px, transparent 1.5px);
+  background-size: 14px 14px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.scroll-sequence-canvas {
+  position: relative;
+  z-index: 2;
+  width: auto;
+  height: auto;
+  max-width: 90vw;
+  max-height: 82vh;
+  object-fit: contain;
+  display: block;
+}
+
+.scroll-sequence-captions-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: clamp(30px, 8vh, 80px);
+}
+
+.comic-caption-item {
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+  margin-top: 12px;
+}
+
+.comic-panel-corner-tag {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  z-index: 12;
+  background: var(--ink);
+  color: var(--accent-text);
+  border: 1px solid var(--border-strong);
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.comic-loading-badge {
+  color: var(--yellow);
+  font-size: 0.7rem;
+  animation: pulse-glow 1s infinite alternate;
+}
+
+/* Footer To Be Continued Comic Signoff */
+.footer-tbc-banner {
+  padding: 40px 0 20px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-tbc-title {
+  color: var(--amber);
+  text-shadow: 4px 4px 0px var(--red);
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  letter-spacing: 0.06em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.footer-tbc-sub {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+
+/* Reduced motion adjustments */
+@media (prefers-reduced-motion: reduce) {
+  .comic-sticker {
+    transition: none !important;
+    animation: none !important;
+  }
+  .comic-sticker.can-hover:hover {
+    animation: none !important;
+    transform: rotate(var(--sticker-rot, 0deg)) !important;
+  }
+  .scroll-sequence-wrapper {
+    height: auto !important;
+  }
+  .scroll-sequence-sticky-panel {
+    position: relative !important;
+    height: 70vh !important;
+  }
+  .comic-caption-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
