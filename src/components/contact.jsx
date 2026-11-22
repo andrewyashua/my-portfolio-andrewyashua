@@ -1,99 +1,217 @@
-
 import React, { useState } from 'react';
-import { FaPaperPlane, FaCopy, FaCheck } from 'react-icons/fa';
-import { motion } from 'framer-motion';
+import { FaPaperPlane, FaGithub, FaTwitter, FaLinkedin, FaInstagram, FaBookOpen } from 'react-icons/fa';
 
 const Contact = () => {
-  const [copied, setCopied] = useState(false);
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText('andrewyashua@gmail.com'); // Replace with your email
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus('submitting');
+    try {
+      const response = await fetch('https://formspree.io/f/xzzvwozw', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        setStatus('success');
+        setFormData({ name: '', email: '', message: '' });
+        setTimeout(() => setStatus('idle'), 6000);
+      } else {
+        setStatus('error');
+        setTimeout(() => setStatus('idle'), 6000);
+      }
+    } catch (err) {
+      setStatus('error');
+      setTimeout(() => setStatus('idle'), 6000);
+    }
   };
 
   return (
-    <section id="contact" className="section py-20 bg-white">
-      <div className="container max-w-4xl mx-auto px-4">
-        
-        <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Let's Connect</h2>
-            <p className="text-lg text-gray-600">
-                Have a project in mind or just want to say hi? <br />
-                I'm currently open to new opportunities.
-            </p>
+    <section id="contact" className="contact-section" aria-label="Contact and Inquiries">
+      <div className="container">
+        <div className="section-head">
+          <div className="section-meta font-mono">
+            <span className="section-num">[04]</span>
+            <span className="section-tag">COMMUNICATIONS DIRECTORY</span>
+          </div>
+          <h2 className="section-heading font-display">
+            SAY <span className="accent-word">HI</span>
+          </h2>
+          <p className="section-desc">
+            Have a project, contract proposal, or high-conviction problem to solve? Send a message directly into my inbox.
+          </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-12 items-start">
-            
-            {/* Left: Info & Direct Action */}
-            <div className="space-y-8">
-                <div className="bg-indigo-50 p-6 rounded-2xl">
-                    <h3 className="font-bold text-indigo-900 mb-2">Email me directly</h3>
-                    <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-indigo-100">
-                        <span className="text-gray-600 font-mono text-sm">your.email@example.com</span>
-                        <button 
-                            onClick={handleCopy}
-                            className="text-indigo-600 hover:text-indigo-800 transition-colors"
-                            title="Copy Email"
-                        >
-                            {copied ? <FaCheck /> : <FaCopy />}
-                        </button>
-                    </div>
-                </div>
-
-                <div>
-                    <h3 className="font-bold text-gray-900 mb-2">Based in</h3>
-                    <p className="text-gray-600">Abuja, Nigeria 🇳🇬</p>
-                    <p className="text-sm text-gray-400 mt-1">Available for Remote Work</p>
-                </div>
+        <div className="contact-grid">
+          {/* Direct channels / metadata */}
+          <div className="contact-info-col font-mono">
+            <div className="contact-channel-card">
+              <span className="channel-title text-accent">{'// DIRECT INBOX'}</span>
+              <a
+                href="mailto:andrewyashua@gmail.com" // TODO: Verify preferred primary email
+                className="channel-link font-display"
+              >
+                andrewyashua@gmail.com
+              </a>
+              <p className="channel-note">
+                Encrypted or direct inquiry. Responses typically within 24 hours.
+              </p>
             </div>
 
-            {/* Right: Clean Form */}
-            <form action="https://formspree.io/f/xzzvwozw" method="POST" className="space-y-6">
-                <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                    <input 
-                        type="text" 
-                        id="name" 
-                        name="name" 
-                        required
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none"
-                        placeholder="John Doe"
-                    />
+            <div className="contact-channel-card">
+              <span className="channel-title">{'// TELEMETRY'}</span>
+              <div className="channel-meta-rows">
+                <div className="meta-row">
+                  <span className="label">LOCATION:</span>
+                  <span className="val">Abuja, Nigeria [UTC+1 / WAT]</span>
                 </div>
-                <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                    <input 
-                        type="email" 
-                        id="email" 
-                        name="email" 
-                        required
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none"
-                        placeholder="john@example.com"
-                    />
+                <div className="meta-row">
+                  <span className="label">AVAILABILITY:</span>
+                  <span className="val text-accent">Active for Q1/Q2 Sprints</span>
                 </div>
-                <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">Message</label>
-                    <textarea 
-                        id="message" 
-                        name="message" 
-                        rows="4" 
-                        required
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none"
-                        placeholder="Tell me about your project..."
-                    ></textarea>
+                <div className="meta-row">
+                  <span className="label">PGP / SECURITY:</span>
+                  <span className="val">[TODO: Key on request]</span>
                 </div>
+              </div>
+            </div>
 
-                <motion.button 
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    type="submit" 
-                    className="w-full py-3 px-6 bg-indigo-600 text-white font-bold rounded-lg shadow-lg hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2"
+            <div className="contact-socials-block">
+              <span className="channel-title">{'// VERIFIED DISPATCH CHANNELS'}</span>
+              <div className="socials-list font-mono">
+                <a
+                  href="https://github.com/andrewyashua"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-strip-link"
                 >
-                    Send Message <FaPaperPlane className="text-sm" />
-                </motion.button>
+                  <FaGithub /> <span>{'GITHUB // @andrewyashua'}</span>
+                </a>
+                <a
+                  href="https://x.com/andrewblaq_"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-strip-link"
+                >
+                  <FaTwitter /> <span>{'X (TWITTER) // @andrewblaq_'}</span>
+                </a>
+                <a
+                  href="https://substack.com" // TODO: Add exact Substack handle
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-strip-link"
+                >
+                  <FaBookOpen /> <span>{"SUBSTACK // ANDREW'S JOURNAL [TODO]"}</span>
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/andrew-yashua-ab3434300"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-strip-link"
+                >
+                  <FaLinkedin /> <span>{'LINKEDIN // ANDREW YASHUA'}</span>
+                </a>
+                <a
+                  href="https://www.instagram.com/andrewblaq_/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-strip-link"
+                >
+                  <FaInstagram /> <span>{'INSTAGRAM // @andrewblaq_'}</span>
+                >
+                  <FaInstagram /> <span>INSTAGRAM // @andrewblaq_</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Formspree Form Box */}
+          <div className="contact-form-col">
+            <form onSubmit={handleSubmit} className="contact-dark-form">
+              <div className="form-head font-mono">
+                <span>MESSAGE_DISPATCH // v2.6</span>
+                <span className="text-accent">* REQUIRED FIELDS</span>
+              </div>
+
+              <div className="form-group font-mono">
+                <label htmlFor="contact-name" className="form-label">
+                  01. YOUR MONIKER / NAME *
+                </label>
+                <input
+                  type="text"
+                  id="contact-name"
+                  name="name"
+                  required
+                  placeholder="e.g. Elena Rostova"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="form-input"
+                />
+              </div>
+
+              <div className="form-group font-mono">
+                <label htmlFor="contact-email" className="form-label">
+                  02. ELECTRONIC MAIL (REPLY-TO) *
+                </label>
+                <input
+                  type="email"
+                  id="contact-email"
+                  name="email"
+                  required
+                  placeholder="elena@domain.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="form-input"
+                />
+              </div>
+
+              <div className="form-group font-mono">
+                <label htmlFor="contact-message" className="form-label">
+                  03. TRANSMISSION / MESSAGE *
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  required
+                  rows={5}
+                  placeholder="Tell me what you're building, budget/timeline constraints, or just say hello."
+                  value={formData.message}
+                  onChange={handleChange}
+                  className="form-textarea"
+                />
+              </div>
+
+              <div className="form-submit-row">
+                <button
+                  type="submit"
+                  disabled={status === 'submitting'}
+                  className="btn-solid font-mono w-full"
+                >
+                  {status === 'submitting' ? 'DISPATCHING...' : 'DISPATCH TRANSMISSION'}
+                  <FaPaperPlane className="icon-right" />
+                </button>
+              </div>
+
+              {status === 'success' && (
+                <div className="form-alert success font-mono">
+                  [SUCCESS]: Message delivered to Andrew's terminal. Expect reply shortly.
+                </div>
+              )}
+
+              {status === 'error' && (
+                <div className="form-alert error font-mono">
+                  [ERROR]: Transmission failed to dispatch. Email directly at andrewyashua@gmail.com.
+                </div>
+              )}
             </form>
+          </div>
         </div>
       </div>
     </section>
@@ -101,5 +219,3 @@ const Contact = () => {
 };
 
 export default Contact;
-
-

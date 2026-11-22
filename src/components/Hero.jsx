@@ -1,193 +1,164 @@
-import React, { useEffect, useRef } from 'react';
-import Typewriter from 'typewriter-effect';
-import { FaLinkedin, FaGithub, FaTwitter, FaInstagram, FaArrowRight, FaDownload, FaReact, FaNodeJs } from 'react-icons/fa';
-import { SiTypescript, SiNextdotjs } from 'react-icons/si';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { FaArrowDown, FaPaperPlane } from 'react-icons/fa';
 
-const SOCIALS = [
-  { href: 'https://github.com/andrewyashua', label: 'GitHub', icon: <FaGithub /> },
-  { href: 'https://www.linkedin.com/in/andrew-yashua-ab3434300', label: 'LinkedIn', icon: <FaLinkedin /> },
-  { href: 'https://x.com/andrewblaq_', label: 'Twitter / X', icon: <FaTwitter /> },
-  { href: 'https://www.instagram.com/andrewblaq_/', label: 'Instagram', icon: <FaInstagram /> },
+const CYCLER_LINES = [
+  'WRITES THE CODE',
+  'DESIGNS THE THING',
+  'SHIPS AT 2AM',
+  'EDITS WIKIPEDIA',
 ];
 
-/* Twinkling starfield rendered on a canvas behind the hero content */
-const Starfield = () => {
-  const canvasRef = useRef(null);
+const Hero = ({ visitorName }) => {
+  const [cyclerIndex, setCyclerIndex] = useState(0);
+  const [timeStr, setTimeStr] = useState('');
 
+  // Abuja (Africa/Lagos) live ticking clock
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    let frameId;
-    let stars = [];
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const resize = () => {
-      canvas.width = canvas.offsetWidth * window.devicePixelRatio;
-      canvas.height = canvas.offsetHeight * window.devicePixelRatio;
-      const count = Math.min(180, Math.floor((canvas.offsetWidth * canvas.offsetHeight) / 6000));
-      stars = Array.from({ length: count }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: (Math.random() * 1.3 + 0.3) * window.devicePixelRatio,
-        phase: Math.random() * Math.PI * 2,
-        speed: Math.random() * 0.015 + 0.005,
-        drift: Math.random() * 0.06 + 0.02,
-      }));
-    };
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const isLight = document.body.classList.contains('light');
-      for (const s of stars) {
-        s.phase += s.speed;
-        s.y -= s.drift;
-        if (s.y < -4) s.y = canvas.height + 4;
-        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(s.phase));
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = isLight
-          ? `rgba(163, 95, 44, ${twinkle * 0.35})`
-          : `rgba(244, 200, 138, ${twinkle * 0.8})`;
-        ctx.fill();
+    const updateTime = () => {
+      try {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Africa/Lagos',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        });
+        setTimeStr(formatter.format(now));
+      } catch (e) {
+        setTimeStr('12:00:00');
       }
-      frameId = requestAnimationFrame(draw);
     };
 
-    resize();
-    window.addEventListener('resize', resize);
-
-    if (reduceMotion) {
-      // Render a single static frame instead of animating
-      const isLight = document.body.classList.contains('light');
-      for (const s of stars) {
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = isLight ? 'rgba(163, 95, 44, 0.3)' : 'rgba(244, 200, 138, 0.6)';
-        ctx.fill();
-      }
-    } else {
-      frameId = requestAnimationFrame(draw);
-    }
-
-    return () => {
-      cancelAnimationFrame(frameId);
-      window.removeEventListener('resize', resize);
-    };
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
   }, []);
 
-  return <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />;
-};
+  // Rotating line cycler
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCyclerIndex((prev) => (prev + 1) % CYCLER_LINES.length);
+    }, 2800);
+    return () => clearInterval(interval);
+  }, []);
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (delay = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay, ease: 'easeOut' },
-  }),
-};
-
-const Hero = () => {
   return (
-    <section id="home" className="hero-section">
-      <Starfield />
+    <section id="top" className="hero-section">
+      <div className="container hero-container">
+        {/* Top telemetry status line */}
+        <div className="hero-status-strip font-mono">
+          <div className="hero-status-left">
+            <span className="live-pulse-dot" />
+            <span className="status-label">BASED IN ABUJA, NIGERIA [WAT]</span>
+            <span className="status-clock">{timeStr || '12:00:00'}</span>
+          </div>
+          <div className="hero-status-right">
+            <span className="status-badge-chip">SOLO FOUNDER &bull; FULL-STACK</span>
+          </div>
+        </div>
 
-      <div className="hero-aurora" aria-hidden="true">
-        <div className="aurora-blob a1" />
-        <div className="aurora-blob a2" />
-        <div className="aurora-blob a3" />
-      </div>
-
-      <div className="container">
-        <div className="hero-inner">
-          <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-            <span className="hero-badge">
-              <span className="dot" />
-              Available for projects &amp; collaboration
-            </span>
-          </motion.div>
-
-          <motion.div
-            className="profile-orbit"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: 'easeOut' }}
-          >
-            {/* Orbiting Tech Icons */}
-            <div className="orbit-item item-react" title="React"><FaReact /></div>
-            <div className="orbit-item item-ts" title="TypeScript"><SiTypescript /></div>
-            <div className="orbit-item item-next" title="Next.js"><SiNextdotjs /></div>
-            <div className="orbit-item item-node" title="Node.js"><FaNodeJs /></div>
-
-            <img
-              src="/pictures/profile.png"
-              alt="Andrew Yashua"
-              className="profile-picture"
-            />
-          </motion.div>
-
-          <motion.h1 className="hero-title" variants={fadeUp} initial="hidden" animate="visible" custom={0.3}>
-            <span className="hand">Hi there, I'm</span>
-            <span className="gradient-text">Andrew Yashua</span>
-          </motion.h1>
-
-          <motion.div className="hero-subtitle" variants={fadeUp} initial="hidden" animate="visible" custom={0.45}>
-            <span>I am a</span>
-            <span className="typewriter">
-              <Typewriter
-                options={{
-                  strings: [
-                    'Software Developer',
-                    'Web Developer',
-                    'Frontend Developer',
-                    'Tech Enthusiast',
-                    'Learner & Explorer',
-                  ],
-                  autoStart: true,
-                  loop: true,
-                  deleteSpeed: 50,
-                  delay: 75,
-                }}
-              />
-            </span>
-          </motion.div>
-
-          <motion.p className="hero-tagline" variants={fadeUp} initial="hidden" animate="visible" custom={0.6}>
-            I build interactive, responsive web experiences from Abuja, Nigeria —
-            turning ideas into clean, pixel-perfect interfaces with React.
-          </motion.p>
-
-          <motion.div className="hero-cta-row" variants={fadeUp} initial="hidden" animate="visible" custom={0.75}>
-            <a href="#projects" className="btn btn-primary">
-              View My Work <FaArrowRight />
-            </a>
-            <a href="/my-resume.pdf" download="andrew-yashua-resume.pdf" className="btn btn-ghost">
-              <FaDownload /> Resume
-            </a>
-          </motion.div>
-
-          <motion.div className="hero-socials" variants={fadeUp} initial="hidden" animate="visible" custom={0.9}>
-            {SOCIALS.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="social-link"
-                aria-label={s.label}
+        <div className="hero-grid">
+          {/* Main Hero Copy & Headlines */}
+          <div className="hero-copy-col">
+            {visitorName ? (
+              <motion.div
+                className="hero-greeting font-mono"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
               >
-                {s.icon}
+                GREETINGS, <span className="text-accent">{visitorName.toUpperCase()}</span>. WELCOME TO MY CORNER.
+              </motion.div>
+            ) : (
+              <motion.div
+                className="hero-greeting font-mono"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                {'// ANDREW YASHUA — ARCHIVE & LAB'}
+              </motion.div>
+            )}
+
+            {/* Masked Slide-up Headline */}
+            <div className="headline-mask-container">
+              <motion.h1
+                className="hero-main-title font-display"
+                initial={{ y: '100%', opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              >
+                I BUILD APPS PEOPLE <span className="accent-word">ACTUALLY</span> USE.
+              </motion.h1>
+            </div>
+
+            {/* Dry witty subline */}
+            <motion.p
+              className="hero-dry-line"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+            >
+              If it doesn't solve a real problem or eliminate hours of human frustration,
+              I'm probably not writing the code. No fluff, no bloated corporate theater&mdash;just sharp, production-ready software.
+            </motion.p>
+
+            {/* Rotating cycler badge */}
+            <div className="hero-cycler font-mono">
+              <span className="cycler-prefix">ANDREW:</span>
+              <div className="cycler-viewport">
+                <span key={cyclerIndex} className="cycler-active-line">
+                  {CYCLER_LINES[cyclerIndex]}
+                </span>
+              </div>
+            </div>
+
+            {/* CTAs */}
+            <motion.div
+              className="hero-cta-group"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.35 }}
+            >
+              <a href="#work" className="btn-solid font-mono">
+                SEE THE WORK <FaArrowDown className="btn-icon-right" />
               </a>
-            ))}
+              <a href="#contact" className="btn-wire font-mono">
+                SAY HI <FaPaperPlane className="btn-icon-right" />
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Photo cutout column */}
+          <motion.div
+            className="hero-photo-col"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="cutout-wrapper">
+              <div className="cutout-frame">
+                <img
+                  src="/pictures/profile.png"
+                  alt="Andrew Yashua — Solo Founder and Software Developer"
+                  className="cutout-img"
+                />
+                <div className="cutout-crosshair top-left" />
+                <div className="cutout-crosshair top-right" />
+                <div className="cutout-crosshair bottom-left" />
+                <div className="cutout-crosshair bottom-right" />
+                <div className="cutout-badge font-mono">FIG. 01 // FOUNDER</div>
+              </div>
+
+              {/* Witty cutout caption */}
+              <p className="cutout-caption font-mono">
+                <span>[CAPTION]:</span> Powered by caffeine, Abuja grid resilience, and a habit of shipping at 2 AM.
+              </p>
+            </div>
           </motion.div>
         </div>
-      </div>
-
-      <div className="scroll-cue" aria-hidden="true">
-        <div className="mouse" />
-        <span>Scroll</span>
       </div>
     </section>
   );

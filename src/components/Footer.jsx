@@ -1,34 +1,130 @@
 import React from 'react';
-import { FaLinkedin, FaGithub, FaTwitter, FaInstagram } from 'react-icons/fa';
+import { FaGithub, FaTwitter, FaLinkedin, FaInstagram, FaBookOpen, FaEnvelope, FaArrowUp } from 'react-icons/fa';
+import SpotifyWidget from './SpotifyWidget';
 
 const Footer = () => {
-  return (
-    <footer className="site-footer">
-      <div className="container">
-        <p className="footer-logo">
-          Andrew Yashua<span className="gradient-text">.</span>
-        </p>
-        <p className="footer-tagline">Building the web, one component at a time.</p>
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-        <div className="social-links" style={{ marginBottom: '26px' }}>
-          <a href="https://github.com/andrewyashua" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="GitHub">
-            <FaGithub />
-          </a>
-          <a href="https://www.linkedin.com/in/andrew-yashua-ab3434300" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="LinkedIn">
-            <FaLinkedin />
-          </a>
-          <a href="https://x.com/andrewblaq_" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Twitter / X">
-            <FaTwitter />
-          </a>
-          <a href="https://www.instagram.com/andrewblaq_/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Instagram">
-            <FaInstagram />
-          </a>
+  return (
+    <footer className="site-footer" aria-label="Site footer">
+      <div className="container">
+        {/* Footer Top Grid: Brand, Spotify, Socials */}
+        <div className="footer-main-grid">
+          {/* Brand & Manifesto */}
+          <div className="footer-brand-col">
+            <span className="footer-logo font-display">
+              ANDREW YASHUA <span className="brand-dot" />
+            </span>
+            <p className="footer-tagline">
+              Solo founder &amp; software developer based in Abuja, Nigeria. Building high-velocity, production-grade web systems.
+            </p>
+            <div className="footer-status-indicator font-mono">
+              <span className="live-dot" />
+              <span>TERMINAL STATUS: ONLINE &bull; READY TO SHIP</span>
+            </div>
+          </div>
+
+          {/* Full Spotify Widget */}
+          <div className="footer-spotify-col">
+            <span className="footer-col-label font-mono">{'// AUDIO TELEMETRY'}</span>
+            <SpotifyWidget variant="full" />
+          </div>
+
+          {/* Directory & Social Links */}
+          <div className="footer-links-col font-mono">
+            <span className="footer-col-label">{'// NAVIGATION'}</span>
+            <div className="footer-nav-list">
+              <a href="#work" className="footer-link">01. THE WORK</a>
+              <a href="#about" className="footer-link">02. ABOUT &amp; CV</a>
+              <a href="#journal" className="footer-link">03. JOURNAL (SUBSTACK)</a>
+              <a href="#contact" className="footer-link">04. SAY HI</a>
+              <a href="/my-resume.pdf" download="andrew-yashua-resume.pdf" className="footer-link text-accent">
+                DOWNLOAD RESUME [PDF]
+              </a>
+            </div>
+          </div>
         </div>
 
-        <p className="footer-note">
-          &copy; {new Date().getFullYear()} Andrew Yashua. Crafted with{' '}
-          <span className="heart">♥</span> in Abuja, Nigeria.
-        </p>
+        {/* Footer Bottom Strip */}
+        <div className="footer-bottom-strip font-mono">
+          <div className="footer-copy">
+            &copy; {new Date().getFullYear()} ANDREW YASHUA &mdash; ALL RIGHTS RESERVED. CRAFTED IN ABUJA, NIGERIA.
+          </div>
+
+          <div className="footer-social-row">
+            <a
+              href="mailto:andrewyashua@gmail.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-icon-link"
+              aria-label="Email"
+              title="andrewyashua@gmail.com"
+            >
+              <FaEnvelope />
+            </a>
+            <a
+              href="https://github.com/andrewyashua"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-icon-link"
+              aria-label="GitHub"
+              title="GitHub Profile"
+            >
+              <FaGithub />
+            </a>
+            <a
+              href="https://x.com/andrewblaq_"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-icon-link"
+              aria-label="Twitter / X"
+              title="X Profile"
+            >
+              <FaTwitter />
+            </a>
+            <a
+              href="https://substack.com" // TODO: Add exact Substack handle
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-icon-link"
+              aria-label="Substack"
+              title="Andrew's Journal on Substack"
+            >
+              <FaBookOpen />
+            </a>
+            <a
+              href="https://www.linkedin.com/in/andrew-yashua-ab3434300"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-icon-link"
+              aria-label="LinkedIn"
+              title="LinkedIn Profile"
+            >
+              <FaLinkedin />
+            </a>
+            <a
+              href="https://www.instagram.com/andrewblaq_/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-icon-link"
+              aria-label="Instagram"
+              title="Instagram Profile"
+            >
+              <FaInstagram />
+            </a>
+          </div>
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="footer-back-to-top font-mono"
+            aria-label="Scroll back to top"
+          >
+            TOP <FaArrowUp className="icon-right" />
+          </button>
+        </div>
       </div>
     </footer>
   );
