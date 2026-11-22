@@ -2,55 +2,36 @@
   {
     "id": "ig-01",
     "image": "/images/instagram/ig-01.jpg",
-    "url": "https://www.instagram.com/andr_vrse/",
-    "caption": "Late night terminal session in Abuja. When the problem won't solve itself, you ship at 2 AM."
+    "url": "https://www.instagram.com/andr_vrse/reel/Dek0snAI5xg/",
+    "caption": "locked in. 👨‍💻 #tech #coding #programming #setups [TODO: Edit caption]",
+    "type": "reel"
   },
   {
     "id": "ig-02",
     "image": "/images/instagram/ig-02.jpg",
-    "url": "https://www.instagram.com/andr_vrse/",
-    "caption": "Human hand meeting machine intellect. A reminder of what we are building toward."
+    "url": "https://www.instagram.com/andr_vrse/p/DeXtgchiCXv/",
+    "caption": "Visual dispatch // Abuja lab [TODO: Edit caption]",
+    "type": "carousel"
   },
   {
     "id": "ig-03",
     "image": "/images/instagram/ig-03.jpg",
-    "url": "https://www.instagram.com/andr_vrse/",
-    "caption": "Camply prototype sprint #04. Testing anonymous encrypted feeds under real network constraints."
+    "url": "https://www.instagram.com/andr_vrse/p/De4okntCOKu/",
+    "caption": "#RR // Focus & iteration [TODO: Edit caption]",
+    "type": "carousel"
   },
   {
     "id": "ig-04",
     "image": "/images/instagram/ig-04.jpg",
-    "url": "https://www.instagram.com/andr_vrse/",
-    "caption": "Notes on reality & time. Drafting the next dispatch for Andrew's Journal on Substack."
+    "url": "https://www.instagram.com/andr_vrse/p/DdZCQjpCJTw/",
+    "caption": "Architecture & motion studies [TODO: Edit caption]",
+    "type": "carousel"
   },
   {
     "id": "ig-05",
     "image": "/images/instagram/ig-05.jpg",
-    "url": "https://www.instagram.com/andr_vrse/",
-    "caption": "The owl watching the code. Mystery, stillness, and relentless execution."
-  },
-  {
-    "id": "ig-06",
-    "image": "/images/instagram/ig-06.jpg",
-    "url": "https://www.instagram.com/andr_vrse/",
-    "caption": "Hands over face, purple durag. Head down, zero noise, pure signal."
-  },
-  {
-    "id": "ig-07",
-    "image": "/images/instagram/ig-07.jpg",
-    "url": "https://www.instagram.com/andr_vrse/",
-    "caption": "Refactoring the RAMPANT checkout pipeline. 99 Lighthouse performance or bust."
-  },
-  {
-    "id": "ig-08",
-    "image": "/images/instagram/ig-08.jpg",
-    "url": "https://www.instagram.com/andr_vrse/",
-    "caption": "Wikipedia citation triage at midnight. Neutral point of view isn't passive; it's defended."
-  },
-  {
-    "id": "ig-09",
-    "image": "/images/instagram/ig-09.jpg",
-    "url": "https://www.instagram.com/andr_vrse/",
-    "caption": "Abuja skyline at dusk. The city that fuels the grind."
+    "url": "https://www.instagram.com/andr_vrse/p/DbiHJGriPeV/",
+    "caption": "No caption // Stillness before shipping [TODO: Edit caption]",
+    "type": "carousel"
   }
 ]

@@ -2845,10 +2845,103 @@ img, video {
   font-weight: 700;
 }
 
-.ig-follow-bar {
-  margin-top: 36px;
+/* Media type badge (reel/carousel) on top-right */
+.ig-type-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  background: rgba(11, 8, 5, 0.78);
+  backdrop-filter: blur(4px);
+  padding: 5px 6px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-accent);
+  color: var(--accent);
   display: flex;
+  align-items: center;
   justify-content: center;
+  pointer-events: none;
+}
+
+.ig-badge-svg {
+  display: block;
+}
+
+/* 6th Tile: Dedicated Follow Card */
+.ig-follow-tile {
+  background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-card) 100%);
+  border: 1px dashed var(--border-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-decoration: none;
+}
+
+.ig-follow-tile:hover {
+  border-color: var(--accent);
+  border-style: solid;
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-hover) 100%);
+  box-shadow: inset 0 0 20px rgba(255, 122, 26, 0.06);
+}
+
+.ig-follow-tile-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.ig-follow-icon-box {
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 1.5rem;
+  margin-bottom: 14px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.ig-follow-tile:hover .ig-follow-icon-box {
+  transform: scale(1.1);
+  border-color: var(--accent);
+}
+
+.ig-follow-tag {
+  font-size: 0.68rem;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.ig-follow-heading {
+  font-size: 1.35rem;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: 0.04em;
+}
+
+.ig-follow-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 16px;
+  max-width: 240px;
+}
+
+.ig-follow-action {
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  display: inline-block;
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 2px;
 }
 
 @media (max-width: 900px) {
