@@ -144,6 +144,11 @@ const Flipbook = ({ id }) => {
     const container = containerRef.current;
     if (!container) return;
 
+    const frameBox = container.querySelector('.flipbook-frame-container');
+    if (!frameBox) return;
+
+    let framesInitiated = false;
+
     const checkAutoplay = () => {
       if (
         !s.playing &&
@@ -155,13 +160,13 @@ const Flipbook = ({ id }) => {
       }
     };
 
-    // Build image elements (stacked absolutely)
-    const imgs = [];
-    for (let i = 0; i < s.totalFrames; i++) {
+    const createFrameImg = (i) => {
       const frameNum = pad(i + 1, s.totalFrames);
       const img = document.createElement('img');
-      img.className = 'flipbook-frame die-cut-sticker';
-      img.alt = '';  // decorative; the panel itself has role=img + aria-label
+      img.className = config.fit === 'cover'
+        ? 'flipbook-frame flipbook-frame-cover'
+        : 'flipbook-frame die-cut-sticker';
+      img.alt = '';
       img.draggable = false;
       img.src = `/strips/${config.id}/frame-${frameNum}.webp`;
 
@@ -179,33 +184,50 @@ const Flipbook = ({ id }) => {
         s.loaded.add(i);
       }
 
-      imgs.push(img);
-    }
+      return img;
+    };
 
+    // Load first frame immediately so panel has crisp visual with zero layout shift
+    const imgs = new Array(s.totalFrames);
+    imgs[0] = createFrameImg(0);
+    frameBox.appendChild(imgs[0]);
     s.images = imgs;
-
-    // Append to the frame container
-    const frameBox = container.querySelector('.flipbook-frame-container');
-    if (frameBox) {
-      imgs.forEach((img) => frameBox.appendChild(img));
-    }
-
-    // Show first frame counter
     showFrame(0);
 
-    // Initial check in case cached images already satisfied threshold
-    checkAutoplay();
+    // Lazy-load remaining frames when panel approaches viewport
+    const loadRemainingFrames = () => {
+      if (framesInitiated) return;
+      framesInitiated = true;
+      for (let i = 1; i < s.totalFrames; i++) {
+        imgs[i] = createFrameImg(i);
+        frameBox.appendChild(imgs[i]);
+      }
+      checkAutoplay();
+    };
 
     // If reduced motion, don't auto-play; show PLAY button
     if (s.prefersReducedMotion && playBtnRef.current) {
       playBtnRef.current.textContent = 'PLAY';
     }
 
-    // IntersectionObserver: only run animation while visible
+    // Near-viewport observer for lazy loading remaining frames
+    const preloadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          loadRemainingFrames();
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px', threshold: 0 }
+    );
+    preloadObserver.observe(container);
+
+    // Visibility observer: only run animation while visible
     const observer = new IntersectionObserver(
       ([entry]) => {
         s.visible = entry.isIntersecting;
         if (entry.isIntersecting) {
+          loadRemainingFrames();
           if (s.playing) {
             startTimer();
           } else {
@@ -222,26 +244,36 @@ const Flipbook = ({ id }) => {
 
     return () => {
       stopTimer();
+      preloadObserver.disconnect();
       observer.disconnect();
-      // Clean up appended images
-      if (frameBox) {
-        imgs.forEach((img) => { try { frameBox.removeChild(img); } catch (e) {} });
-      }
+      imgs.forEach((img) => {
+        if (img) {
+          try { frameBox.removeChild(img); } catch (e) {}
+        }
+      });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config?.id]);
 
   if (!config) return null;
 
-  // Read dimensions from meta.json if available, else use sensible default
   const totalFrames = config.frames || 32;
+  const aspectRatio =
+    config.frameWidth && config.frameHeight
+      ? +(config.frameWidth / config.frameHeight).toFixed(4)
+      : 0.75;
+  const burstText = config.burst || 'CLICK!';
+  const burstFontSize = burstText.length > 6 ? '14px' : '20px';
 
   return (
     <div
       ref={containerRef}
       className="flipbook-panel"
       data-theme={config.accent || 'work'}
-      style={{ transform: `rotate(${config.tilt || '0deg'})` }}
+      style={{
+        transform: `rotate(${config.tilt || '0deg'})`,
+        '--panel-aspect': String(aspectRatio),
+      }}
     >
       {/* The main comic panel */}
       <div
@@ -283,11 +315,11 @@ const Flipbook = ({ id }) => {
 
       {/* Comic extras around the panel */}
       <span className="cap flipbook-caption" aria-hidden="true" style={{ transform: 'rotate(-3deg)' }}>
-        Meanwhile...
+        {config.caption || 'Meanwhile...'}
       </span>
 
       <div className="burst flipbook-burst" aria-hidden="true">
-        <div className="burst-in" style={{ fontSize: '20px' }}>{config.burst || 'CLICK!'}</div>
+        <div className="burst-in" style={{ fontSize: burstFontSize }}>{burstText}</div>
       </div>
 
       {config.bubble && (

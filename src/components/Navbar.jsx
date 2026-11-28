@@ -59,7 +59,7 @@ const Navbar = () => {
         <a href="#top" className="comic-header-logo font-comic" onClick={closeMenu}>
           ANDREW YASHUA
         </a>
-        <span className="cap comic-issue-tag">Issue #01 / Nov 2026</span>
+        <span className="cap comic-issue-tag boiling-line">★ Issue #01 / Nov 2026</span>
       </div>
 
       {/* Desktop Navigation (>= 900px) */}
@@ -77,12 +77,14 @@ const Navbar = () => {
           <span>Journal</span>
         </a>
         <a
-          className="nav"
+          className="nav comic-nav-resume"
           href="/my-resume.pdf"
           download="andrew-yashua-resume.pdf"
           title="Download Resume (PDF)"
         >
+          <span style={{ color: 'var(--accent)' }}>04</span>
           <span>Resume</span>
+          <span className="comic-nav-pdf-pill">PDF</span>
         </a>
       </nav>
 

@@ -3,8 +3,10 @@
   "frameCount": 32,
   "frameWidth": 360,
   "frameHeight": 480,
+  "aspectRatio": 0.75,
   "totalSizeMB": 0.51,
   "avgFrameKB": 16.2,
   "sourceHash": "b4fab72867249d05dba0bfc75d04396d",
+  "requestedMode": "alpha",
   "mode": "alpha"
 }

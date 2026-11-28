@@ -1,0 +1,12 @@
+{
+  "id": "locked-in",
+  "frameCount": 40,
+  "frameWidth": 270,
+  "frameHeight": 480,
+  "aspectRatio": 0.5625,
+  "totalSizeMB": 0.32,
+  "avgFrameKB": 8.1,
+  "sourceHash": "d1e442eaea7dccb7fbf76eb035136894",
+  "requestedMode": "auto",
+  "mode": "passthrough"
+}

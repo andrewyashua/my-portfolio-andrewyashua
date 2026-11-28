@@ -56,10 +56,10 @@ const Home = ({ visitorName }) => {
       <TornDivider seed="div-work-flip" peekingCutoutId="cutout-07" peekingSide="right" />
 
       {/* Flipbook Section: Stop-motion panels after Work */}
-      {groups.flipbooks && groups.flipbooks.length > 0 && (
+      {groups['work-after'] && groups['work-after'].length > 0 && (
         <section className="flipbook-section" data-theme="work">
           <div className="flipbook-row">
-            {groups.flipbooks.map((s) => (
+            {groups['work-after'].map((s) => (
               <Flipbook key={s.id} id={s.id} />
             ))}
           </div>

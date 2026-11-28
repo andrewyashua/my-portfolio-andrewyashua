@@ -455,6 +455,12 @@ h1, h2, h3, h4, h5, h6,
   text-shadow: 3px 3px 0 var(--accent);
   line-height: 1;
   font-style: normal !important;
+  transition: transform 0.15s ease, text-shadow 0.15s ease;
+}
+
+.comic-header-logo:hover {
+  transform: translate(-2px, -2px) rotate(-1deg);
+  text-shadow: 5px 5px 0 var(--accent);
 }
 
 .comic-issue-tag {
@@ -465,6 +471,28 @@ h1, h2, h3, h4, h5, h6,
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.comic-header-nav .nav {
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.comic-header-nav .nav:hover {
+  transform: translate(-2px, -2px) rotate(-1deg);
+  box-shadow: 6px 6px 0 var(--accent);
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.comic-nav-pdf-pill {
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  letter-spacing: 0.08em;
+  border: 1.5px solid var(--ink);
 }
 
 .comic-header-spotify {
@@ -1248,17 +1276,19 @@ h1, h2, h3, h4, h5, h6,
 
 .flipbook-row {
   display: flex;
-  gap: 56px;
+  flex-wrap: nowrap;
+  gap: 36px;
   justify-content: center;
   align-items: center;
   max-width: 1344px;
   margin: 0 auto;
   padding: 0 48px;
+  box-sizing: border-box;
 }
 
 .flipbook-panel {
   position: relative;
-  width: 440px;
+  width: clamp(300px, calc(560px * var(--panel-aspect, 0.75)), 520px);
   max-width: 100%;
   flex-shrink: 0;
 }
@@ -1266,7 +1296,7 @@ h1, h2, h3, h4, h5, h6,
 .flipbook-viewport {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  height: 560px;
   border: 4px solid var(--ink);
   box-shadow: 12px 12px 0 var(--accent);
   background: var(--ink);
@@ -1324,6 +1354,10 @@ h1, h2, h3, h4, h5, h6,
   transition: none;
 }
 
+.flipbook-frame-cover {
+  object-fit: cover;
+}
+
 .flipbook-frame-active {
   opacity: 1;
 }
@@ -1345,12 +1379,12 @@ h1, h2, h3, h4, h5, h6,
   pointer-events: auto;
   cursor: pointer;
   font-size: 12px;
-  padding: 4px 10px;
+  padding: 6px 14px;
 }
 
 .flipbook-counter {
   font-size: 11px;
-  padding: 4px 8px;
+  padding: 6px 12px;
 }
 
 /* Comic extras around panel */
@@ -1388,7 +1422,28 @@ h1, h2, h3, h4, h5, h6,
   left: 28px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1279px) and (min-width: 768px) {
+  .flipbook-section {
+    padding: 64px 0;
+  }
+
+  .flipbook-row {
+    flex-wrap: wrap;
+    max-width: 820px;
+    gap: 56px 36px;
+    padding: 0 32px;
+  }
+
+  .flipbook-panel {
+    width: clamp(300px, calc(440px * var(--panel-aspect, 0.75)), 520px);
+  }
+
+  .flipbook-viewport {
+    height: 440px;
+  }
+}
+
+@media (max-width: 767px) {
   .flipbook-section {
     padding: 48px 0;
   }
@@ -1396,16 +1451,28 @@ h1, h2, h3, h4, h5, h6,
   .flipbook-row {
     flex-direction: column;
     align-items: center;
-    gap: 48px;
-    padding: 0 16px;
+    gap: 56px;
+    padding: 0 24px;
   }
 
   .flipbook-panel {
     width: 100%;
-    max-width: 340px;
+    max-width: 440px;
   }
 
-  .flipbook-burst,
+  .flipbook-viewport {
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--panel-aspect, 0.75);
+  }
+
+  .flipbook-burst {
+    right: -10px;
+    top: -18px;
+    width: 74px;
+    height: 74px;
+  }
+
   .flipbook-bubble {
     display: none;
   }
@@ -1615,39 +1682,87 @@ h1, h2, h3, h4, h5, h6,
   gap: 24px;
 }
 
+.comic-toolbox-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.comic-toolbox-arrow {
+  width: 48px;
+  height: 30px;
+}
+
 .comic-skill-card {
-  background: var(--paper);
+  background: transparent !important;
   color: var(--ink);
-  border: 4px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--accent);
-  padding: 20px;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.comic-skill-card:hover {
+  transform: translateY(-4px) rotate(0deg) !important;
+}
+
+.comic-skill-card > .torn-paper-content {
+  box-sizing: border-box;
+  padding: 26px 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
+.comic-skill-card.is-yellow .torn-paper-surface {
+  background: var(--yellow);
+}
+
+.comic-skill-cat-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--ink);
+  padding-bottom: 6px;
+}
+
 .comic-skill-cat {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 24px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: 4px;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.comic-skill-count {
+  font-size: 11px;
+  font-weight: 700;
   color: var(--brown-deep);
 }
 
 .comic-skill-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .comic-skill-tag {
   background: var(--ink);
   color: var(--paper);
   font-size: 11px;
-  padding: 3px 6px;
+  font-weight: 600;
+  padding: 4px 8px;
   letter-spacing: 0.04em;
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--accent);
+  transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.comic-skill-tag:hover {
+  transform: translate(-1px, -1px);
+  background: var(--accent);
+  color: var(--ink);
 }
 
 .comic-timeline-wrap {
@@ -1834,91 +1949,212 @@ h1, h2, h3, h4, h5, h6,
   box-sizing: border-box;
 }
 
-.section-head.mini {
-  margin-bottom: 28px;
-}
-
-.section-meta {
+.comic-ig-header {
   display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 13px;
-  color: var(--amber);
-  margin-bottom: 8px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 36px;
+  position: relative;
 }
 
-.section-heading-sm {
-  font-size: 48px;
-  margin: 0 0 8px 0;
+.comic-ig-header-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.comic-ig-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.comic-ig-heading {
+  font-size: 64px;
+  line-height: 0.96;
+  margin: 4px 0 0 0;
   color: var(--paper);
+  text-shadow: 4px 4px 0 var(--ink);
+  letter-spacing: 0.03em;
+}
+
+.comic-ig-squiggle {
+  margin: 2px 0 6px 0 !important;
+}
+
+.comic-ig-burst {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
 }
 
 .section-desc {
   font-size: 16px;
   color: var(--text-muted);
   max-width: 600px;
+  margin: 0;
 }
 
 .ig-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 32px;
+}
+
+.comic-ig-card {
+  transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.comic-ig-card:hover {
+  transform: translateY(-6px) rotate(0deg) !important;
+  z-index: 10;
+}
+
+.comic-ig-card.is-photo-print > .torn-paper-content {
+  padding: 14px 14px 26px 14px;
 }
 
 .ig-tile {
-  background: var(--paper);
-  border: 4px solid var(--ink);
-  box-shadow: 8px 8px 0 var(--amber);
-  overflow: hidden;
   position: relative;
   display: block;
+  width: 100%;
   aspect-ratio: 1;
-  transition: transform 0.12s ease;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  background: var(--ink);
 }
-.ig-tile:hover {
-  transform: translate(-3px, -3px);
+
+.ig-tile-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .ig-tile-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.comic-ig-card:hover .ig-tile-img {
+  transform: scale(1.04);
 }
 
 .ig-type-badge {
   position: absolute;
   top: 10px;
   right: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  padding: 6px 12px;
+}
+
+.ig-tile-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(11, 8, 5, 0.92) 0%, rgba(11, 8, 5, 0.35) 55%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 3;
+}
+
+.ig-tile:hover .ig-tile-overlay,
+.ig-tile:focus-visible .ig-tile-overlay {
+  opacity: 1;
+}
+
+.ig-tile-caption {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--paper);
+  margin: 0 0 8px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ig-tile-view {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--yellow);
+  letter-spacing: 0.08em;
+}
+
+.comic-ig-follow-card .torn-paper-surface {
   background: var(--yellow);
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  padding: 4px 6px;
+}
+
+.comic-ig-follow-card > .torn-paper-content {
+  padding: 28px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ig-follow-tile {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--yellow);
   text-align: center;
-  padding: 24px;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+  text-decoration: none;
 }
 
-.ig-follow-content {
+.ig-follow-tile-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+}
+
+.ig-follow-icon-box {
+  width: 56px;
+  height: 56px;
+  background: var(--ink);
+  color: var(--yellow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--accent);
+  font-size: 28px;
+}
+
+.ig-follow-heading {
+  font-size: 36px;
+  line-height: 1;
+  margin: 0;
   color: var(--ink);
 }
 
-.ig-follow-icon {
-  font-size: 36px;
+.ig-follow-sub {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 0;
 }
 
-.ig-follow-title {
-  font-family: var(--font-comic);
-  font-size: 32px;
+.ig-follow-action {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  height: 44px;
+  font-size: 18px;
 }
 
 /* ==========================================================================
@@ -2319,12 +2555,65 @@ h1, h2, h3, h4, h5, h6,
   align-items: center;
 }
 
+.comic-cover-prompt-torn {
+  width: 94%;
+  max-width: 440px;
+  margin-top: 4px;
+}
+
+.comic-cover-prompt-torn > .torn-paper-content {
+  padding: 28px 26px;
+}
+
+.comic-cover-prompt-burst {
+  position: absolute;
+  top: -22px;
+  right: -20px;
+  width: 72px;
+  height: 72px;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.comic-cover-prompt-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.comic-cover-prompt-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.comic-cover-prompt-title {
+  margin: 4px 0 0 0;
+  font-size: 36px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.comic-cover-prompt-squiggle {
+  width: 160px !important;
+  margin: 0 auto 4px !important;
+}
+
+.comic-cover-prompt-sub {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--brown-deep);
+}
+
 .comic-cover-bubble {
   position: relative;
-  width: 280px;
-  height: 100px;
+  width: 260px;
+  height: 82px;
   font-size: 28px;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
 .comic-cover-tail {
@@ -2765,10 +3054,27 @@ h1, h2, h3, h4, h5, h6,
 
   /* Instagram */
   .instagram-section {
-    padding: 0 16px;
+    padding: 0 20px;
+  }
+  .comic-ig-heading {
+    font-size: 46px;
+  }
+  .comic-ig-burst {
+    width: 74px;
+    height: 74px;
   }
   .ig-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (max-width: 639px) {
+  .ig-grid {
     grid-template-columns: 1fr;
+  }
+  .comic-ig-card {
+    transform: none !important;
   }
 
   /* Contact */

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import TornPaper from './TornPaper';
+import { SquiggleUnderline, DoodleStar } from './Doodles';
 
 const Loader = ({ onFinish }) => {
   const [progress, setProgress] = useState(0);
@@ -103,40 +105,58 @@ const Loader = ({ onFinish }) => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35 }}
               >
-                <div className="bubble comic-cover-bubble">
-                  who goes there?
+                <div className="bubble comic-cover-bubble boiling-line">
+                  <span>who goes there?</span>
                   <div className="tail" style={{ bottom: '-14px', left: '60px' }} />
                 </div>
 
-                <div className="comic-cover-prompt-box">
-                  <h2 className="comic-cover-prompt-title font-comic">WHAT SHOULD I CALL YOU?</h2>
-                  <p className="comic-cover-prompt-sub font-mono">
-                    Enter your moniker for personalized dialogue chips, or dive right into the issue.
-                  </p>
+                <TornPaper
+                  seed="loader-prompt-card"
+                  sides={['top', 'right', 'bottom', 'left']}
+                  amplitude={7}
+                  tape={true}
+                  tapeCorner="both"
+                  className="comic-cover-prompt-torn"
+                >
+                  <div className="burst comic-cover-prompt-burst boiling-line" aria-hidden="true">
+                    <div className="burst-in" style={{ fontSize: '15px' }}>ENTER!</div>
+                  </div>
 
-                  <form onSubmit={handleSubmit} className="comic-cover-form">
-                    <input
-                      type="text"
-                      value={nameInput}
-                      onChange={(e) => setNameInput(e.target.value)}
-                      placeholder="e.g. Peter Parker"
-                      autoFocus
-                      maxLength={30}
-                      className="comic-cover-input font-mono"
-                    />
-                    <button type="submit" className="btn comic-cover-submit-btn">
-                      OPEN ISSUE →
+                  <div className="comic-cover-prompt-box">
+                    <div className="comic-cover-prompt-eyebrow">
+                      <span className="cap">READER CHECK-IN</span>
+                      <DoodleStar color="var(--amber)" size={24} />
+                    </div>
+                    <h2 className="comic-cover-prompt-title font-comic">WHAT SHOULD I CALL YOU?</h2>
+                    <SquiggleUnderline color="var(--amber)" className="comic-cover-prompt-squiggle" />
+                    <p className="comic-cover-prompt-sub font-mono">
+                      Enter your moniker for personalized dialogue chips, or dive right into the issue.
+                    </p>
+
+                    <form onSubmit={handleSubmit} className="comic-cover-form">
+                      <input
+                        type="text"
+                        value={nameInput}
+                        onChange={(e) => setNameInput(e.target.value)}
+                        placeholder="e.g. Peter Parker"
+                        autoFocus
+                        maxLength={30}
+                        className="comic-cover-input font-mono"
+                      />
+                      <button type="submit" className="btn comic-cover-submit-btn">
+                        OPEN ISSUE →
+                      </button>
+                    </form>
+
+                    <button
+                      type="button"
+                      onClick={() => handleFinish('')}
+                      className="comic-cover-skip-btn font-mono"
+                    >
+                      I PREFER TO REMAIN ANONYMOUS →
                     </button>
-                  </form>
-
-                  <button
-                    type="button"
-                    onClick={() => handleFinish('')}
-                    className="comic-cover-skip-btn font-mono"
-                  >
-                    I PREFER TO REMAIN ANONYMOUS →
-                  </button>
-                </div>
+                  </div>
+                </TornPaper>
               </motion.div>
             )}
           </AnimatePresence>

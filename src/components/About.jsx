@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useInView } from 'framer-motion';
 import TornPaper from './TornPaper';
 import Sticker from './Sticker';
-import { SquiggleUnderline } from './Doodles';
+import { SquiggleUnderline, DoodleArrow, DoodleStar } from './Doodles';
 
 // Animated Counter Component with comic styling
 const AnimatedStat = ({ endValue, label, suffix = '', prefix = '' }) => {
@@ -202,20 +202,39 @@ const About = () => {
 
         {/* Capabilities Grid */}
         <div className="comic-capabilities-wrap">
-          <span className="cap">TOOLBOX // ARSENAL</span>
+          <div className="comic-toolbox-header">
+            <span className="cap">TOOLBOX // ARSENAL</span>
+            <DoodleArrow color="var(--accent)" rotation={-12} className="comic-toolbox-arrow" />
+            <DoodleStar color="var(--yellow)" size={26} />
+          </div>
           <div className="comic-skills-grid">
-            {SKILL_GROUPS.map((grp) => (
-              <div key={grp.category} className="comic-skill-card">
-                <span className="comic-skill-cat font-mono">{grp.category}</span>
-                <div className="comic-skill-list font-mono">
-                  {grp.skills.map((s) => (
-                    <span key={s} className="comic-skill-tag">
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
+            {SKILL_GROUPS.map((grp, idx) => {
+              const tilts = ['-1deg', '0.9deg', '-0.7deg', '1.1deg'];
+              return (
+                <TornPaper
+                  key={grp.category}
+                  seed={`skill-${grp.category}`}
+                  sides={['top', 'right', 'bottom', 'left']}
+                  amplitude={5}
+                  tape={idx === 0 || idx === 3}
+                  tapeCorner={idx % 2 === 0 ? 'top-left' : 'top-right'}
+                  className={`comic-skill-card ${idx % 2 === 1 ? 'is-yellow' : ''}`}
+                  style={{ transform: `rotate(${tilts[idx % tilts.length]})` }}
+                >
+                  <div className="comic-skill-cat-row">
+                    <span className="comic-skill-cat font-comic">{grp.category}</span>
+                    <span className="comic-skill-count font-mono">[{grp.skills.length}]</span>
+                  </div>
+                  <div className="comic-skill-list font-mono">
+                    {grp.skills.map((s) => (
+                      <span key={s} className="comic-skill-tag">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </TornPaper>
+              );
+            })}
           </div>
         </div>
 
