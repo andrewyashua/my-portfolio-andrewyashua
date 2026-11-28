@@ -20,10 +20,12 @@ import NotFound from './components/NotFound';
 import Flipbook from './components/Flipbook';
 import MusicBar from './components/MusicBar';
 import TornDivider from './components/TornDivider';
+import VisitorPromptModal from './components/VisitorPromptModal';
+import { VisitorProvider } from './context/VisitorContext';
 import stripsConfig from './data/strips.json';
 
 // Main Single-Page Portfolio View
-const Home = ({ visitorName }) => {
+const Home = () => {
   // Group flipbooks by their "group" field
   const groups = {};
   stripsConfig.forEach((s) => {
@@ -47,7 +49,7 @@ const Home = ({ visitorName }) => {
         />
       </Helmet>
 
-      <Hero visitorName={visitorName} />
+      <Hero />
       <NavTiles />
 
       <Projects />
@@ -82,23 +84,18 @@ const Home = ({ visitorName }) => {
 };
 
 function App() {
-  const [visitorName, setVisitorName] = useState('');
   const [showLoader, setShowLoader] = useState(false);
 
-  // Check visitor preferences and loader session
+  // Check loader session safely
   useEffect(() => {
     try {
-      const storedName = localStorage.getItem('visitor_name');
-      if (storedName) {
-        setVisitorName(storedName);
-      }
-
       const seen = sessionStorage.getItem('portfolio_loader_seen');
       if (!seen) {
         setShowLoader(true);
       }
     } catch (e) {
-      // Ignore localStorage issues
+      // Blocked storage: show loader in memory once
+      setShowLoader(true);
     }
   }, []);
 
@@ -134,48 +131,50 @@ function App() {
     };
   }, []);
 
-  const handleLoaderComplete = (name) => {
-    if (name) {
-      setVisitorName(name);
-    }
+  const handleLoaderComplete = () => {
     setShowLoader(false);
   };
 
   return (
-    <Router>
-      <div className="portfolio-app">
-        {/* Subtle noise grain overlay */}
-        <div className="grain-overlay" aria-hidden="true" />
+    <VisitorProvider>
+      <Router>
+        <div className="portfolio-app">
+          {/* Subtle noise grain overlay */}
+          <div className="grain-overlay" aria-hidden="true" />
 
-        {/* Custom magnetic desktop cursor */}
-        <CustomCursor />
+          {/* Custom magnetic desktop cursor */}
+          <CustomCursor />
 
-        {/* Session Intro Loader */}
-        <AnimatePresence mode="wait">
-          {showLoader && (
-            <Loader onFinish={handleLoaderComplete} />
-          )}
-        </AnimatePresence>
+          {/* Session Intro Loader */}
+          <AnimatePresence mode="wait">
+            {showLoader && (
+              <Loader onFinish={handleLoaderComplete} />
+            )}
+          </AnimatePresence>
 
-        {/* Fixed Comic Music Telemetry Bar */}
-        <MusicBar />
+          {/* Press Pass Reset / Name Prompt Dialog */}
+          <VisitorPromptModal />
 
-        {/* Sticky Mini Navigation */}
-        <Navbar />
+          {/* Fixed Comic Music Telemetry Bar */}
+          <MusicBar />
 
-        {/* Core Main View */}
-        <main id="main-content">
-          <Routes>
-            <Route path="/" element={<Home visitorName={visitorName} />} />
-            <Route path="/journal" element={<Home visitorName={visitorName} />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
+          {/* Sticky Mini Navigation */}
+          <Navbar />
 
-        {/* Footer with Spotify Telemetry & Socials */}
-        <Footer />
-      </div>
-    </Router>
+          {/* Core Main View */}
+          <main id="main-content">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/journal" element={<Home />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </main>
+
+          {/* Footer with Spotify Telemetry & Socials */}
+          <Footer />
+        </div>
+      </Router>
+    </VisitorProvider>
   );
 }
 

@@ -1,7 +1,33 @@
 import React, { useState, useEffect, useRef } from 'react';
 import TornPaper from './TornPaper';
+import { useVisitor } from '../context/VisitorContext';
+
+const PressPassBadge = ({ onNotYou, displayName, idSuffix = 'desktop' }) => (
+  <TornPaper
+    seed={`press-pass-${idSuffix}`}
+    sides={['top', 'bottom']}
+    amplitude={3}
+    step={16}
+    className={`comic-press-pass-torn comic-press-pass-${idSuffix}`}
+  >
+    <div className="comic-press-pass-inner font-mono">
+      <span className="comic-press-pass-label">
+        GUEST: <strong className="visitor-name-upper">{displayName}</strong>
+      </span>
+      <button
+        type="button"
+        className="comic-press-pass-reset"
+        onClick={onNotYou}
+        aria-label={`Not ${displayName}? Change visitor name`}
+      >
+        not you?
+      </button>
+    </div>
+  </TornPaper>
+);
 
 const Navbar = () => {
+  const { displayName, clearVisitor, openPrompt } = useVisitor();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const drawerRef = useRef(null);
   const toggleBtnRef = useRef(null);
@@ -63,30 +89,42 @@ const Navbar = () => {
       </div>
 
       {/* Desktop Navigation (>= 900px) */}
-      <nav className="comic-header-nav" aria-label="Main Navigation">
-        <a className="nav" href="#work">
-          <span style={{ color: 'var(--accent)' }}>01</span>
-          <span>Work</span>
-        </a>
-        <a className="nav" href="#about">
-          <span style={{ color: 'var(--accent)' }}>02</span>
-          <span>About</span>
-        </a>
-        <a className="nav" href="#journal">
-          <span style={{ color: 'var(--accent)' }}>03</span>
-          <span>Journal</span>
-        </a>
-        <a
-          className="nav comic-nav-resume"
-          href="/my-resume.pdf"
-          download="andrew-yashua-resume.pdf"
-          title="Download Resume (PDF)"
-        >
-          <span style={{ color: 'var(--accent)' }}>04</span>
-          <span>Resume</span>
-          <span className="comic-nav-pdf-pill">PDF</span>
-        </a>
-      </nav>
+      <div className="comic-header-right-col">
+        <nav className="comic-header-nav" aria-label="Main Navigation">
+          <a className="nav" href="#work">
+            <span style={{ color: 'var(--accent)' }}>01</span>
+            <span>Work</span>
+          </a>
+          <a className="nav" href="#about">
+            <span style={{ color: 'var(--accent)' }}>02</span>
+            <span>About</span>
+          </a>
+          <a className="nav" href="#journal">
+            <span style={{ color: 'var(--accent)' }}>03</span>
+            <span>Journal</span>
+          </a>
+          <a
+            className="nav comic-nav-resume"
+            href="/my-resume.pdf"
+            download="andrew-yashua-resume.pdf"
+            title="Download Resume (PDF)"
+          >
+            <span style={{ color: 'var(--accent)' }}>04</span>
+            <span>Resume</span>
+            <span className="comic-nav-pdf-pill">PDF</span>
+          </a>
+        </nav>
+        <div className="comic-press-pass-desktop-row">
+          <PressPassBadge
+            displayName={displayName}
+            idSuffix="desktop"
+            onNotYou={(e) => {
+              clearVisitor();
+              openPrompt(e.currentTarget);
+            }}
+          />
+        </div>
+      </div>
 
       {/* Comic-style MENU button for small screens (< 900px) */}
       <button
@@ -162,6 +200,18 @@ const Navbar = () => {
                   >
                     <span>Download Resume [PDF]</span>
                   </a>
+                </div>
+
+                <div className="comic-drawer-press-pass">
+                  <PressPassBadge
+                    displayName={displayName}
+                    idSuffix="mobile"
+                    onNotYou={() => {
+                      clearVisitor();
+                      closeMenu();
+                      openPrompt(toggleBtnRef.current);
+                    }}
+                  />
                 </div>
               </div>
             </TornPaper>

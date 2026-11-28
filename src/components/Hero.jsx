@@ -1,9 +1,49 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import TornPaper from './TornPaper';
 import Sticker from './Sticker';
 import { HandCircle } from './Doodles';
+import { useVisitor } from '../context/VisitorContext';
 
-const Hero = ({ visitorName }) => {
+function getTimeGreeting(displayName) {
+  const now = new Date();
+  const hour = now.getHours();
+  let period = 'night';
+  if (hour >= 5 && hour < 12) period = 'morning';
+  else if (hour >= 12 && hour < 17) period = 'afternoon';
+  else if (hour >= 17 && hour < 21) period = 'evening';
+
+  let abujaTime = '00:00';
+  try {
+    abujaTime = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Lagos',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(now);
+  } catch (e) {}
+
+  const lateNote = hour >= 0 && hour < 5 ? " You're up late too." : '';
+  return { period, abujaTime, lateNote, displayName };
+}
+
+const Hero = () => {
+  const {
+    hasName,
+    displayName,
+    isReturning,
+    liveTrack,
+    previousTrackId,
+    triggerSayHi,
+  } = useVisitor();
+
+  const greeting = useMemo(() => getTimeGreeting(displayName), [displayName]);
+  const showTrackDiff =
+    isReturning &&
+    liveTrack &&
+    liveTrack.trackName &&
+    previousTrackId &&
+    liveTrack.trackId !== previousTrackId;
+  const isLongName = hasName && displayName.length > 10;
   return (
     <section id="top" className="comic-hero-section" data-theme="hero">
       <div className="comic-hero-container">
@@ -50,9 +90,12 @@ const Hero = ({ visitorName }) => {
           {/* Top Chips: kept at least 24px inside panel edges */}
           <div className="comic-hero-chips-wrap">
             <span className="cap comic-hero-chip-top">Issue #01 / Abuja, Nigeria</span>
-            {visitorName && (
-              <span className="cap comic-hero-chip-name">
-                GREETINGS, {visitorName.toUpperCase()}!
+            <span className="cap comic-hero-chip-name" aria-live="polite">
+              Good {greeting.period}, <span className="visitor-name-upper">{greeting.displayName}</span>. It's {greeting.abujaTime} in Abuja.{greeting.lateNote}
+            </span>
+            {showTrackDiff && (
+              <span className="cap comic-hero-chip-track">
+                Since your last visit I&apos;ve been playing {liveTrack.trackName}
               </span>
             )}
           </div>
@@ -80,15 +123,33 @@ const Hero = ({ visitorName }) => {
             <a className="btn comic-hero-btn-work" href="#work">
               See the work
             </a>
-            <a className="btn comic-hero-btn-sayhi" href="#footer">
+            <a
+              className="btn comic-hero-btn-sayhi"
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                triggerSayHi();
+              }}
+            >
               Say hi
             </a>
           </div>
 
           {/* Founder Character Group: cutout sticker + "hi there," speech bubble directly over his head */}
           <div className="comic-hero-character-group">
-            <div className="bubble comic-hero-bubble boiling-line" aria-hidden="true">
-              <span>hi there,</span>
+            <div
+              className={`bubble comic-hero-bubble boiling-line ${isLongName ? 'bubble-long-name' : ''}`}
+              aria-hidden="true"
+            >
+              <span>
+                {hasName ? (
+                  <>
+                    HI THERE, <span className="visitor-name-upper">{displayName}</span>!
+                  </>
+                ) : (
+                  'HI THERE!'
+                )}
+              </span>
               <div className="tail comic-hero-tail" />
             </div>
             <div className="comic-hero-large-sticker-wrap">

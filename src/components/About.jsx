@@ -3,6 +3,7 @@ import { useInView } from 'framer-motion';
 import TornPaper from './TornPaper';
 import Sticker from './Sticker';
 import { SquiggleUnderline, DoodleArrow, DoodleStar } from './Doodles';
+import { useVisitor } from '../context/VisitorContext';
 
 // Animated Counter Component with comic styling
 const AnimatedStat = ({ endValue, label, suffix = '', prefix = '' }) => {
@@ -103,6 +104,9 @@ const SKILL_GROUPS = [
 ];
 
 const About = () => {
+  const { hasName, displayName } = useVisitor();
+  const isLongName = hasName && displayName.length > 10;
+
   return (
     <section id="about" className="comic-about-section" data-theme="about">
       {/* Header: Issue #03 ORIGIN STORY */}
@@ -183,8 +187,16 @@ const About = () => {
             placement="about-hands-over-face"
             className="comic-about-sticker"
           />
-          <div className="bubble comic-about-bubble boiling-line" aria-hidden="true">
-            <span>yes, the face stays covered.</span>
+          <div className={`bubble comic-about-bubble boiling-line ${isLongName ? 'bubble-long-name' : ''}`} aria-hidden="true">
+            <span>
+              {hasName ? (
+                <>
+                  <span className="visitor-name-upper">{displayName}</span>, YES, THE FACE STAYS COVERED.
+                </>
+              ) : (
+                'yes, the face stays covered.'
+              )}
+            </span>
             <div className="tail comic-about-tail" />
           </div>
         </div>

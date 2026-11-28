@@ -3,6 +3,7 @@ import { FaExternalLinkAlt, FaGithub, FaTimes } from 'react-icons/fa';
 import TornPaper from './TornPaper';
 import Sticker from './Sticker';
 import { SquiggleUnderline } from './Doodles';
+import { useVisitor } from '../context/VisitorContext';
 
 /* =========================================================================
    1. PRIMARY SHOWCASE PROJECTS (CASES #01 - #04)
@@ -294,6 +295,7 @@ const ComicWorkCard = ({ project, index }) => {
 };
 
 const Projects = () => {
+  const { hasName, displayName } = useVisitor();
   const [selectedPileItem, setSelectedPileItem] = useState(null);
   const modalCloseBtnRef = useRef(null);
 
@@ -319,7 +321,15 @@ const Projects = () => {
       {/* Header: Exact reference styling */}
       <div className="comic-section-header">
         <div className="comic-work-header-left">
-          <span className="cap">Issue #02</span>
+          <span className="cap">
+            {hasName ? (
+              <>
+                CASE FILES FOR <span className="visitor-name-upper">{displayName}</span>
+              </>
+            ) : (
+              'Issue #02'
+            )}
+          </span>
           <div className="comic-work-title-sticker-row">
             <h2 className="comic-section-title font-comic">THE WORK</h2>
             {/* Work Heading Cutout Sticker (Cutout-02, 240px tall) standing beside title */}

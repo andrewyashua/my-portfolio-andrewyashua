@@ -1,17 +1,34 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TornPaper from './TornPaper';
 import { SquiggleUnderline, DoodleStar } from './Doodles';
+import { useVisitor } from '../context/VisitorContext';
 
 const Loader = ({ onFinish }) => {
+  const { isReturning, displayName, setName } = useVisitor();
   const [progress, setProgress] = useState(0);
-  const [step, setStep] = useState('counter'); // 'counter' | 'prompt'
+  const [step, setStep] = useState(() => (isReturning ? 'welcome' : 'counter')); // 'counter' | 'prompt' | 'stamp' | 'welcome'
   const [nameInput, setNameInput] = useState('');
+  const [stampedName, setStampedName] = useState('');
+  const finishedRef = useRef(false);
 
-  useEffect(() => {
-    const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia
-      ? window.matchMedia('(prefers-reduced-motion: reduce)')?.matches
+  const prefersReducedMotion =
+    typeof window !== 'undefined' && window.matchMedia
+      ? Boolean(window.matchMedia('(prefers-reduced-motion: reduce)')?.matches)
       : false;
+
+  const completeLoader = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    try {
+      sessionStorage.setItem('portfolio_loader_seen', 'true');
+    } catch (e) {}
+    onFinish();
+  }, [onFinish]);
+
+  // Counter animation on first visit
+  useEffect(() => {
+    if (step !== 'counter') return;
     const incrementDuration = prefersReducedMotion ? 10 : 25;
 
     const interval = setInterval(() => {
@@ -27,24 +44,61 @@ const Loader = ({ onFinish }) => {
     }, incrementDuration);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [step, prefersReducedMotion]);
 
-  const handleFinish = (name = '') => {
-    try {
-      if (name && name.trim()) {
-        localStorage.setItem('visitor_name', name.trim());
+  // Returning visitor short welcome flash (~700ms, skippable)
+  useEffect(() => {
+    if (step !== 'welcome') return;
+    const holdMs = prefersReducedMotion ? 350 : 700;
+    const timer = setTimeout(completeLoader, holdMs);
+    const handleKey = (e) => {
+      if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') {
+        e.preventDefault();
+        completeLoader();
       }
-      sessionStorage.setItem('portfolio_loader_seen', 'true');
-    } catch (e) {
-      // Ignore storage errors
-    }
-    onFinish(name ? name.trim() : '');
-  };
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [step, prefersReducedMotion, completeLoader]);
+
+  // Stamp hold (~900ms, skippable via click/tap/Enter)
+  useEffect(() => {
+    if (step !== 'stamp') return;
+    const holdMs = prefersReducedMotion ? 350 : 900;
+    const timer = setTimeout(completeLoader, holdMs);
+    const handleKey = (e) => {
+      if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') {
+        e.preventDefault();
+        completeLoader();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [step, prefersReducedMotion, completeLoader]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    handleFinish(nameInput);
+    const cleaned = setName(nameInput);
+    if (cleaned) {
+      setStampedName(cleaned);
+      setStep('stamp');
+    } else {
+      completeLoader();
+    }
   };
+
+  const handleSkip = () => {
+    setName('');
+    completeLoader();
+  };
+
+  const canSkipStep = step === 'stamp' || step === 'welcome';
 
   return (
     <motion.aside
@@ -53,7 +107,8 @@ const Loader = ({ onFinish }) => {
       aria-modal="true"
       aria-label="Welcome comic cover loader"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } }}
+      exit={{ opacity: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } }}
+      onClick={canSkipStep ? completeLoader : undefined}
     >
       <div className="comic-loader-cover">
         {/* Comic Speed Line Rays */}
@@ -72,17 +127,61 @@ const Loader = ({ onFinish }) => {
           THE SOLO FOUNDER WHO SHIPS FROM ABUJA
         </p>
 
-        {/* Center Stage: Progress or Name Prompt */}
+        {/* Center Stage */}
         <div className="comic-cover-center">
           <AnimatePresence mode="wait">
-            {step === 'counter' ? (
+            {step === 'welcome' ? (
+              <motion.div
+                key="welcome"
+                className="comic-cover-welcome-flash"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.92 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+              >
+                <div className="burst comic-cover-welcome-burst boiling-line" aria-hidden="true">
+                  <div className="burst-in" style={{ fontSize: '20px' }}>BACK!</div>
+                </div>
+                <div className="comic-rubber-stamp is-visible">
+                  WELCOME BACK, <span className="visitor-name-upper">{displayName}</span>
+                </div>
+                <p className="comic-cover-skip-hint font-mono">TAP OR PRESS ENTER TO SKIP</p>
+              </motion.div>
+            ) : step === 'stamp' ? (
+              <motion.div
+                key="stamp"
+                className="comic-cover-stamp-stage"
+                initial={{ opacity: 1 }}
+                animate={{ opacity: 1 }}
+              >
+                <div className="burst comic-cover-pow-burst" aria-hidden="true">
+                  <div className="burst-in" style={{ fontSize: '26px' }}>POW!</div>
+                </div>
+                <motion.div
+                  className="comic-rubber-stamp"
+                  initial={
+                    prefersReducedMotion
+                      ? { scale: 1, rotate: -8, opacity: 1 }
+                      : { scale: 1.6, rotate: -14, opacity: 0 }
+                  }
+                  animate={{ scale: 1, rotate: -8, opacity: 1 }}
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 420, damping: 22, mass: 0.8 }
+                  }
+                >
+                  GUEST STAR: <span className="visitor-name-upper">{stampedName}</span>
+                </motion.div>
+                <p className="comic-cover-skip-hint font-mono">TAP OR PRESS ENTER TO CONTINUE</p>
+              </motion.div>
+            ) : step === 'counter' ? (
               <motion.div
                 key="counter"
                 className="comic-cover-counter-wrap"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.25 }}
               >
                 <div className="burst pulse comic-cover-burst" aria-hidden="true">
                   <div className="burst-in">{progress}%</div>
@@ -103,7 +202,7 @@ const Loader = ({ onFinish }) => {
                 className="comic-cover-prompt-wrap"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35 }}
+                transition={{ duration: 0.3 }}
               >
                 <div className="bubble comic-cover-bubble boiling-line">
                   <span>who goes there?</span>
@@ -134,15 +233,23 @@ const Loader = ({ onFinish }) => {
                     </p>
 
                     <form onSubmit={handleSubmit} className="comic-cover-form">
+                      <label htmlFor="loader-name-input" className="sr-only">
+                        Your name
+                      </label>
                       <input
+                        id="loader-name-input"
                         type="text"
                         value={nameInput}
                         onChange={(e) => setNameInput(e.target.value)}
                         placeholder="e.g. Peter Parker"
                         autoFocus
-                        maxLength={30}
+                        maxLength={20}
+                        autoComplete="given-name"
                         className="comic-cover-input font-mono"
                       />
+                      <p className="comic-name-privacy-note font-mono">
+                        Your name stays in your browser.
+                      </p>
                       <button type="submit" className="btn comic-cover-submit-btn">
                         OPEN ISSUE →
                       </button>
@@ -150,10 +257,10 @@ const Loader = ({ onFinish }) => {
 
                     <button
                       type="button"
-                      onClick={() => handleFinish('')}
+                      onClick={handleSkip}
                       className="comic-cover-skip-btn font-mono"
                     >
-                      I PREFER TO REMAIN ANONYMOUS →
+                      Skip
                     </button>
                   </div>
                 </TornPaper>
@@ -166,7 +273,7 @@ const Loader = ({ onFinish }) => {
         <div className="comic-cover-footer font-mono">
           <button
             type="button"
-            onClick={() => handleFinish('')}
+            onClick={handleSkip}
             className="comic-cover-quick-skip"
           >
             SKIP INTRO [ESC] →

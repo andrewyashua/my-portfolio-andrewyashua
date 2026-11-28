@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { FaSpotify, FaExternalLinkAlt } from 'react-icons/fa';
 import { tornPolygon } from '../utils/tornPaper';
+import { useVisitor } from '../context/VisitorContext';
 
 /**
  * <MusicBar />
@@ -17,6 +18,7 @@ const DEFAULT_TRACK = {
 };
 
 const MusicBar = () => {
+  const { setLiveTrack, setLastTrackId } = useVisitor();
   const [data, setData] = useState(DEFAULT_TRACK);
   const [barWidth, setBarWidth] = useState(1440);
   const barRef = useRef(null);
@@ -68,12 +70,15 @@ const MusicBar = () => {
         const json = await res.json();
         if (json && json.trackName) {
           setData(json);
+          const trackId = json.songUrl || `${json.trackName}::${json.artistName || ''}`;
+          setLiveTrack({ trackName: json.trackName, artistName: json.artistName, trackId });
+          setLastTrackId(trackId);
         }
       }
     } catch (e) {
       // Quiet fallback to sample track on localhost or network error
     }
-  }, []);
+  }, [setLastTrackId, setLiveTrack]);
 
   useEffect(() => {
     fetchSpotify();

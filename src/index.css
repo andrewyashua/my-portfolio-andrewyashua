@@ -44,8 +44,8 @@
   --text-faint: #94887b;
 
   /* Typography */
-  --font-comic: 'Bangers', cursive;
-  --font-display: 'Bangers', cursive, 'Anton', sans-serif;
+  --font-comic: 'Bangers', 'Anton', 'Space Grotesk', system-ui, sans-serif;
+  --font-display: 'Bangers', 'Anton', 'Space Grotesk', system-ui, sans-serif;
   --font-head: 'Anton', sans-serif;
   --font-body: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -380,11 +380,34 @@ h1, h2, h3, h4, h5, h6,
   align-items: center;
   justify-content: center;
   text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   font-family: var(--font-comic);
   letter-spacing: 0.04em;
   box-sizing: border-box;
-  padding: 0 22px;
+  padding: 10px 22px;
   z-index: 6;
+}
+
+.visitor-name-upper {
+  text-transform: uppercase;
+}
+
+.bubble-long-name {
+  font-size: clamp(16px, 2.2vw, 21px) !important;
+  line-height: 1.08 !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .tail {
@@ -710,8 +733,10 @@ h1, h2, h3, h4, h5, h6,
   left: 40px;
   top: 34px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 10px 14px;
+  max-width: calc(100% - 80px);
   z-index: 3;
 }
 
@@ -720,9 +745,19 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .comic-hero-chip-name {
-  transform: rotate(1.5deg);
+  transform: rotate(1deg);
   background: var(--paper);
   color: var(--ink);
+  white-space: normal;
+  max-width: 100%;
+}
+
+.comic-hero-chip-track {
+  transform: rotate(-0.8deg);
+  background: var(--yellow);
+  color: var(--ink);
+  white-space: normal;
+  max-width: 100%;
 }
 
 .comic-hero-chip-mid {
@@ -3875,6 +3910,166 @@ section[id] {
   .comic-hero-hand-robot {
     display: none !important;
   }
+}
+
+/* ==========================================================================
+   VISITOR PERSONALIZATION (PRESS PASS, STAMP, MODAL)
+   ========================================================================== */
+.comic-header-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .comic-header-right-col {
+    display: none !important;
+  }
+}
+
+.comic-press-pass-desktop-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.comic-press-pass-torn {
+  width: auto !important;
+  display: inline-block;
+  filter: drop-shadow(3px 3px 0 var(--accent)) !important;
+  transform: rotate(0.8deg);
+}
+
+.comic-press-pass-torn .torn-paper-surface {
+  background: var(--paper);
+}
+
+.comic-press-pass-torn > .torn-paper-content {
+  padding: 5px 14px;
+}
+
+.comic-press-pass-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.comic-press-pass-reset {
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.1s ease;
+}
+
+.comic-press-pass-reset:hover {
+  transform: translate(-1px, -1px);
+  background: var(--accent);
+}
+
+.comic-drawer-press-pass {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Stamp & Welcome Flash */
+.comic-cover-stamp-stage,
+.comic-cover-welcome-flash {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 12px;
+  width: 100%;
+}
+
+.comic-cover-pow-burst,
+.comic-cover-welcome-burst {
+  position: relative;
+  width: 92px;
+  height: 92px;
+}
+
+.comic-rubber-stamp {
+  font-family: var(--font-comic);
+  font-size: clamp(26px, 4.5vw, 38px);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: rgba(255, 212, 0, 0.9);
+  border: 5px double var(--ink);
+  padding: 12px 24px;
+  text-align: center;
+  text-wrap: balance;
+  max-width: 92%;
+  box-shadow: 5px 5px 0 var(--ink);
+  transform: rotate(-8deg);
+  filter: contrast(1.08);
+}
+
+.comic-name-privacy-note {
+  margin: 4px 0 0 0;
+  font-size: 11px;
+  color: var(--brown-deep);
+  text-align: center;
+}
+
+.comic-cover-skip-hint {
+  margin: 4px 0 0 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--brown-deep);
+}
+
+/* Visitor Prompt Modal (from "not you?") */
+.comic-visitor-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.comic-visitor-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 8, 5, 0.84);
+  backdrop-filter: blur(5px);
+}
+
+.comic-visitor-modal-card-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 460px;
+}
+
+.comic-visitor-modal-torn {
+  width: 100% !important;
+  max-width: 460px;
+}
+
+.comic-visitor-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 15;
+  color: var(--ink);
+  cursor: pointer;
 }
 
 /* ==========================================================================

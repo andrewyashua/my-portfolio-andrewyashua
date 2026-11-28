@@ -1,8 +1,12 @@
 import React from 'react';
 import SpotifyWidget from './SpotifyWidget';
 import Sticker from './Sticker';
+import { useVisitor } from '../context/VisitorContext';
 
 const Footer = () => {
+  const { hasName, displayName } = useVisitor();
+  const isLongName = hasName && displayName.length > 10;
+
   return (
     <footer id="footer" className="comic-footer" data-theme="footer" aria-label="Site footer">
       <div className="comic-footer-container">
@@ -15,8 +19,16 @@ const Footer = () => {
 
           <div className="comic-footer-character-col">
             {/* Speech bubble positioned completely outside sticker head */}
-            <div className="bubble comic-footer-bubble boiling-line" aria-hidden="true">
-              <span>see you next issue!</span>
+            <div className={`bubble comic-footer-bubble boiling-line ${isLongName ? 'bubble-long-name' : ''}`} aria-hidden="true">
+              <span>
+                {hasName ? (
+                  <>
+                    SEE YOU NEXT ISSUE, <span className="visitor-name-upper">{displayName}</span>!
+                  </>
+                ) : (
+                  'see you next issue!'
+                )}
+              </span>
               <div className="tail comic-footer-tail" />
             </div>
 

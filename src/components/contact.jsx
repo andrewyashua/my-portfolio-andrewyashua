@@ -1,13 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FaPaperPlane } from 'react-icons/fa';
 import TornPaper from './TornPaper';
 import { SquiggleUnderline } from './Doodles';
+import { useVisitor } from '../context/VisitorContext';
 
 const Contact = () => {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const { name: visitorName } = useVisitor();
+  const [formData, setFormData] = useState({ name: visitorName || '', email: '', message: '' });
+  const nameEditedRef = useRef(false);
   const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
 
+  useEffect(() => {
+    if (!nameEditedRef.current) {
+      setFormData((prev) => ({ ...prev, name: visitorName || '' }));
+    }
+  }, [visitorName]);
+
   const handleChange = (e) => {
+    if (e.target.name === 'name') {
+      nameEditedRef.current = true;
+    }
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
