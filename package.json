@@ -31,6 +31,7 @@
     "build:cutouts": "node scripts/build-cutouts.js",
     "test": "react-scripts test",
     "check:overlaps": "node scripts/check-overlaps.js",
+    "check:text": "node scripts/check-text-covered.js",
     "eject": "react-scripts eject",
     "spotify:token": "node get-spotify-token.js"
   },

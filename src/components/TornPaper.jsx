@@ -28,6 +28,9 @@ const TornPaper = ({
   shadowColor,
   className = '',
   style = {},
+  surfaceContent = null,
+  contentClassName = '',
+  contentStyle = {},
   children,
   ...rest
 }) => {
@@ -89,24 +92,33 @@ const TornPaper = ({
       style={wrapperStyle}
       {...rest}
     >
-      {/* Off-white frayed fiber layer behind */}
+      {/* 1. Off-white frayed fiber layer behind (z-index 1) */}
       <div
         className="torn-paper-fibre"
         style={{ clipPath: fibreClip }}
         aria-hidden="true"
       />
 
-      {/* Main paper surface */}
+      {/* 2. Main paper surface clipped (backdrop only, z-index 2) */}
       <div
         className="torn-paper-surface"
         style={{ clipPath: surfaceClip }}
+        aria-hidden="true"
       >
         {/* Subtle paper grain texture */}
-        <div className="torn-paper-grain" aria-hidden="true" />
-        <div className="torn-paper-content">
+        <div className="torn-paper-grain" />
+        {surfaceContent}
+      </div>
+
+      {/* 3. Content layer strictly unclipped on top (z-index 5) */}
+      {children && (
+        <div
+          className={`torn-paper-content ${contentClassName}`}
+          style={contentStyle}
+        >
           {children}
         </div>
-      </div>
+      )}
 
       {/* Translucent yellow tape extras */}
       {tape && (tapeCorner === 'top-right' || tapeCorner === 'both') && (

@@ -53,6 +53,14 @@ const MusicBar = () => {
     });
   }, [barWidth]);
 
+  const fibreClipPath = useMemo(() => {
+    return tornPolygon('music-bar-torn-fibre', barWidth, 68, {
+      sides: ['bottom'],
+      amplitude: 6,
+      step: 19,
+    });
+  }, [barWidth]);
+
   const fetchSpotify = useCallback(async () => {
     try {
       const res = await fetch('/.netlify/functions/spotify');
@@ -106,75 +114,91 @@ const MusicBar = () => {
       ref={barRef}
       className="comic-fixed-music-bar"
       aria-label="Music Player Telemetry"
-      style={{ clipPath: tornClipPath }}
     >
-      {/* Full bar click target for mobile touch (< 640px) */}
-      <a
-        href={songLink}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="comic-music-mobile-overlay-link"
-        aria-label={`Open ${data.trackName} by ${data.artistName} on Spotify`}
+      {/* 1. White fibre underlayer behind */}
+      <div
+        className="comic-music-bar-fibre"
+        style={{ clipPath: fibreClipPath }}
+        aria-hidden="true"
       />
 
-      <div className="comic-music-bar-inner">
-        {/* Album Cover with white sticker outline & slight tilt */}
-        <div className="comic-music-cover-wrap">
-          {data.albumArtUrl ? (
-            <img
-              src={data.albumArtUrl}
-              alt={data.trackName ? `Album cover for ${data.trackName}` : 'Album cover'}
-              className="comic-music-cover"
-              loading="eager"
-            />
-          ) : (
-            <div className="comic-music-cover-placeholder">
-              <FaSpotify />
-            </div>
-          )}
-          {isPlaying && <div className="comic-music-pulse-dot" title="Streaming Live" />}
-        </div>
+      {/* 2. Paper surface clipped (backdrop only) */}
+      <div
+        className="comic-music-bar-surface"
+        style={{ clipPath: tornClipPath }}
+        aria-hidden="true"
+      />
 
-        {/* Status chip */}
-        <div className="comic-music-badge">
-          <span className="comic-music-badge-text">{statusLabel}</span>
-          {/* Animated Equalizer bars */}
-          <div className={`comic-music-eq ${isPlaying ? 'is-active' : 'is-idle'}`} aria-hidden="true">
-            <span className="eq-bar eq-b1" />
-            <span className="eq-bar eq-b2" />
-            <span className="eq-bar eq-b3" />
-          </div>
-        </div>
-
-        {/* Track Title & Artist marquee */}
-        <div className="comic-music-track-meta">
-          <a
-            href={songLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="comic-music-link"
-            title={`${data.trackName} by ${data.artistName} on Spotify`}
-          >
-            <span className="comic-music-marquee">
-              <strong className="comic-music-title">{data.trackName}</strong>
-              <span className="comic-music-sep">—</span>
-              <span className="comic-music-artist">{data.artistName}</span>
-            </span>
-            <FaExternalLinkAlt className="comic-music-ext-icon" aria-hidden="true" />
-          </a>
-        </div>
-
-        {/* Desktop link pill (shows icon + text on desktop, icon only on tablet, hidden on mobile) */}
+      {/* 3. Content unclipped on top */}
+      <div className="comic-music-bar-content">
+        {/* Full bar click target for mobile touch (< 640px) */}
         <a
           href={songLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="cap comic-music-cta"
-          aria-label="Open on Spotify"
-        >
-          <FaSpotify className="comic-spotify-icon" />
-          <span className="comic-spotify-cta-text">SPOTIFY</span>
-        </a>
+          className="comic-music-mobile-overlay-link"
+          aria-label={`Open ${data.trackName} by ${data.artistName} on Spotify`}
+        />
+
+        <div className="comic-music-bar-inner">
+          {/* Album Cover with white sticker outline & slight tilt */}
+          <div className="comic-music-cover-wrap">
+            {data.albumArtUrl ? (
+              <img
+                src={data.albumArtUrl}
+                alt={data.trackName ? `Album cover for ${data.trackName}` : 'Album cover'}
+                className="comic-music-cover"
+                loading="eager"
+              />
+            ) : (
+              <div className="comic-music-cover-placeholder">
+                <FaSpotify />
+              </div>
+            )}
+            {isPlaying && <div className="comic-music-pulse-dot" title="Streaming Live" />}
+          </div>
+
+          {/* Status chip */}
+          <div className="comic-music-badge">
+            <span className="comic-music-badge-text">{statusLabel}</span>
+            {/* Animated Equalizer bars */}
+            <div className={`comic-music-eq ${isPlaying ? 'is-active' : 'is-idle'}`} aria-hidden="true">
+              <span className="eq-bar eq-b1" />
+              <span className="eq-bar eq-b2" />
+              <span className="eq-bar eq-b3" />
+            </div>
+          </div>
+
+          {/* Track Title & Artist marquee */}
+          <div className="comic-music-track-meta">
+            <a
+              href={songLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="comic-music-link"
+              title={`${data.trackName} by ${data.artistName} on Spotify`}
+            >
+              <span className="comic-music-marquee">
+                <strong className="comic-music-title">{data.trackName}</strong>
+                <span className="comic-music-sep">—</span>
+                <span className="comic-music-artist">{data.artistName}</span>
+              </span>
+              <FaExternalLinkAlt className="comic-music-ext-icon" aria-hidden="true" />
+            </a>
+          </div>
+
+          {/* Desktop link pill (shows icon + text on desktop, icon only on tablet, hidden on mobile) */}
+          <a
+            href={songLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cap comic-music-cta"
+            aria-label="Open on Spotify"
+          >
+            <FaSpotify className="comic-spotify-icon" />
+            <span className="comic-spotify-cta-text">SPOTIFY</span>
+          </a>
+        </div>
       </div>
     </aside>
   );

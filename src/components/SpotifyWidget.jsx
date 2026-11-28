@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { FaSpotify, FaExternalLinkAlt } from 'react-icons/fa';
+import TornPaper from './TornPaper';
 
 const SpotifyWidget = ({ variant = 'default' }) => {
   const [data, setData] = useState({
@@ -62,32 +63,40 @@ const SpotifyWidget = ({ variant = 'default' }) => {
 
   if (variant === 'comic-bar') {
     return (
-      <div className="comic-spotify-bar">
-        {data.albumArtUrl ? (
-          <img
-            src={data.albumArtUrl}
-            alt={data.trackName}
-            className="comic-footer-spotify-art"
-          />
-        ) : null}
-        <div className="comic-eq-bars" aria-hidden="true">
-          <span className="bar" style={{ background: 'var(--accent)' }} />
-          <span className="bar" style={{ background: 'var(--accent)', animationDelay: '-0.4s' }} />
-          <span className="bar" style={{ background: 'var(--accent)', animationDelay: '-0.7s' }} />
+      <TornPaper
+        seed="spotify-footer-bar"
+        sides={['top', 'bottom']}
+        amplitude={4}
+        step={20}
+        className="comic-spotify-torn-wrapper"
+      >
+        <div className="comic-spotify-bar">
+          {data.albumArtUrl ? (
+            <img
+              src={data.albumArtUrl}
+              alt={data.trackName}
+              className="comic-footer-spotify-art"
+            />
+          ) : null}
+          <div className="comic-eq-bars" aria-hidden="true">
+            <span className="bar" style={{ background: 'var(--accent)' }} />
+            <span className="bar" style={{ background: 'var(--accent)', animationDelay: '-0.4s' }} />
+            <span className="bar" style={{ background: 'var(--accent)', animationDelay: '-0.7s' }} />
+          </div>
+          <span className="comic-spotify-label" style={{ color: 'var(--accent)' }}>
+            {isPlaying ? 'Now playing' : 'Last played'}
+          </span>
+          <a
+            href={data.songUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="comic-spotify-track truncate"
+            title={`${data.trackName} by ${data.artistName}`}
+          >
+            {data.trackName} / {data.artistName}
+          </a>
         </div>
-        <span className="comic-spotify-label" style={{ color: 'var(--accent)' }}>
-          {isPlaying ? 'Now playing' : 'Last played'}
-        </span>
-        <a
-          href={data.songUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="comic-spotify-track truncate"
-          title={`${data.trackName} by ${data.artistName}`}
-        >
-          {data.trackName} / {data.artistName}
-        </a>
-      </div>
+      </TornPaper>
     );
   }
 

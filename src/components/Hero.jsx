@@ -17,12 +17,13 @@ const Hero = ({ visitorName }) => {
             tape={true}
             tapeCorner="top-right"
             className="comic-hero-panel-wrapper"
-          >
-            <div className="comic-hero-panel">
-              {/* Halftone Dot Overlay */}
-              <div className="comic-hero-halftone" aria-hidden="true" />
-            </div>
-          </TornPaper>
+            surfaceContent={
+              <div className="comic-hero-panel">
+                {/* Halftone Dot Overlay */}
+                <div className="comic-hero-halftone" aria-hidden="true" />
+              </div>
+            }
+          />
         </div>
 
         {/* Layer B: Content & Stickers Layer (Unclipped: stickers may break out or bleed without being cut) */}
