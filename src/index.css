@@ -2223,6 +2223,7 @@ h1, h2, h3, h4, h5, h6,
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-width: 0;
 }
 
 .comic-contact-intro {
@@ -2236,6 +2237,7 @@ h1, h2, h3, h4, h5, h6,
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .comic-direct-label {
@@ -2245,16 +2247,19 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .comic-direct-link {
-  font-size: 30px;
+  font-size: clamp(20px, 5.4vw, 30px);
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .comic-contact-form {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
 }
 
 .comic-form-group {
@@ -3113,10 +3118,14 @@ h1, h2, h3, h4, h5, h6,
   }
 
   /* Contact */
+  .comic-contact-section {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
   .comic-contact-card > .torn-paper-content {
-    grid-template-columns: 1fr;
-    padding: 24px 16px;
-    gap: 32px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 28px;
+    gap: 28px;
   }
 
   /* Footer */
@@ -3124,7 +3133,9 @@ h1, h2, h3, h4, h5, h6,
     padding: 60px 16px 30px 16px;
   }
   .comic-footer-tbc-title {
-    font-size: 72px;
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(40px, 12vw, 72px);
   }
   .comic-footer-social-row {
     flex-direction: column;
@@ -3150,7 +3161,7 @@ h1, h2, h3, h4, h5, h6,
     font-size: 58px;
   }
   .comic-footer-tbc-title {
-    font-size: 58px;
+    font-size: clamp(36px, 11.2vw, 50px);
   }
   .comic-card-title {
     font-size: 40px;
@@ -3891,6 +3902,11 @@ section[id] {
     align-items: flex-start;
     gap: 24px;
   }
+  .comic-footer-tbc-title {
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(42px, 11.5vw, 72px);
+  }
   .comic-footer-character-col {
     align-items: flex-start;
   }
@@ -3922,9 +3938,25 @@ section[id] {
   gap: 8px;
 }
 
+.comic-mobile-pinned-pass {
+  display: none;
+}
+
 @media (max-width: 900px) {
+  .comic-site-header {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
   .comic-header-right-col {
     display: none !important;
+  }
+  .comic-mobile-pinned-pass {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 }
 
@@ -4187,6 +4219,8 @@ section[id] {
   padding: 5px 12px;
   margin-right: 10px;
   transform: rotate(-2deg);
+  text-decoration: none;
+  color: var(--ink);
 }
 
 .comic-hero-chip-joke {

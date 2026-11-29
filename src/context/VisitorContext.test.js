@@ -151,7 +151,7 @@ describe('Personalization UI & dialogs', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /I'M HIRING/i }));
     expect(JSON.parse(localStorage.getItem(VISITOR_STORAGE_KEY)).intent).toBe('hiring');
-    expect(screen.getByText(/grab it here/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/grab it here/i).length).toBeGreaterThan(0);
   });
 
   test('renders Nigerian special-character names cleanly in Hero and Footer', () => {

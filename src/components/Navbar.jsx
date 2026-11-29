@@ -116,7 +116,13 @@ const Navbar = () => {
         </nav>
         <div className="comic-press-pass-desktop-row">
           {intent === 'hiring' && (
-            <span className="cap comic-resume-grab-chip">grab it here</span>
+            <a
+              href="/my-resume.pdf"
+              download="andrew-yashua-resume.pdf"
+              className="cap comic-resume-grab-chip"
+            >
+              grab it here
+            </a>
           )}
           <PressPassBadge
             displayName={displayName}
@@ -143,6 +149,27 @@ const Navbar = () => {
           {mobileMenuOpen ? 'CLOSE ✕' : 'MENU ☰'}
         </span>
       </button>
+
+      {/* Mobile pinned Press Pass + "grab it here" row inside sticky header (< 900px) */}
+      <div className="comic-mobile-pinned-pass">
+        {intent === 'hiring' && (
+          <a
+            href="/my-resume.pdf"
+            download="andrew-yashua-resume.pdf"
+            className="cap comic-resume-grab-chip"
+          >
+            grab it here
+          </a>
+        )}
+        <PressPassBadge
+          displayName={displayName}
+          idSuffix="mobile-pinned"
+          onNotYou={(e) => {
+            clearVisitor();
+            openPrompt(e.currentTarget);
+          }}
+        />
+      </div>
 
       {/* Full-screen torn-paper mobile menu modal */}
       {mobileMenuOpen && (
