@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaExternalLinkAlt, FaGithub, FaTimes } from 'react-icons/fa';
+import { FaExternalLinkAlt, FaTimes } from 'react-icons/fa';
 import TornPaper from './TornPaper';
 import Sticker from './Sticker';
 import { SquiggleUnderline } from './Doodles';
@@ -15,21 +15,16 @@ const REEL_PROJECTS = [
     caseNum: 'Case #01',
     title: 'CAMPLY',
     role: 'FOUNDER & LEAD ENGINEER',
-    outcome: 'An anonymous-first social platform for Nigerian university students.',
+    outcome: 'An anonymous-first social platform I am building for Nigerian university students.',
     tags: ['Next.js 14', 'TypeScript', 'Supabase', 'Tailwind', 'Redis'],
-    link: 'https://camply.app',
-    github: 'https://github.com/andrewyashua',
-    screenshot: '/images/project-camply.jpg',
-    screenshotWebp: '/images/project-camply.webp',
     tabs: {
       brief:
-        'Nigerian university students lacked a safe, localized space to discuss campus reality, share confidential academic intel, and access mentorship without administrative surveillance or social stigma.',
-      built:
-        'Built a full-stack Next.js and PWA application with anonymous cryptographic student badges, ephemeral campus feeds powered by Upstash Redis, and a dual-mode "Campus Hub" for verified academic resources.',
-      result:
-        'Sub-100ms feed delivery across Lagos & Abuja campuses, anonymous peer-led Q&A channels, and a scalable architecture handling peak exam surges.',
+        'Nigerian university students need a safe, localized space to discuss campus reality, share academic intel, and connect without social stigma.',
+      building:
+        'Building a full-stack Next.js and PWA application with anonymous student badges, ephemeral campus feeds powered by Redis, and a Campus Hub for resources.',
+      status:
+        'Currently in active development — core architecture in progress, not yet launched for public use.',
     },
-    demoCaption: '[TODO: Replace with 15s MP4 screen-recording of Camply app feed]',
     colSpan: 'span-7',
     rotation: '-0.6deg',
     burst: { text: 'BAM!', position: { right: '-36px', top: '-40px' }, rot: '12deg', size: '130px', fontSize: '30px' },
@@ -39,22 +34,17 @@ const REEL_PROJECTS = [
     number: '02',
     caseNum: 'Case #02',
     title: 'RAMPANT',
-    role: 'FULL-STACK DEVELOPER & UI DESIGNER',
-    outcome: 'My clothing brand, growing from a front-end into a full online store.',
-    tags: ['React', 'Node.js', 'Stripe / Paystack', 'Tailwind', 'PostgreSQL'],
-    link: 'https://github.com/andrewyashua',
-    github: 'https://github.com/andrewyashua',
-    screenshot: '/images/project-rampant.jpg',
-    screenshotWebp: '/images/project-rampant.webp',
+    role: 'NIGERIAN CLOTHING BRAND // STORE BUILD',
+    outcome: 'A Nigerian clothing brand — building its digital flagship store and drop experience.',
+    tags: ['React', 'Node.js', 'Paystack', 'Tailwind', 'PostgreSQL'],
     tabs: {
       brief:
-        'An indie streetwear clothing label needed an unapologetic, high-contrast digital flagship store capable of high-traffic drop surges without cart abandonment.',
-      built:
-        'Engineered a headless catalog and custom checkout flow with persistent local cart state, instant inventory subtraction, and frictionless payment gateway webhooks.',
-      result:
-        '99/100 Lighthouse performance rating, sub-second drop loading, and 0% cart drop-off during promotional launches.',
+        'RAMPANT is a Nigerian clothing brand needing an unapologetic, high-contrast online store built to handle limited clothing drops cleanly.',
+      building:
+        'Building a custom catalog and checkout flow with persistent local cart state, inventory tracking, and Paystack payment integration.',
+      status:
+        'Currently in development alongside brand drops — store not yet live for public checkout.',
     },
-    demoCaption: '[TODO: Replace with live screenshot or screen-recording of RAMPANT checkout]',
     colSpan: 'span-5',
     rotation: '0.8deg',
   },
@@ -63,22 +53,17 @@ const REEL_PROJECTS = [
     number: '03',
     caseNum: 'Case #03',
     title: 'WIKISCRIBE',
-    role: 'CREATOR & MAINTAINER',
-    outcome: 'An AI-powered toolkit for editing and verifying Wikipedia articles.',
+    role: 'CREATOR // WORK IN PROGRESS',
+    outcome: 'An AI-assisted toolkit I am building for editing and verifying Wikipedia articles.',
     tags: ['TypeScript', 'Python', 'Wikipedia API', 'LLM Agents', 'Vector DB'],
-    link: 'https://github.com/andrewyashua',
-    github: 'https://github.com/andrewyashua',
-    screenshot: '/images/project-wikiscribe.jpg',
-    screenshotWebp: '/images/project-wikiscribe.webp',
     tabs: {
       brief:
-        'Active Wikipedia editors spend the majority of their time fact-checking dead links, verifying quotes against behind-the-paywall archives, and mitigating implicit bias.',
-      built:
-        'Crafted a toolkit that parses draft Wikipedia diffs, checks claims against open archival repositories (Wayback, CrossRef), and generates compliant citation tags.',
-      result:
-        'Over 500+ citations verified and standardized across African history and tech articles, cutting edit dispute resolution times in half.',
+        'Active Wikipedia editors spend most of their time fact-checking dead links, verifying quotes against archives, and checking neutral tone.',
+      building:
+        'Building a toolkit that parses draft Wikipedia diffs, checks claims against open archival repositories (Wayback, CrossRef), and formats citation tags.',
+      status:
+        'Currently in development — internal prototype under iteration, not yet released for live editing.',
     },
-    demoCaption: '[TODO: Replace with WikiScribe diff analyzer screenshot / demo]',
     colSpan: 'span-5',
     rotation: '0.6deg',
     burst: { text: 'POW!', position: { right: '-35px', top: '-40px' }, rot: '8deg', size: '120px', fontSize: '28px' },
@@ -88,22 +73,17 @@ const REEL_PROJECTS = [
     number: '04',
     caseNum: 'Case #04',
     title: 'VERIFI',
-    role: 'SOLO ARCHITECT',
-    outcome: 'A crowdsourced scam registry, so people can check before they pay.',
-    tags: ['React', 'Next.js', 'PostgreSQL', 'Algolia Search', 'Security'],
-    link: 'https://github.com/andrewyashua',
-    github: 'https://github.com/andrewyashua',
-    screenshot: '/images/project-verifi.jpg',
-    screenshotWebp: '/images/project-verifi.webp',
+    role: 'SOLO ARCHITECT // WORK IN PROGRESS',
+    outcome: 'A crowdsourced scam registry I am building so people can check vendors before they pay.',
+    tags: ['React', 'Next.js', 'PostgreSQL', 'Search', 'Security'],
     tabs: {
       brief:
-        'Social media vendor scams and fraudulent transfer accounts plague emerging markets with virtually zero instant lookup registries for buyers before sending funds.',
-      built:
-        'Created an anti-fraud registry featuring fast multi-field lookup (phone, bank account number, Instagram handle), cryptographic report validation, and reputation scoring.',
-      result:
-        'Thousands of monthly searches saving buyers from fraudulent transactions, supported by a self-policing community moderation hierarchy.',
+        'Social media vendor scams and fraudulent transfer accounts lack a quick, reliable lookup registry for buyers before sending funds.',
+      building:
+        'Building an anti-fraud lookup registry supporting phone, bank account, and Instagram handle checks with structured report validation.',
+      status:
+        'Currently in development — schema and lookup UI being built, not yet open to public searches.',
     },
-    demoCaption: '[TODO: Replace with Verifi registry lookup screenshot / demo]',
     colSpan: 'span-7',
     rotation: '-0.5deg',
   },
@@ -174,7 +154,6 @@ const PILE_PROJECTS = [
 // Helper to render individual Project Comic Card with interactive tabs
 const ComicWorkCard = ({ project, index }) => {
   const [activeTab, setActiveTab] = useState('brief');
-  const isDev = process.env.NODE_ENV === 'development';
 
   return (
     <div className={`comic-work-card-outer ${project.colSpan}`}>
@@ -211,20 +190,17 @@ const ComicWorkCard = ({ project, index }) => {
           <span className="comic-card-role font-mono">{project.role}</span>
         </div>
 
-        {/* Visual / Screenshot Box with Halftone Dot Backdrop */}
-        <div className="comic-card-img-wrap">
-          <picture>
-            <source srcSet={project.screenshotWebp} type="image/webp" />
-            <img
-              src={project.screenshot}
-              alt={project.title}
-              className="comic-card-img"
-              loading="lazy"
-            />
-          </picture>
-          {isDev && project.demoCaption && (
-            <span className="comic-card-todo font-mono">{project.demoCaption}</span>
-          )}
+        {/* Visual / Coming Soon Comic Panel */}
+        <div className="comic-card-img-wrap comic-card-coming-soon">
+          <div className="comic-card-cs-rays" aria-hidden="true" />
+          <div className="comic-card-cs-halftone" aria-hidden="true" />
+          <div className="comic-card-cs-content">
+            <span className="cap comic-card-cs-tag">VISUALS // COMING SOON</span>
+            <p className="comic-card-cs-title font-comic">PICTURES COMING SOON</p>
+            <span className="comic-card-cs-sub font-mono">
+              Project in progress — previews dropping when ready.
+            </span>
+          </div>
         </div>
 
         {/* Title & One-liner Outcome */}
@@ -240,9 +216,9 @@ const ComicWorkCard = ({ project, index }) => {
           ))}
         </div>
 
-        {/* Tabs: Brief // Built // Result */}
+        {/* Tabs: Brief // Building // Status */}
         <div className="comic-tabs-nav font-head">
-          {['brief', 'built', 'result'].map((tab) => (
+          {['brief', 'building', 'status'].map((tab) => (
             <button
               key={tab}
               type="button"
@@ -258,24 +234,10 @@ const ComicWorkCard = ({ project, index }) => {
           <p>{project.tabs[activeTab]}</p>
         </div>
 
-        {/* Action Links */}
-        <div className="comic-card-actions">
-          <a
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="comic-read-link font-head"
-          >
-            Read the issue →
-          </a>
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="comic-code-link font-head"
-          >
-            Source Code <FaGithub style={{ marginLeft: '4px' }} />
-          </a>
+        {/* Honest WIP Status Row (no public source code) */}
+        <div className="comic-card-actions comic-card-wip-row">
+          <span className="cap comic-wip-badge">IN PROGRESS // WORKING ON IT</span>
+          <span className="comic-code-status font-mono">SOURCE NOT PUBLIC</span>
         </div>
       </TornPaper>
 
