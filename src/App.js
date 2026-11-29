@@ -17,9 +17,25 @@ import InstagramGrid from './components/InstagramGrid';
 import Contact from './components/contact';
 import Footer from './components/Footer';
 import NotFound from './components/NotFound';
+import Flipbook from './components/Flipbook';
+import MusicBar from './components/MusicBar';
+import TornDivider from './components/TornDivider';
+import VisitorPromptModal from './components/VisitorPromptModal';
+import ChoosePathModal from './components/ChoosePathModal';
+import { VisitorProvider, useVisitor } from './context/VisitorContext';
+import stripsConfig from './data/strips.json';
 
 // Main Single-Page Portfolio View
-const Home = ({ visitorName }) => {
+const Home = () => {
+  // Group flipbooks by their "group" field
+  const groups = {};
+  stripsConfig.forEach((s) => {
+    if (s.group) {
+      if (!groups[s.group]) groups[s.group] = [];
+      groups[s.group].push(s);
+    }
+  });
+
   return (
     <>
       <Helmet>
@@ -34,10 +50,33 @@ const Home = ({ visitorName }) => {
         />
       </Helmet>
 
-      <Hero visitorName={visitorName} />
+      <Hero />
       <NavTiles />
+
       <Projects />
+
+      {/* Torn Paper Divider between Work and Flipbook with peeking cutout-07 */}
+      <TornDivider seed="div-work-flip" peekingCutoutId="cutout-07" peekingSide="right" />
+
+      {/* Flipbook Section: Stop-motion panels after Work */}
+      {groups['work-after'] && groups['work-after'].length > 0 && (
+        <section className="flipbook-section" data-theme="work">
+          <div className="flipbook-row">
+            {groups['work-after'].map((s) => (
+              <Flipbook key={s.id} id={s.id} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Torn Paper Divider before About */}
+      <TornDivider seed="div-flip-about" />
+
       <About />
+
+      {/* Torn Paper Divider before Journal */}
+      <TornDivider seed="div-about-journal" />
+
       <Journal />
       <InstagramGrid />
       <Contact />
@@ -45,24 +84,20 @@ const Home = ({ visitorName }) => {
   );
 };
 
-function App() {
-  const [visitorName, setVisitorName] = useState('');
+function AppShell() {
   const [showLoader, setShowLoader] = useState(false);
+  const { openPath } = useVisitor();
 
-  // Check visitor preferences and loader session
+  // Check loader session safely
   useEffect(() => {
     try {
-      const storedName = localStorage.getItem('visitor_name');
-      if (storedName) {
-        setVisitorName(storedName);
-      }
-
       const seen = sessionStorage.getItem('portfolio_loader_seen');
       if (!seen) {
         setShowLoader(true);
       }
     } catch (e) {
-      // Ignore localStorage issues
+      // Blocked storage: show loader in memory once
+      setShowLoader(true);
     }
   }, []);
 
@@ -98,11 +133,17 @@ function App() {
     };
   }, []);
 
-  const handleLoaderComplete = (name) => {
-    if (name) {
-      setVisitorName(name);
-    }
+  const handleLoaderComplete = () => {
     setShowLoader(false);
+    try {
+      const pathSeen = sessionStorage.getItem('ay_path_shown');
+      if (!pathSeen) {
+        sessionStorage.setItem('ay_path_shown', 'true');
+        openPath();
+      }
+    } catch (e) {
+      openPath();
+    }
   };
 
   return (
@@ -121,14 +162,23 @@ function App() {
           )}
         </AnimatePresence>
 
+        {/* Press Pass Reset / Name Prompt Dialog */}
+        <VisitorPromptModal />
+
+        {/* Phase 2: Choose Your Path Dialog */}
+        <ChoosePathModal />
+
+        {/* Fixed Comic Music Telemetry Bar */}
+        <MusicBar />
+
         {/* Sticky Mini Navigation */}
         <Navbar />
 
         {/* Core Main View */}
         <main id="main-content">
           <Routes>
-            <Route path="/" element={<Home visitorName={visitorName} />} />
-            <Route path="/journal" element={<Home visitorName={visitorName} />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/journal" element={<Home />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
@@ -137,6 +187,14 @@ function App() {
         <Footer />
       </div>
     </Router>
+  );
+}
+
+function App() {
+  return (
+    <VisitorProvider>
+      <AppShell />
+    </VisitorProvider>
   );
 }
 

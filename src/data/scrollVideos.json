@@ -1,0 +1,30 @@
+[
+  {
+    "id": "seq-hero-work",
+    "source": "image/video/video_transparent.webm",
+    "mode": "alpha",
+    "frames": 75,
+    "scrollLength": "250vh",
+    "placement": "hero",
+    "captions": [
+      { "at": 0.2, "text": "CHAPTER I: THE SPARK", "type": "caption" },
+      { "at": 0.55, "text": "BOOM!", "type": "burst" },
+      { "at": 0.85, "text": "READY TO SHIP", "type": "caption" }
+    ],
+    "alt": "Interactive scroll sequence of Andrew Yashua breaking into action"
+  },
+  {
+    "id": "seq-work-about",
+    "source": "image/video/video_greenscreen.mp4",
+    "mode": "greenscreen",
+    "frames": 75,
+    "scrollLength": "250vh",
+    "placement": "work",
+    "captions": [
+      { "at": 0.2, "text": "DEEP FOCUS ACTIVE", "type": "caption" },
+      { "at": 0.6, "text": "KAPOW!", "type": "burst" },
+      { "at": 0.85, "text": "BUILDING THE FUTURE", "type": "caption" }
+    ],
+    "alt": "Interactive scroll sequence of Andrew Yashua in creative flow"
+  }
+]

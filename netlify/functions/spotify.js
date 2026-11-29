@@ -14,6 +14,14 @@ let cachedResponse = null;
 let lastFetchTime = 0;
 const CACHE_TTL_MS = 30 * 1000; // 30 seconds
 
+function extractAlbumArt(images) {
+  if (!images || !images.length) return '';
+  // Prefer ~300px image for optimal performance and crisp cover art
+  const medium = images.find(img => img.height === 300 || img.width === 300);
+  if (medium && medium.url) return medium.url;
+  return images[1]?.url || images[0]?.url || '';
+}
+
 async function getAccessToken() {
   if (!CLIENT_ID || !CLIENT_SECRET || !REFRESH_TOKEN) {
     throw new Error('Missing Spotify credentials in environment variables.');
@@ -97,7 +105,7 @@ exports.handler = async (event, context) => {
           trackName: songData.item.name,
           artistName: songData.item.artists?.map((a) => a.name).join(', ') || 'Unknown Artist',
           albumName: songData.item.album?.name || '',
-          albumArtUrl: songData.item.album?.images?.[0]?.url || '',
+          albumArtUrl: extractAlbumArt(songData.item.album?.images),
           songUrl: songData.item.external_urls?.spotify || 'https://open.spotify.com',
           statusText: songData.is_playing ? 'Now playing' : 'Last played',
           progressMs: songData.progress_ms,
@@ -130,7 +138,7 @@ exports.handler = async (event, context) => {
           trackName: recentTrack.name,
           artistName: recentTrack.artists?.map((a) => a.name).join(', ') || 'Unknown Artist',
           albumName: recentTrack.album?.name || '',
-          albumArtUrl: recentTrack.album?.images?.[0]?.url || '',
+          albumArtUrl: extractAlbumArt(recentTrack.album?.images),
           songUrl: recentTrack.external_urls?.spotify || 'https://open.spotify.com',
           playedAt: recentData.items[0].played_at,
           statusText: 'Last played',

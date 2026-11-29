@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useInView } from 'framer-motion';
+import TornPaper from './TornPaper';
+import Sticker from './Sticker';
+import { SquiggleUnderline, DoodleArrow, DoodleStar } from './Doodles';
+import { useVisitor } from '../context/VisitorContext';
 
-// Animated Counter Component
+// Animated Counter Component with comic styling
 const AnimatedStat = ({ endValue, label, suffix = '', prefix = '' }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
@@ -19,7 +23,7 @@ const AnimatedStat = ({ endValue, label, suffix = '', prefix = '' }) => {
     }
 
     let start = 0;
-    const duration = 1600; // ms
+    const duration = 1600;
     const stepTime = 25;
     const steps = duration / stepTime;
     const increment = endValue / steps;
@@ -38,18 +42,17 @@ const AnimatedStat = ({ endValue, label, suffix = '', prefix = '' }) => {
   }, [isInView, endValue]);
 
   return (
-    <div ref={ref} className="stat-card font-mono">
-      <div className="stat-number font-display">
+    <div ref={ref} className="comic-stat-card">
+      <div className="comic-stat-num font-comic">
         {prefix}
         {count.toLocaleString()}
         {suffix}
       </div>
-      <div className="stat-label">{label}</div>
+      <div className="comic-stat-label font-mono">{label}</div>
     </div>
   );
 };
 
-// Timeline item definitions
 const TIMELINE_DATA = [
   {
     year: '2026 — NOW',
@@ -81,11 +84,10 @@ const TIMELINE_DATA = [
   },
 ];
 
-// Skill chips categories
 const SKILL_GROUPS = [
   {
     category: 'CORE ENGINEERING',
-    skills: ['TypeScript', 'JavaScript (ESNext)', 'React 19', 'Next.js 14 / App Router', 'HTML5 Semantic', 'Modern CSS / Flexbox / Grid'],
+    skills: ['TypeScript', 'JavaScript (ESNext)', 'React 19', 'Next.js 14', 'HTML5 Semantic', 'CSS Grid / Flexbox'],
   },
   {
     category: 'BACKEND & PERSISTENCE',
@@ -93,7 +95,7 @@ const SKILL_GROUPS = [
   },
   {
     category: 'UI, MOTION & DESIGN',
-    skills: ['Tailwind CSS', 'Framer Motion', 'Lenis Smooth Scroll', 'Design Systems', 'Micro-interactions', 'Accessibility (a11y)'],
+    skills: ['Tailwind CSS', 'Framer Motion', 'Lenis Smooth Scroll', 'Design Systems', 'Accessibility (a11y)'],
   },
   {
     category: 'WORKFLOW & MINDSET',
@@ -102,200 +104,177 @@ const SKILL_GROUPS = [
 ];
 
 const About = () => {
-  return (
-    <section id="about" className="about-section" aria-label="About Andrew Yashua">
-      <div className="container">
-        {/* Section Header */}
-        <div className="section-head">
-          <div className="section-meta font-mono">
-            <span className="section-num">[02]</span>
-            <span className="section-tag">{'STORY // CV // CAPABILITIES'}</span>
-          </div>
-          <h2 className="section-heading font-display">
-            ABOUT <span className="accent-word">ME</span>
-          </h2>
-          <p className="section-desc">
-            Self-taught solo developer and founder in Abuja. Obsessed with software that actually ships, works without excuses, and solves real human friction.
-          </p>
-        </div>
+  const { hasName, displayName } = useVisitor();
+  const isLongName = hasName && displayName.length > 10;
 
-        {/* Wide fresco banner with Ken Burns zoom */}
-        <div className="about-banner-wrap">
+  return (
+    <section id="about" className="comic-about-section" data-theme="about">
+      {/* Header: Issue #03 ORIGIN STORY */}
+      <div className="comic-section-header">
+        <span className="cap">Issue #03</span>
+        <h2 className="comic-section-title font-comic">ORIGIN STORY</h2>
+        <SquiggleUnderline color="var(--accent)" className="comic-about-squiggle" />
+      </div>
+
+      {/* Main Reference Layout: Owl portrait (left) + Fresco banner & 4 caption boxes (right) */}
+      <div className="comic-about-grid">
+        {/* Left Column: Owl Portrait (Torn Photo Print with White Rim) */}
+        <TornPaper
+          seed="about-owl-photo"
+          isPhoto={true}
+          tape={true}
+          tapeCorner="top-left"
+          className="comic-about-owl-panel"
+        >
           <picture>
-            <source srcSet="/images/banner-creation-wide.webp" type="image/webp" />
+            <source srcSet="/images/about-portrait-owl.webp" type="image/webp" />
             <img
-              src="/images/banner-creation-wide.jpg"
-              alt="Human and machine — the Creation of Adam reimagined with technology"
-              className="about-banner-img"
+              src="/images/about-portrait-owl.jpg"
+              alt="Sepia portrait of Andy with a ghostly owl behind his shoulder"
+              className="comic-about-owl-img"
+              data-no-cover="true"
               loading="lazy"
             />
           </picture>
-          <p className="about-banner-caption font-mono">
-            <span className="text-accent">HUMAN + MACHINE.</span> I BUILD WITH BOTH.
-          </p>
-        </div>
+          <span className="cap comic-about-owl-cap">The owl watches</span>
+        </TornPaper>
 
-        {/* Narrative & Photo Grid */}
-        <div className="about-narrative-grid">
-          <div className="about-story-col">
-            <div className="about-manifesto">
-              <h3 className="manifesto-title font-display">
-                I DON'T BUILD FOR CORPORATE COMMITTEE APPROVAL. I BUILD FOR USERS.
-              </h3>
-              <p className="about-p">
-                I’m Andrew Yashua, a solo founder and software developer based in Abuja, Nigeria. I came into software through design—irritated by apps that look sleek in Figma but choke in real network conditions and fail the people using them.
-              </p>
-              <p className="about-p">
-                I taught myself to code through relentless building, algorithmic problem solving, and shipping complete apps. Today, I build full-stack web platforms: from anonymous campus networks handling confidential student dialogue, to bulletproof e-commerce checkout flows, to AI toolkits for Wikipedia contributors.
-              </p>
-              <p className="about-p">
-                Outside the IDE, I write philosophical essays on Substack (exploring reality, agency, and time), edit and fact-check African history articles on Wikipedia, and tinker with mechanical ideas. I work fast, keep communication razor-sharp, and ship early.
-              </p>
-            </div>
+        {/* Right Column: Fresco Banner + 4 Caption Boxes */}
+        <div className="comic-about-right-col">
+          {/* Top Fresco Banner (Torn Photo Print) */}
+          <TornPaper
+            seed="about-fresco-photo"
+            isPhoto={true}
+            tape={true}
+            tapeCorner="top-right"
+            className="comic-about-fresco-panel"
+          >
+            <picture>
+              <source srcSet="/images/banner-creation-wide.webp" type="image/webp" />
+              <img
+                src="/images/banner-creation-wide.jpg"
+                alt="A fresco in the style of the Creation of Adam, with a Black man reaching toward a robot figure"
+                className="comic-about-fresco-img"
+                data-no-cover="true"
+                loading="lazy"
+              />
+            </picture>
+            <span className="comic-about-fresco-banner font-comic">
+              Human + machine. I build with both.
+            </span>
+          </TornPaper>
 
-            {/* Live Stats Row with Count-ups */}
-            <div className="stats-grid">
-              <AnimatedStat endValue={14} label="PRODUCTION BUILDS" suffix="+" />
-              <AnimatedStat endValue={1450} label="WIKIPEDIA EDITS" suffix="+" />
-              <AnimatedStat endValue={99} label="PERFORMANCE SCORE" suffix="%" />
-              <AnimatedStat endValue={2500} label="HOURS SOLO CODING" suffix="+" />
-            </div>
-          </div>
-
-          {/* Portraits column: owl motif & secondary cutout */}
-          <div className="about-photo-col">
-            {/* Primary Owl Portrait */}
-            <div className="about-cutout-card">
-              <div className="cutout-frame-border">
-                <picture>
-                  <source srcSet="/images/about-portrait-owl.webp" type="image/webp" />
-                  <img
-                    src="/images/about-portrait-owl.jpg"
-                    alt="Andrew Yashua — sepia portrait with ghostly owl motif"
-                    className="about-cutout-img"
-                    loading="lazy"
-                  />
-                </picture>
-                <div className="frame-corner top-left" />
-                <div className="frame-corner top-right" />
-                <div className="frame-corner bottom-left" />
-                <div className="frame-corner bottom-right" />
-                <span className="frame-indicator font-mono">FIG. 02 // NIGHT WATCH [OWL MOTIF]</span>
-              </div>
-              <p className="cutout-caption font-mono">
-                <span>[CAPTION]:</span> The owl doesn't sleep when production systems are live in Abuja. {/* TODO: Replace with your own witty caption */}
-              </p>
-            </div>
-
-            {/* Secondary Cutout Photo */}
-            <div className="about-cutout-card secondary">
-              <div className="cutout-frame-border">
-                <picture>
-                  <source srcSet="/images/portrait-cutout.webp" type="image/webp" />
-                  <img
-                    src="/images/portrait-cutout.png"
-                    alt="Andrew Yashua — cutout portrait, hands over face"
-                    className="about-cutout-img"
-                    loading="lazy"
-                  />
-                </picture>
-                <div className="frame-corner top-left" />
-                <div className="frame-corner top-right" />
-                <div className="frame-corner bottom-left" />
-                <div className="frame-corner bottom-right" />
-                <span className="frame-indicator font-mono">FIG. 03 // THE MYSTERY</span>
-              </div>
-              <p className="cutout-caption font-mono">
-                <span>[CAPTION]:</span> No face reveal. Just the work. {/* TODO: Replace with your own witty caption */}
-              </p>
-            </div>
-
-            <div className="about-quick-facts font-mono">
-              <div className="quick-fact-item">
-                <span className="fact-label">LOCATION:</span>
-                <span className="fact-val">ABUJA, NIGERIA [WAT]</span>
-              </div>
-              <div className="quick-fact-item">
-                <span className="fact-label">EDUCATION:</span>
-                <span className="fact-val">SELF-TAUGHT + FCC CERTIFIED</span>
-              </div>
-              <div className="quick-fact-item">
-                <span className="fact-label">COMMISSION STATUS:</span>
-                <span className="fact-val text-accent">AVAILABLE FOR SELECT WORK</span>
-              </div>
-            </div>
+          {/* 4 Comic Caption Boxes (Torn Paper Boxes) */}
+          <div className="comic-about-boxes-grid font-mono">
+            <TornPaper seed="about-box-1" amplitude={5} className="comic-about-box paper">
+              Self-taught solo developer and founder.
+            </TornPaper>
+            <TornPaper seed="about-box-2" amplitude={5} className="comic-about-box yellow">
+              Based in Abuja, Nigeria.
+            </TornPaper>
+            <TornPaper seed="about-box-3" amplitude={5} className="comic-about-box yellow">
+              Design background. Builder's brain.
+            </TornPaper>
+            <TornPaper seed="about-box-4" amplitude={5} className="comic-about-box paper">
+              Wikipedia editor. Essay writer.
+            </TornPaper>
           </div>
         </div>
 
-        {/* ==============================================================
-            VERTICAL TIMELINE (Draws its line on scroll)
-            ============================================================== */}
-        <div className="timeline-block">
-          <div className="section-head mini">
-            <div className="section-meta font-mono">
-              <span className="section-num">[02.B]</span>
-              <span className="section-tag">{'CHRONOLOGY // TRACK RECORD'}</span>
-            </div>
-            <h3 className="section-heading-sm font-display">
-              WORK &amp; <span className="accent-word">JOURNEY</span>
-            </h3>
+        {/* Standing Hands-Over-Face Cutout Sticker (260px tall) + Attached Speech Bubble */}
+        <div className="comic-about-sticker-group">
+          <Sticker
+            placement="about-hands-over-face"
+            className="comic-about-sticker"
+          />
+          <div className={`bubble comic-about-bubble boiling-line ${isLongName ? 'bubble-long-name' : ''}`} aria-hidden="true">
+            <span>
+              {hasName ? (
+                <>
+                  <span className="visitor-name-upper">{displayName}</span>, YES, THE FACE STAYS COVERED.
+                </>
+              ) : (
+                'yes, the face stays covered.'
+              )}
+            </span>
+            <div className="tail comic-about-tail" />
           </div>
+        </div>
+      </div>
 
-          <div className="vertical-timeline-wrapper">
-            <div className="timeline-stem-line" aria-hidden="true" />
+      {/* Extended CV, Capabilities & Timeline Content */}
+      <div className="comic-about-extended-content">
+        {/* Animated Live Stats */}
+        <div className="comic-stats-grid">
+          <AnimatedStat endValue={14} label="PRODUCTION BUILDS" suffix="+" />
+          <AnimatedStat endValue={1450} label="WIKIPEDIA EDITS" suffix="+" />
+          <AnimatedStat endValue={99} label="LIGHTHOUSE SCORE" suffix="%" />
+          <AnimatedStat endValue={2500} label="HOURS SOLO CODING" suffix="+" />
+        </div>
 
-            <div className="timeline-items-list">
-              {TIMELINE_DATA.map((item, index) => (
-                <div key={item.title} className="timeline-row">
-                  <div className="timeline-node font-mono">
-                    <span className="node-marker" />
-                    <span className="node-year">{item.year}</span>
+        {/* Capabilities Grid */}
+        <div className="comic-capabilities-wrap">
+          <div className="comic-toolbox-header">
+            <span className="cap">TOOLBOX // ARSENAL</span>
+            <DoodleArrow color="var(--accent)" rotation={-12} className="comic-toolbox-arrow" />
+            <DoodleStar color="var(--yellow)" size={26} />
+          </div>
+          <div className="comic-skills-grid">
+            {SKILL_GROUPS.map((grp, idx) => {
+              const tilts = ['-1deg', '0.9deg', '-0.7deg', '1.1deg'];
+              return (
+                <TornPaper
+                  key={grp.category}
+                  seed={`skill-${grp.category}`}
+                  sides={['top', 'right', 'bottom', 'left']}
+                  amplitude={5}
+                  tape={idx === 0 || idx === 3}
+                  tapeCorner={idx % 2 === 0 ? 'top-left' : 'top-right'}
+                  className={`comic-skill-card ${idx % 2 === 1 ? 'is-yellow' : ''}`}
+                  style={{ transform: `rotate(${tilts[idx % tilts.length]})` }}
+                >
+                  <div className="comic-skill-cat-row">
+                    <span className="comic-skill-cat font-comic">{grp.category}</span>
+                    <span className="comic-skill-count font-mono">[{grp.skills.length}]</span>
                   </div>
-
-                  <div className="timeline-content-card">
-                    <span className="timeline-org font-mono">{item.org}</span>
-                    <h4 className="timeline-role font-display">{item.title}</h4>
-                    <p className="timeline-body">{item.desc}</p>
-
-                    <div className="timeline-tags font-mono">
-                      {item.tags.map((t) => (
-                        <span key={t} className="tech-chip-sm">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="comic-skill-list font-mono">
+                    {grp.skills.map((s) => (
+                      <span key={s} className="comic-skill-tag">
+                        {s}
+                      </span>
+                    ))}
                   </div>
-                </div>
-              ))}
-            </div>
+                </TornPaper>
+              );
+            })}
           </div>
         </div>
 
-        {/* ==============================================================
-            SKILLS CHIPS WITH HOVER STATES
-            ============================================================== */}
-        <div className="skills-block">
-          <div className="section-head mini">
-            <div className="section-meta font-mono">
-              <span className="section-num">[02.C]</span>
-              <span className="section-tag">ENGINEERING ARSENAL</span>
+        {/* Experience Timeline */}
+        <div className="comic-timeline-wrap">
+          <div className="comic-timeline-header-row">
+            <span className="cap">CHRONOLOGY // LOG</span>
+            {/* Timeline Standing Action Cutout Sticker (Cutout-05, 270px tall) */}
+            <div className="comic-about-timeline-sticker-wrap" aria-hidden="true">
+              <Sticker placement="about-timeline" />
             </div>
-            <h3 className="section-heading-sm font-display">
-              TECHNICAL <span className="accent-word">TOOLBOX</span>
-            </h3>
           </div>
-
-          <div className="skills-groups-grid">
-            {SKILL_GROUPS.map((group) => (
-              <div key={group.category} className="skill-group-box">
-                <h4 className="group-category font-mono">{group.category}</h4>
-                <div className="chips-container font-mono">
-                  {group.skills.map((skill) => (
-                    <span key={skill} className="arsenal-chip">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
+          <div className="comic-timeline-list">
+            {TIMELINE_DATA.map((item, idx) => (
+              <div key={item.title} className="comic-timeline-item">
+                <div className="comic-timeline-year font-head">{item.year}</div>
+                <TornPaper seed={`timeline-${idx}`} sides={['top', 'bottom']} amplitude={4} className="comic-timeline-body">
+                  <h4 className="comic-timeline-title font-comic">{item.title}</h4>
+                  <span className="comic-timeline-org font-mono">{item.org}</span>
+                  <p className="comic-timeline-desc">{item.desc}</p>
+                  <div className="comic-timeline-tags font-mono">
+                    {item.tags.map((t) => (
+                      <span key={t} className="comic-timeline-tag">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </TornPaper>
               </div>
             ))}
           </div>

@@ -1,130 +1,100 @@
 import React from 'react';
-import { FaGithub, FaTwitter, FaLinkedin, FaInstagram, FaBookOpen, FaEnvelope, FaArrowUp } from 'react-icons/fa';
 import SpotifyWidget from './SpotifyWidget';
+import Sticker from './Sticker';
+import { useVisitor } from '../context/VisitorContext';
 
 const Footer = () => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const { hasName, displayName } = useVisitor();
+  const isLongName = hasName && displayName.length > 10;
 
   return (
-    <footer className="site-footer" aria-label="Site footer">
-      <div className="container">
-        {/* Footer Top Grid: Brand, Spotify, Socials */}
-        <div className="footer-main-grid">
-          {/* Brand & Manifesto */}
-          <div className="footer-brand-col">
-            <span className="footer-logo font-display">
-              ANDREW YASHUA <span className="brand-dot" />
-            </span>
-            <p className="footer-tagline">
-              Solo founder &amp; software developer based in Abuja, Nigeria. Building high-velocity, production-grade web systems.
-            </p>
-            <div className="footer-status-indicator font-mono">
-              <span className="live-dot" />
-              <span>TERMINAL STATUS: ONLINE &bull; READY TO SHIP</span>
+    <footer id="footer" className="comic-footer" data-theme="footer" aria-label="Site footer">
+      <div className="comic-footer-container">
+        {/* Top Row: Title on Left, Character + Bubble on Right */}
+        <div className="comic-footer-top-row">
+          <h2 className="comic-footer-tbc-title font-comic">
+            <span className="comic-tbc-line">TO BE</span>
+            <span className="comic-tbc-line">CONTINUED...</span>
+          </h2>
+
+          <div className="comic-footer-character-col">
+            {/* Speech bubble positioned completely outside sticker head */}
+            <div className={`bubble comic-footer-bubble boiling-line ${isLongName ? 'bubble-long-name' : ''}`} aria-hidden="true">
+              <span>
+                {hasName ? (
+                  <>
+                    SEE YOU NEXT ISSUE, <span className="visitor-name-upper">{displayName}</span>!
+                  </>
+                ) : (
+                  'see you next issue!'
+                )}
+              </span>
+              <div className="tail comic-footer-tail" />
             </div>
-          </div>
 
-          {/* Full Spotify Widget */}
-          <div className="footer-spotify-col">
-            <span className="footer-col-label font-mono">{'// AUDIO TELEMETRY'}</span>
-            <SpotifyWidget variant="full" />
-          </div>
-
-          {/* Directory & Social Links */}
-          <div className="footer-links-col font-mono">
-            <span className="footer-col-label">{'// NAVIGATION'}</span>
-            <div className="footer-nav-list">
-              <a href="#work" className="footer-link">01. THE WORK</a>
-              <a href="#about" className="footer-link">02. ABOUT &amp; CV</a>
-              <a href="#journal" className="footer-link">03. JOURNAL (SUBSTACK)</a>
-              <a href="#contact" className="footer-link">04. SAY HI</a>
-              <a href="/my-resume.pdf" download="andrew-yashua-resume.pdf" className="footer-link text-accent">
-                DOWNLOAD RESUME [PDF]
-              </a>
+            {/* Real Cutout Sticker: Cutout-01 (Rolls Royce car cutout, 360px tall) */}
+            <div className="comic-footer-sticker-wrap">
+              <Sticker
+                placement="footer-main"
+                className="comic-footer-sticker"
+              />
             </div>
           </div>
         </div>
 
-        {/* Footer Bottom Strip */}
-        <div className="footer-bottom-strip font-mono">
-          <div className="footer-copy">
-            &copy; {new Date().getFullYear()} ANDREW YASHUA &mdash; ALL RIGHTS RESERVED. CRAFTED IN ABUJA, NIGERIA.
-          </div>
-
-          <div className="footer-social-row">
-            <a
-              href="mailto:andrewyashua@gmail.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="Email"
-              title="andrewyashua@gmail.com"
-            >
-              <FaEnvelope />
-            </a>
-            <a
-              href="https://github.com/andrewyashua"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="GitHub"
-              title="GitHub Profile"
-            >
-              <FaGithub />
-            </a>
-            <a
-              href="https://x.com/andr_vrse"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="Twitter / X"
-              title="X Profile (@andr_vrse)"
-            >
-              <FaTwitter />
-            </a>
-            <a
-              href="https://notjustandy.substack.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="Substack"
-              title="Andrew's Journal on Substack (@notjustandy)"
-            >
-              <FaBookOpen />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/andrew-yashua-ab3434300"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="LinkedIn"
-              title="LinkedIn Profile"
-            >
-              <FaLinkedin />
-            </a>
-            <a
-              href="https://www.instagram.com/andr_vrse/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon-link"
-              aria-label="Instagram"
-              title="Instagram Profile (@andr_vrse)"
-            >
-              <FaInstagram />
-            </a>
-          </div>
-
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="footer-back-to-top font-mono"
-            aria-label="Scroll back to top"
+        {/* 3 Main Social Comic Buttons */}
+        <div className="comic-footer-social-row">
+          <a
+            className="btn comic-footer-social-btn instagram"
+            href="https://www.instagram.com/andr_vrse/"
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            TOP <FaArrowUp className="icon-right" />
-          </button>
+            Instagram
+          </a>
+          <a
+            className="btn comic-footer-social-btn twitter"
+            href="https://x.com/andr_vrse"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            X
+          </a>
+          <a
+            className="btn comic-footer-social-btn substack"
+            href="https://substack.com/@notjustandy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Substack
+          </a>
         </div>
+
+        {/* Live Spotify Now Playing Telemetry Bar */}
+        <div className="comic-footer-spotify-wrap">
+          <SpotifyWidget variant="comic-bar" />
+        </div>
+
+        {/* Secondary Nav & Directory Links */}
+        <div className="comic-footer-nav-row font-mono">
+          <a href="#top" className="comic-footer-link">00 // TOP ↑</a>
+          <a href="#work" className="comic-footer-link">01 // WORK</a>
+          <a href="#about" className="comic-footer-link">02 // ABOUT</a>
+          <a href="#journal" className="comic-footer-link">03 // JOURNAL</a>
+          <a href="#contact" className="comic-footer-link">04 // SAY HI</a>
+          <a
+            href="/my-resume.pdf"
+            download="andrew-yashua-resume.pdf"
+            className="comic-footer-link"
+          >
+            RESUME [PDF]
+          </a>
+        </div>
+
+        {/* Copyright Line */}
+        <p className="comic-footer-copy font-mono">
+          © {new Date().getFullYear()} ANDREW YASHUA / ABUJA, NG — ALL RIGHTS RESERVED
+        </p>
       </div>
     </footer>
   );

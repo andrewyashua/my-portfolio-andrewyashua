@@ -1,0 +1,18 @@
+{
+  "id": "seq-work-about",
+  "frameCount": 75,
+  "width": 540,
+  "height": 720,
+  "mobileWidth": 360,
+  "mobileHeight": 480,
+  "duration": 11.37,
+  "fps": 6.596306068601583,
+  "mode": "greenscreen",
+  "sourceHash": "3f61bda462ed6e05a18616f4be16f67b",
+  "desktopSizeMB": 0.91,
+  "mobileSizeMB": 0.77,
+  "avgFrameDesktopKB": 12.4,
+  "avgFrameMobileKB": 10.5,
+  "alphaTransparentPercent": 70,
+  "greenScreenColor": "0x00af3f"
+}

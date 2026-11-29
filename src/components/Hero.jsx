@@ -1,182 +1,171 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { FaArrowDown, FaPaperPlane } from 'react-icons/fa';
+import React, { useMemo } from 'react';
+import TornPaper from './TornPaper';
+import Sticker from './Sticker';
+import { HandCircle } from './Doodles';
+import { useVisitor } from '../context/VisitorContext';
 
-const CYCLER_LINES = [
-  'WRITES THE CODE',
-  'DESIGNS THE THING',
-  'SHIPS AT 2AM',
-  'EDITS WIKIPEDIA',
-];
+function getTimeGreeting(displayName) {
+  const now = new Date();
+  const hour = now.getHours();
+  let period = 'night';
+  if (hour >= 5 && hour < 12) period = 'morning';
+  else if (hour >= 12 && hour < 17) period = 'afternoon';
+  else if (hour >= 17 && hour < 21) period = 'evening';
 
-const Hero = ({ visitorName }) => {
-  const [cyclerIndex, setCyclerIndex] = useState(0);
-  const [timeStr, setTimeStr] = useState('');
+  let abujaTime = '00:00';
+  try {
+    abujaTime = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Lagos',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(now);
+  } catch (e) {}
 
-  // Abuja (Africa/Lagos) live ticking clock
-  useEffect(() => {
-    const updateTime = () => {
-      try {
-        const now = new Date();
-        const formatter = new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Africa/Lagos',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: false,
-        });
-        setTimeStr(formatter.format(now));
-      } catch (e) {
-        setTimeStr('12:00:00');
-      }
-    };
+  const lateNote = hour >= 0 && hour < 5 ? " You're up late too." : '';
+  return { period, abujaTime, lateNote, displayName };
+}
 
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
+const Hero = () => {
+  const {
+    hasName,
+    displayName,
+    isReturning,
+    liveTrack,
+    previousTrackId,
+    justLookingTip,
+    triggerSayHi,
+  } = useVisitor();
 
-  // Rotating line cycler
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCyclerIndex((prev) => (prev + 1) % CYCLER_LINES.length);
-    }, 2800);
-    return () => clearInterval(interval);
-  }, []);
-
+  const greeting = useMemo(() => getTimeGreeting(displayName), [displayName]);
+  const showTrackDiff =
+    isReturning &&
+    liveTrack &&
+    liveTrack.trackName &&
+    previousTrackId &&
+    liveTrack.trackId !== previousTrackId;
+  const isLongName = hasName && displayName.length > 10;
   return (
-    <section id="top" className="hero-section">
-      {/* Full-bleed fresco background with parallax */}
-      <div className="hero-bg-layer" aria-hidden="true">
-        <picture>
-          <source srcSet="/images/hero-bg-hands.webp" type="image/webp" />
-          <img
-            src="/images/hero-bg-hands.jpg"
-            alt=""
-            className="hero-bg-img"
-            loading="eager"
-            fetchPriority="high"
+    <section id="top" className="comic-hero-section" data-theme="hero">
+      <div className="comic-hero-container">
+        {/* Layer A: Torn Paper Background Layer (Clipped: speed-lines, halftone, paper fiber edge) */}
+        <div className="comic-hero-backdrop-layer">
+          <TornPaper
+            seed="hero-panel-main"
+            sides={['top', 'right', 'bottom', 'left']}
+            amplitude={8}
+            step={24}
+            tape={true}
+            tapeCorner="top-right"
+            className="comic-hero-panel-wrapper"
+            surfaceContent={
+              <div className="comic-hero-panel">
+                {/* Halftone Dot Overlay */}
+                <div className="comic-hero-halftone" aria-hidden="true" />
+              </div>
+            }
           />
-        </picture>
-        <div className="hero-gradient-overlay" />
-        <div className="hero-spark-glow" />
-      </div>
-      <div className="container hero-container">
-        {/* Top telemetry status line */}
-        <div className="hero-status-strip font-mono">
-          <div className="hero-status-left">
-            <span className="live-pulse-dot" />
-            <span className="status-label">BASED IN ABUJA, NIGERIA [WAT]</span>
-            <span className="status-clock">{timeStr || '12:00:00'}</span>
-          </div>
-          <div className="hero-status-right">
-            <span className="status-badge-chip">SOLO FOUNDER &bull; FULL-STACK</span>
-          </div>
         </div>
 
-        <div className="hero-grid">
-          {/* Main Hero Copy & Headlines */}
-          <div className="hero-copy-col">
-            {visitorName ? (
-              <motion.div
-                className="hero-greeting font-mono"
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-              >
-                GREETINGS, <span className="text-accent">{visitorName.toUpperCase()}</span>. WELCOME TO MY CORNER.
-              </motion.div>
-            ) : (
-              <motion.div
-                className="hero-greeting font-mono"
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-              >
-                {'// ANDREW YASHUA — ARCHIVE & LAB'}
-              </motion.div>
-            )}
-
-            {/* Masked Slide-up Headline */}
-            <div className="headline-mask-container">
-              <motion.h1
-                className="hero-main-title font-display"
-                initial={{ y: '100%', opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              >
-                I BUILD APPS PEOPLE <span className="accent-word">ACTUALLY</span> USE.
-              </motion.h1>
-            </div>
-
-            {/* Dry witty subline */}
-            <motion.p
-              className="hero-dry-line"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              If it doesn't solve a real problem or eliminate hours of human frustration,
-              I'm probably not writing the code. No fluff, no bloated corporate theater&mdash;just sharp, production-ready software.
-            </motion.p>
-
-            {/* Rotating cycler badge */}
-            <div className="hero-cycler font-mono">
-              <span className="cycler-prefix">ANDREW:</span>
-              <div className="cycler-viewport">
-                <span key={cyclerIndex} className="cycler-active-line">
-                  {CYCLER_LINES[cyclerIndex]}
-                </span>
-              </div>
-            </div>
-
-            {/* CTAs */}
-            <motion.div
-              className="hero-cta-group"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.35 }}
-            >
-              <a href="#work" className="btn-solid font-mono">
-                SEE THE WORK <FaArrowDown className="btn-icon-right" />
-              </a>
-              <a href="#contact" className="btn-wire font-mono">
-                SAY HI <FaPaperPlane className="btn-icon-right" />
-              </a>
-            </motion.div>
+        {/* Layer B: Content & Stickers Layer (Unclipped: stickers may break out or bleed without being cut) */}
+        <div className="comic-hero-content-layer">
+          {/* "HI!" Starburst Shape: subtle, tasteful comic zap between reaching fingers */}
+          <div className="burst comic-hero-burst" aria-hidden="true">
+            <div className="burst-in">HI!</div>
           </div>
 
-          {/* Photo cutout column */}
-          <motion.div
-            className="hero-photo-col"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="cutout-wrapper">
-              <div className="cutout-frame">
-                <picture>
-                  <source srcSet="/images/portrait-cutout.webp" type="image/webp" />
-                  <img
-                    src="/images/portrait-cutout.png"
-                    alt="Andrew Yashua — Solo Founder and Software Developer"
-                    className="cutout-img"
-                    loading="eager"
-                  />
-                </picture>
-                <div className="cutout-crosshair top-left" />
-                <div className="cutout-crosshair top-right" />
-                <div className="cutout-crosshair bottom-left" />
-                <div className="cutout-crosshair bottom-right" />
-                <div className="cutout-badge font-mono">FIG. 01 // FOUNDER</div>
-              </div>
+          {/* Human Fresco Hand Sticker: bleeds off left edge as in reference */}
+          <img
+            src="/images/hand-human.png"
+            alt="A human hand from the fresco reaching out, cut out as a sticker"
+            className="die-cut-sticker comic-hero-hand-human"
+          />
 
-              {/* Witty cutout caption */}
-              <p className="cutout-caption font-mono">
-                <span>[CAPTION]:</span> Powered by caffeine, Abuja grid resilience, and a habit of shipping at 2 AM.
-              </p>
+          {/* Robot Hand Sticker */}
+          <img
+            src="/images/hand-robot.png"
+            alt="A robot hand reaching toward the human hand, cut out as a sticker"
+            className="die-cut-sticker comic-hero-hand-robot"
+          />
+
+          {/* Top Chips: kept at least 24px inside panel edges */}
+          <div className="comic-hero-chips-wrap">
+            <span className="cap comic-hero-chip-top">Issue #01 / Abuja, Nigeria</span>
+            <span className="cap comic-hero-chip-name" aria-live="polite">
+              Good {greeting.period}, <span className="visitor-name-upper">{greeting.displayName}</span>. It's {greeting.abujaTime} in Abuja.{greeting.lateNote}
+            </span>
+            {showTrackDiff && (
+              <span className="cap comic-hero-chip-track">
+                Since your last visit I&apos;ve been playing {liveTrack.trackName}
+              </span>
+            )}
+            {justLookingTip && (
+              <span className="cap comic-hero-chip-joke">
+                scroll slowly, the page has jokes
+              </span>
+            )}
+          </div>
+
+          {/* Middle Story Chip */}
+          <span className="cap comic-hero-chip-mid">
+            Meanwhile... a human. a machine. one very long handshake.
+          </span>
+
+          {/* Bangers Big Comic Title: Upright, no italics */}
+          <h1 className="comic-hero-title font-comic">
+            <span className="hero-title-line">I build apps</span>
+            <span className="hero-title-line">
+              people <HandCircle color="var(--accent)">actually</HandCircle> use!
+            </span>
+          </h1>
+
+          {/* Subline */}
+          <p className="comic-hero-subline">
+            Self-taught, solo, shipping from Abuja. Camply, RAMPANT, WikiScribe, Verifi.
+          </p>
+
+          {/* Comic Buttons */}
+          <div className="comic-hero-btns">
+            <a className="btn comic-hero-btn-work" href="#work">
+              See the work
+            </a>
+            <a
+              className="btn comic-hero-btn-sayhi"
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                triggerSayHi();
+              }}
+            >
+              Say hi
+            </a>
+          </div>
+
+          {/* Founder Character Group: cutout sticker + "hi there," speech bubble directly over his head */}
+          <div className="comic-hero-character-group">
+            <div
+              className={`bubble comic-hero-bubble boiling-line ${isLongName ? 'bubble-long-name' : ''}`}
+              aria-hidden="true"
+            >
+              <span>
+                {hasName ? (
+                  <>
+                    HI THERE, <span className="visitor-name-upper">{displayName}</span>!
+                  </>
+                ) : (
+                  'HI THERE!'
+                )}
+              </span>
+              <div className="tail comic-hero-tail" />
             </div>
-          </motion.div>
+            <div className="comic-hero-large-sticker-wrap">
+              <Sticker
+                placement="hero-headline"
+                priority={true}
+                className="comic-hero-large-sticker"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </section>

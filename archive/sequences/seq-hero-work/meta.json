@@ -1,0 +1,18 @@
+{
+  "id": "seq-hero-work",
+  "frameCount": 75,
+  "width": 540,
+  "height": 720,
+  "mobileWidth": 360,
+  "mobileHeight": 480,
+  "duration": 11.37,
+  "fps": 6.596306068601583,
+  "mode": "alpha",
+  "sourceHash": "b4fab72867249d05dba0bfc75d04396d",
+  "desktopSizeMB": 1.69,
+  "mobileSizeMB": 1.07,
+  "avgFrameDesktopKB": 23.1,
+  "avgFrameMobileKB": 14.6,
+  "alphaTransparentPercent": 68.3,
+  "greenScreenColor": null
+}

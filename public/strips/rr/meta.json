@@ -1,0 +1,12 @@
+{
+  "id": "rr",
+  "frameCount": 35,
+  "frameWidth": 360,
+  "frameHeight": 480,
+  "aspectRatio": 0.75,
+  "totalSizeMB": 0.37,
+  "avgFrameKB": 10.8,
+  "sourceHash": "137a8a2cb822bbf2fdf86c062a8a0035",
+  "requestedMode": "alpha",
+  "mode": "alpha"
+}
