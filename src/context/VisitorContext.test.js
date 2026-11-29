@@ -7,6 +7,7 @@ import {
   VISITOR_STORAGE_KEY,
 } from './VisitorContext';
 import Navbar from '../components/Navbar';
+import MusicBar from '../components/MusicBar';
 import VisitorPromptModal from '../components/VisitorPromptModal';
 import ChoosePathModal from '../components/ChoosePathModal';
 import Hero from '../components/Hero';
@@ -112,6 +113,7 @@ describe('Personalization UI & dialogs', () => {
 
     render(
       <VisitorProvider>
+        <MusicBar />
         <Navbar />
         <VisitorPromptModal />
       </VisitorProvider>

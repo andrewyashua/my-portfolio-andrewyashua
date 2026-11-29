@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { FaSpotify, FaExternalLinkAlt } from 'react-icons/fa';
 import { tornPolygon } from '../utils/tornPaper';
 import { useVisitor } from '../context/VisitorContext';
+import TornPaper from './TornPaper';
 
 /**
  * <MusicBar />
@@ -18,7 +19,7 @@ const DEFAULT_TRACK = {
 };
 
 const MusicBar = () => {
-  const { setLiveTrack, setLastTrackId } = useVisitor();
+  const { displayName, clearVisitor, openPrompt, setLiveTrack, setLastTrackId } = useVisitor();
   const [data, setData] = useState(DEFAULT_TRACK);
   const [barWidth, setBarWidth] = useState(1440);
   const barRef = useRef(null);
@@ -191,6 +192,33 @@ const MusicBar = () => {
               <FaExternalLinkAlt className="comic-music-ext-icon" aria-hidden="true" />
             </a>
           </div>
+
+          {/* Fixed-header Press Pass Badge ("GUEST: NAME [not you?]") */}
+          <TornPaper
+            seed="press-pass-fixed-top"
+            sides={['top', 'bottom']}
+            amplitude={3}
+            step={16}
+            className="comic-press-pass-torn comic-press-pass-topbar"
+          >
+            <div className="comic-press-pass-inner font-mono">
+              <span className="comic-press-pass-label">
+                GUEST: <strong className="visitor-name-upper">{displayName}</strong>
+              </span>
+              <button
+                type="button"
+                className="comic-press-pass-reset"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  clearVisitor();
+                  openPrompt(e.currentTarget);
+                }}
+                aria-label={`Not ${displayName}? Change visitor name`}
+              >
+                not you?
+              </button>
+            </div>
+          </TornPaper>
 
           {/* Desktop link pill (shows icon + text on desktop, icon only on tablet, hidden on mobile) */}
           <a

@@ -89,20 +89,20 @@ const Navbar = () => {
       </div>
 
       {/* Desktop Navigation (>= 900px) */}
-      <div className="comic-header-right-col">
-        <nav className="comic-header-nav" aria-label="Main Navigation">
-          <a className="nav" href="#work">
-            <span style={{ color: 'var(--accent)' }}>01</span>
-            <span>Work</span>
-          </a>
-          <a className="nav" href="#about">
-            <span style={{ color: 'var(--accent)' }}>02</span>
-            <span>About</span>
-          </a>
-          <a className="nav" href="#journal">
-            <span style={{ color: 'var(--accent)' }}>03</span>
-            <span>Journal</span>
-          </a>
+      <nav className="comic-header-nav" aria-label="Main Navigation">
+        <a className="nav" href="#work">
+          <span style={{ color: 'var(--accent)' }}>01</span>
+          <span>Work</span>
+        </a>
+        <a className="nav" href="#about">
+          <span style={{ color: 'var(--accent)' }}>02</span>
+          <span>About</span>
+        </a>
+        <a className="nav" href="#journal">
+          <span style={{ color: 'var(--accent)' }}>03</span>
+          <span>Journal</span>
+        </a>
+        <div className="comic-nav-resume-wrap">
           <a
             className={`nav comic-nav-resume ${intent === 'hiring' ? 'is-hiring-highlight' : ''} ${hiringPulse ? 'is-pulsing' : ''}`}
             href="/my-resume.pdf"
@@ -113,27 +113,11 @@ const Navbar = () => {
             <span>Resume</span>
             <span className="comic-nav-pdf-pill">PDF</span>
           </a>
-        </nav>
-        <div className="comic-press-pass-desktop-row">
           {intent === 'hiring' && (
-            <a
-              href="/my-resume.pdf"
-              download="andrew-yashua-resume.pdf"
-              className="cap comic-resume-grab-chip"
-            >
-              grab it here
-            </a>
+            <span className="cap comic-resume-grab-chip">grab it here</span>
           )}
-          <PressPassBadge
-            displayName={displayName}
-            idSuffix="desktop"
-            onNotYou={(e) => {
-              clearVisitor();
-              openPrompt(e.currentTarget);
-            }}
-          />
         </div>
-      </div>
+      </nav>
 
       {/* Comic-style MENU button for small screens (< 900px) */}
       <button
@@ -149,27 +133,6 @@ const Navbar = () => {
           {mobileMenuOpen ? 'CLOSE ✕' : 'MENU ☰'}
         </span>
       </button>
-
-      {/* Mobile pinned Press Pass + "grab it here" row inside sticky header (< 900px) */}
-      <div className="comic-mobile-pinned-pass">
-        {intent === 'hiring' && (
-          <a
-            href="/my-resume.pdf"
-            download="andrew-yashua-resume.pdf"
-            className="cap comic-resume-grab-chip"
-          >
-            grab it here
-          </a>
-        )}
-        <PressPassBadge
-          displayName={displayName}
-          idSuffix="mobile-pinned"
-          onNotYou={(e) => {
-            clearVisitor();
-            openPrompt(e.currentTarget);
-          }}
-        />
-      </div>
 
       {/* Full-screen torn-paper mobile menu modal */}
       {mobileMenuOpen && (
