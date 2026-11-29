@@ -4026,6 +4026,25 @@ section[id] {
   text-align: center;
 }
 
+.comic-cover-skip-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  padding: 8px 14px;
+  margin-top: 2px;
+}
+
+.comic-cover-skip-btn:hover {
+  color: var(--brown-deep);
+}
+
 .comic-cover-skip-hint {
   margin: 4px 0 0 0;
   font-size: 11px;
@@ -4072,6 +4091,112 @@ section[id] {
   cursor: pointer;
 }
 
+/* Phase 2: Choose Your Path Modal & Intent Highlights */
+.comic-path-modal-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.comic-path-bubble {
+  position: relative;
+  width: 220px;
+  height: 70px;
+  font-size: 26px;
+  margin-bottom: 14px;
+}
+
+.comic-path-torn {
+  width: 100% !important;
+}
+
+.comic-path-torn > .torn-paper-content {
+  padding: 30px 28px;
+}
+
+.comic-path-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.comic-path-title {
+  margin: 4px 0 0 0;
+  font-size: clamp(28px, 4.5vw, 38px);
+  line-height: 1.05;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.comic-path-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0 4px 0;
+}
+
+.comic-path-btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: 22px;
+  justify-content: center;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.comic-path-btn-hiring {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.comic-path-btn-collab {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.comic-path-btn-looking {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.comic-nav-resume.is-hiring-highlight {
+  background: var(--amber) !important;
+  color: var(--ink) !important;
+  border-color: var(--ink) !important;
+  box-shadow: 4px 4px 0 var(--paper);
+}
+
+@keyframes resumePulseOnce {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 122, 26, 0.85); }
+  50% { transform: scale(1.08); box-shadow: 0 0 0 12px rgba(255, 122, 26, 0); }
+  100% { transform: scale(1); box-shadow: 4px 4px 0 var(--paper); }
+}
+
+.comic-nav-resume.is-pulsing {
+  animation: resumePulseOnce 0.8s ease-out 1;
+}
+
+.comic-resume-grab-chip {
+  font-size: 10px;
+  padding: 5px 12px;
+  margin-right: 10px;
+  transform: rotate(-2deg);
+}
+
+.comic-hero-chip-joke {
+  transform: rotate(-1.2deg);
+  background: var(--yellow);
+  color: var(--ink);
+  white-space: normal;
+  max-width: 100%;
+}
+
 /* ==========================================================================
    REDUCED MOTION (A11y)
    ========================================================================== */
@@ -4086,6 +4211,7 @@ section[id] {
   .bar,
   .pulse,
   .boiling-line,
+  .is-pulsing,
   .comic-ticker-inner,
   .flipbook-frame,
   .comic-sticker.can-hover:hover {

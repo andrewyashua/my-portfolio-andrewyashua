@@ -21,7 +21,8 @@ import Flipbook from './components/Flipbook';
 import MusicBar from './components/MusicBar';
 import TornDivider from './components/TornDivider';
 import VisitorPromptModal from './components/VisitorPromptModal';
-import { VisitorProvider } from './context/VisitorContext';
+import ChoosePathModal from './components/ChoosePathModal';
+import { VisitorProvider, useVisitor } from './context/VisitorContext';
 import stripsConfig from './data/strips.json';
 
 // Main Single-Page Portfolio View
@@ -83,8 +84,9 @@ const Home = () => {
   );
 };
 
-function App() {
+function AppShell() {
   const [showLoader, setShowLoader] = useState(false);
+  const { openPath } = useVisitor();
 
   // Check loader session safely
   useEffect(() => {
@@ -133,47 +135,65 @@ function App() {
 
   const handleLoaderComplete = () => {
     setShowLoader(false);
+    try {
+      const pathSeen = sessionStorage.getItem('ay_path_shown');
+      if (!pathSeen) {
+        sessionStorage.setItem('ay_path_shown', 'true');
+        openPath();
+      }
+    } catch (e) {
+      openPath();
+    }
   };
 
   return (
+    <Router>
+      <div className="portfolio-app">
+        {/* Subtle noise grain overlay */}
+        <div className="grain-overlay" aria-hidden="true" />
+
+        {/* Custom magnetic desktop cursor */}
+        <CustomCursor />
+
+        {/* Session Intro Loader */}
+        <AnimatePresence mode="wait">
+          {showLoader && (
+            <Loader onFinish={handleLoaderComplete} />
+          )}
+        </AnimatePresence>
+
+        {/* Press Pass Reset / Name Prompt Dialog */}
+        <VisitorPromptModal />
+
+        {/* Phase 2: Choose Your Path Dialog */}
+        <ChoosePathModal />
+
+        {/* Fixed Comic Music Telemetry Bar */}
+        <MusicBar />
+
+        {/* Sticky Mini Navigation */}
+        <Navbar />
+
+        {/* Core Main View */}
+        <main id="main-content">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/journal" element={<Home />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+
+        {/* Footer with Spotify Telemetry & Socials */}
+        <Footer />
+      </div>
+    </Router>
+  );
+}
+
+function App() {
+  return (
     <VisitorProvider>
-      <Router>
-        <div className="portfolio-app">
-          {/* Subtle noise grain overlay */}
-          <div className="grain-overlay" aria-hidden="true" />
-
-          {/* Custom magnetic desktop cursor */}
-          <CustomCursor />
-
-          {/* Session Intro Loader */}
-          <AnimatePresence mode="wait">
-            {showLoader && (
-              <Loader onFinish={handleLoaderComplete} />
-            )}
-          </AnimatePresence>
-
-          {/* Press Pass Reset / Name Prompt Dialog */}
-          <VisitorPromptModal />
-
-          {/* Fixed Comic Music Telemetry Bar */}
-          <MusicBar />
-
-          {/* Sticky Mini Navigation */}
-          <Navbar />
-
-          {/* Core Main View */}
-          <main id="main-content">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/journal" element={<Home />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </main>
-
-          {/* Footer with Spotify Telemetry & Socials */}
-          <Footer />
-        </div>
-      </Router>
+      <AppShell />
     </VisitorProvider>
   );
 }

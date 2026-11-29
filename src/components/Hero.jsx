@@ -33,6 +33,7 @@ const Hero = () => {
     isReturning,
     liveTrack,
     previousTrackId,
+    justLookingTip,
     triggerSayHi,
   } = useVisitor();
 
@@ -96,6 +97,11 @@ const Hero = () => {
             {showTrackDiff && (
               <span className="cap comic-hero-chip-track">
                 Since your last visit I&apos;ve been playing {liveTrack.trackName}
+              </span>
+            )}
+            {justLookingTip && (
+              <span className="cap comic-hero-chip-joke">
+                scroll slowly, the page has jokes
               </span>
             )}
           </div>

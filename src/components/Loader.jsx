@@ -214,7 +214,7 @@ const Loader = ({ onFinish }) => {
                   sides={['top', 'right', 'bottom', 'left']}
                   amplitude={7}
                   tape={true}
-                  tapeCorner="both"
+                  tapeCorner="top-left"
                   className="comic-cover-prompt-torn"
                 >
                   <div className="burst comic-cover-prompt-burst boiling-line" aria-hidden="true">

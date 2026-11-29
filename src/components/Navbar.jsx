@@ -27,7 +27,7 @@ const PressPassBadge = ({ onNotYou, displayName, idSuffix = 'desktop' }) => (
 );
 
 const Navbar = () => {
-  const { displayName, clearVisitor, openPrompt } = useVisitor();
+  const { displayName, intent, hiringPulse, clearVisitor, openPrompt } = useVisitor();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const drawerRef = useRef(null);
   const toggleBtnRef = useRef(null);
@@ -104,7 +104,7 @@ const Navbar = () => {
             <span>Journal</span>
           </a>
           <a
-            className="nav comic-nav-resume"
+            className={`nav comic-nav-resume ${intent === 'hiring' ? 'is-hiring-highlight' : ''} ${hiringPulse ? 'is-pulsing' : ''}`}
             href="/my-resume.pdf"
             download="andrew-yashua-resume.pdf"
             title="Download Resume (PDF)"
@@ -115,6 +115,9 @@ const Navbar = () => {
           </a>
         </nav>
         <div className="comic-press-pass-desktop-row">
+          {intent === 'hiring' && (
+            <span className="cap comic-resume-grab-chip">grab it here</span>
+          )}
           <PressPassBadge
             displayName={displayName}
             idSuffix="desktop"
