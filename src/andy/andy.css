@@ -251,4 +251,255 @@
   .andy-zzz span {
     animation: none;
   }
+  .andy-bubble {
+    transition: opacity 0.15s ease !important;
+  }
 }
+
+/* Visually hidden aria-live region */
+.andy-sr-only {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Speech bubble */
+.andy-bubble {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 970;
+  pointer-events: none;
+  max-width: 220px;
+  padding: 8px 12px;
+  background: var(--paper, #f2ebe0);
+  color: var(--ink, #0b0805);
+  border: 2.5px solid var(--ink, #0b0805);
+  box-shadow: 4px 4px 0 var(--ink, #0b0805);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  word-wrap: break-word;
+}
+
+@media (min-width: 760px) {
+  .andy-bubble {
+    max-width: 280px;
+    font-size: 0.84rem;
+  }
+}
+
+.andy-bubble.is-open {
+  opacity: 1;
+}
+
+.andy-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  margin-left: -7px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 10px solid var(--ink, #0b0805);
+}
+
+.andy-bubble.is-below::after {
+  bottom: auto;
+  top: -10px;
+  border-top: none;
+  border-bottom: 10px solid var(--ink, #0b0805);
+}
+
+/* Inline SVG/CSS props */
+.andy-prop-laptop {
+  left: -70px;
+  top: 20px;
+  width: 140px;
+  height: 96px;
+  transform: rotate(-10deg);
+}
+
+.andy-prop-camera {
+  left: -55px;
+  top: 30px;
+  width: 110px;
+  height: 82px;
+  transform: rotate(-8deg);
+}
+
+.andy-prop-megaphone {
+  left: -65px;
+  top: 20px;
+  width: 130px;
+  height: 96px;
+  transform: rotate(-16deg);
+}
+
+.andy-prop-headphones {
+  left: -108px;
+  top: -252px;
+  width: 220px;
+  height: 140px;
+}
+
+.andy-prop-santa-hat {
+  left: -94px;
+  top: -310px;
+  width: 200px;
+  height: 130px;
+  transform: rotate(-6deg);
+}
+
+.andy-prop-party-hat {
+  left: -68px;
+  top: -332px;
+  width: 140px;
+  height: 140px;
+  transform: rotate(5deg);
+}
+
+.andy-prop-nightcap {
+  left: -94px;
+  top: -308px;
+  width: 200px;
+  height: 130px;
+  transform: rotate(-8deg);
+}
+
+.andy-prop-witch-hat {
+  left: -104px;
+  top: -330px;
+  width: 210px;
+  height: 140px;
+}
+
+.andy-prop-ng-band {
+  left: -94px;
+  top: -186px;
+  width: 190px;
+  height: 42px;
+}
+
+.andy-prop-balls {
+  left: 0;
+  top: -420px;
+  width: 0;
+  height: 0;
+}
+
+.andy-juggle-ball {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 4px solid var(--ink, #0b0805);
+}
+
+.andy-juggle-ball-0 {
+  background: var(--amber, #ff7a1a);
+}
+
+.andy-juggle-ball-1 {
+  background: var(--purple, #7c3aed);
+}
+
+.andy-juggle-ball-2 {
+  background: var(--yellow, #ffd400);
+}
+
+/* Confetti */
+.andy-confetti-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.andy-confetti-piece {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ink, #0b0805);
+  pointer-events: none;
+}
+
+/* Lane card elevation when Andy sits on it */
+.andy-layer.is-on-lane {
+  z-index: 1250;
+}
+
+.andy-layer.is-on-lane .andy-stage {
+  z-index: 1251;
+}
+
+.andy-layer.is-on-lane .andy-shadow {
+  z-index: 1250;
+}
+
+.andy-layer.is-on-lane .andy-bubble {
+  z-index: 1255;
+}
+
+/* Dev lab panel */
+.andy-lab {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2000;
+  width: 270px;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 10px;
+  background: rgba(11, 8, 5, 0.94);
+  color: #f2ebe0;
+  border: 2px solid #7c3aed;
+  font-family: monospace;
+  font-size: 11px;
+  pointer-events: auto;
+}
+
+.andy-lab h4 {
+  margin: 0 0 6px;
+  color: #ffd400;
+  font-size: 12px;
+}
+
+.andy-lab-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.andy-lab select,
+.andy-lab input[type="text"],
+.andy-lab input[type="range"] {
+  flex: 1;
+  background: #18120c;
+  color: #f2ebe0;
+  border: 1px solid #3d2c1f;
+  padding: 2px 4px;
+  font-size: 11px;
+}
+
+.andy-lab button {
+  background: #7c3aed;
+  color: #f2ebe0;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
