@@ -276,6 +276,13 @@ export function createAndy({
     hop: false,
     rk: '',
     anchor: null,
+    manual: false,
+    webA: null,
+    hangA: null,
+    hangRange: null,
+    hangFx: 0,
+    hangKind: '',
+    release: false,
   };
   const pos = { x: 0, y: -999 };
   const G = { wL: 0, wR: 0, pL: 0, pR: 0, yaw: 0, tgt: [0, 0, 0, 0], tYaw: 0, next: 0, pointed: false };
@@ -296,6 +303,8 @@ export function createAndy({
   let landT = 0;
   let aw = 0;
   let peek = 0;
+  let pinned = -1;
+  let pinX = 0;
   let nextBlink = 1;
   let blinkStart = -9;
   let nextGlance = 0;
@@ -316,6 +325,7 @@ export function createAndy({
     pos,
     idleBoost: 0,
     hold: false,
+    pinned: () => pinned,
     react: (kind) => reactStart(performance.now(), kind),
     pose: (o) => {
       const P = { t: 0, fold: 0, tuck: 0, up: 0, wL: 0, wR: 0, pL: 0, pR: 0, yaw: 0, lean: 0 };
@@ -347,6 +357,7 @@ export function createAndy({
     st.hop = !!opt.hop;
     st.toSeat = !!opt.toSeat;
     st.toHang = !!opt.toHang;
+    st.manual = !!opt.manual;
     const d = Math.abs(to.y - from.y) + Math.abs(to.x - from.x) * 0.5;
     st.dur = fall ? 0.85 : clamp((opt.dur || 0.55) + d / 2600, 0.45, 0.95);
   }
@@ -411,13 +422,37 @@ export function createAndy({
     return { x: lerp(c.cx + offX, c.sitX, sitK), y: c.top + sitK * (RIG_H - SEAT) * k };
   }
 
-  function hangPos(c, th) {
-    const gripL = c.free > 0;
-    const sg = gripL ? 1 : -1;
-    const H = { x: c.sitX - sg * HAND.x * k, y: c.top + 6 * k };
-    const rho = (3 + 7 * Math.exp(-th * 0.6)) * Math.sin(th * 1.6) * (gripL ? 1 : -1);
+  function hangAnchor(c) {
+    const g = c.free > 0;
+    const sg = g ? 1 : -1;
+    return { x: c.sitX - sg * HAND.x * k, y: c.top + 6 * k, gripL: g };
+  }
+
+  function hangPos(a, th) {
+    const sg = a.gripL ? 1 : -1;
+    const rho = (3 + 7 * Math.exp(-th * 0.6)) * Math.sin(th * 1.6) * sg;
     const v = rotv(sg * HAND.x * k, HAND.y * k, rho);
-    return { x: H.x + v.x, y: H.y + v.y, rot: rho, gripL };
+    return { x: a.x + v.x, y: a.y + v.y, rot: rho, gripL: a.gripL };
+  }
+
+  function refreshWord(sy) {
+    if (st.hangKind !== 'word' || !st.hangRange || !st.hangA) return true;
+    const wr = st.hangRange.getBoundingClientRect();
+    if (!wr.width && !wr.height) return false;
+    st.hangA.x = wr.left + st.hangFx * wr.width;
+    st.hangA.y = wr.top + sy + wr.height * 0.18;
+    return true;
+  }
+
+  function releaseTo(now, want) {
+    const tw2 = target(want);
+    const pm = pinned >= 0;
+    st.hangKind = '';
+    st.hangRange = null;
+    st.release = false;
+    startJump(now, pos, { x: pm ? pinX : tw2.cx, y: tw2.top }, false, { dur: 0.35, manual: pm });
+    st.pend = want;
+    sfx.huh();
   }
 
   function reactStart(now, kind) {
@@ -466,7 +501,15 @@ export function createAndy({
     const idle = t - lastActive + (debugState.idleBoost || 0);
     if (idle < 0.8) hangDone = false;
 
-    const want = wantIndex(sy, st.cur >= 0 ? st.cur : 0);
+    let want = wantIndex(sy, st.cur >= 0 ? st.cur : 0);
+    if (pinned >= 0) {
+      const ptp = pads[pinned] ? pads[pinned].top - sy : -999;
+      if (ptp < 0.45 * RIG_H * k || ptp > vh - 6) pinned = -1;
+      else want = pinned;
+    }
+    if ((st.mode === 'jump' && st.toHang) || st.mode === 'hang') {
+      if (!refreshWord(sy) && st.mode === 'hang') st.release = true;
+    }
     const ch = RIG_H * k;
     const cwp = RIG_W * k;
     const P = {
@@ -553,7 +596,10 @@ export function createAndy({
         c.top - sy > 0
       ) {
         hangDone = true;
-        const hp0 = hangPos(c, 0);
+        st.hangA = hangAnchor(c);
+        st.hangKind = 'pad';
+        st.hangRange = null;
+        const hp0 = hangPos(st.hangA, 0);
         startJump(now, pos, { x: hp0.x, y: hp0.y }, false, { toHang: true, dur: 0.3 });
         sfx.boing();
       } else if (reducedMotion && want !== st.cur) {
@@ -575,7 +621,8 @@ export function createAndy({
         st.pend = want;
         const tw = target(want);
         const up = tw.top < pos.y - 30;
-        startJump(now, pos, { x: tw.cx, y: tw.top }, false, { web: up, dur: up ? 0.7 : 0.55 });
+        const pm = pinned >= 0;
+        startJump(now, pos, { x: pm ? pinX : tw.cx, y: tw.top }, false, { web: up, manual: pm, dur: up ? 0.7 : 0.55 });
         if (up) {
           pop(pos.x, pos.y - sy, 'Thwip!');
           sfx.thwip();
@@ -587,10 +634,10 @@ export function createAndy({
       st.pend = want;
       const u = clamp((now - st.t0) / 1000 / st.dur, 0, 1);
       const tg4 = target(want);
-      let Ex = st.hop || st.toHang || st.toSeat ? st.toX : tg4.cx;
+      let Ex = st.hop || st.toHang || st.toSeat || st.manual ? st.toX : tg4.cx;
       let Ey = st.hop || st.toHang || st.toSeat ? st.toY : tg4.top;
       if (st.toHang) {
-        const hpe = hangPos(target(st.cur), 0);
+        const hpe = hangPos(st.hangA, 0);
         Ex = hpe.x;
         Ey = hpe.y;
       }
@@ -621,7 +668,7 @@ export function createAndy({
         P.tuck = (st.toHang ? 0.6 : 1.5) * Math.pow(Math.sin(Math.PI * u), 0.6);
         P.up = st.fall ? 0.9 : st.toHang ? 0.2 : 0.5 + 0.5 * Math.sin(Math.PI * u);
         if (st.toHang) {
-          const gl = target(st.cur).free > 0;
+          const gl = st.hangA.gripL;
           const go = { w: smooth((u - 0.4) * 2), s: 178, e: -3, r: 0 };
           if (gl) P.oL = go;
           else P.oR = go;
@@ -646,6 +693,9 @@ export function createAndy({
           landT = t;
           if (st.hop) {
             offX = Ex - c.cx;
+          } else if (st.manual) {
+            st.cur = want;
+            offX = Ex - pads[want].cx;
           } else {
             st.cur = want;
             offX = 0;
@@ -709,7 +759,8 @@ export function createAndy({
       }
     } else if (st.mode === 'hang') {
       const th = (now - hangT0) / 1000;
-      const hp = hangPos(target(st.cur), th);
+      const hp = hangPos(st.hangA, th);
+      const isWord = st.hangKind === 'word';
       pos.x = hp.x;
       pos.y = hp.y;
       planted = false;
@@ -733,13 +784,13 @@ export function createAndy({
         lookTX = hp.gripL ? 1 : -1;
         lookTY = 0.4;
       }
-      if (Math.abs(dy) > 0.4 || idle < 0.6) {
-        const tw2 = target(want);
-        startJump(now, pos, { x: tw2.cx, y: tw2.top }, false, { dur: 0.35 });
-        st.pend = want;
-        sfx.huh();
-      } else if (idle > 20) {
+      const hy = st.hangA.y - sy;
+      const letGo = st.release || (isWord ? th > 20 || hy < 24 || hy > vh - 40 : Math.abs(dy) > 0.4 || idle < 0.6);
+      if (letGo) {
+        releaseTo(now, want);
+      } else if (!isWord && idle > 20) {
         const cs = target(st.cur);
+        st.hangKind = '';
         startJump(now, pos, { x: cs.sitX, y: cs.top + (RIG_H - SEAT) * k }, false, { toSeat: true, dur: 0.45 });
       }
     }
@@ -890,7 +941,7 @@ export function createAndy({
       const hv = rotv(HAND.x * k, -HAND.y * k, rot + lean * 0.3);
       const wu = clamp((now - st.t0) / 1000 / st.dur, 0, 1);
       const tw3 = target(want);
-      const A = { x: tw3.free > 0 ? tw3.right : tw3.left, y: tw3.top };
+      const A = st.toHang && st.hangA ? { x: st.hangA.x, y: st.hangA.y } : { x: tw3.free > 0 ? tw3.right : tw3.left, y: tw3.top };
       drawThread(A.x, A.y - sy, pos.x + hv.x, vyFeet + hv.y, (1 - smooth((wu - 0.7) * 3.3)).toFixed(2));
       thr = 1;
     }
@@ -903,6 +954,159 @@ export function createAndy({
     shadow.style.opacity = st.mode === 'hang' || (st.mode === 'jump' && st.web) ? 0 : ((0.35 + 0.65 * sc) * (1 - sitK)).toFixed(2);
   }
 
+  // ---- tapping ----
+  // Only a clean tap counts (ends quickly, barely moved, page did not scroll), so touch scrolling never triggers it.
+  const INTERACTIVE = 'a, button, input, textarea, select, label, summary, header, nav, [role="button"], [data-andy-ignore], .andy-controls';
+
+  function nearestPad(x, y, sy, ch) {
+    let best = -1;
+    let bd = 1e9;
+    for (let i = 0; i < pads.length; i++) {
+      const p = pads[i];
+      const vt = p.top - sy;
+      const vb = p.bot - sy;
+      if (vt < ch * 0.7 || vt > vh - 10) continue;
+      const dx = Math.max(p.left - x, 0, x - p.right);
+      const dy = Math.max(vt - y, 0, y - vb);
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function wordAt(x, y) {
+    let node = null;
+    let off = 0;
+    if (document.caretPositionFromPoint) {
+      const cp = document.caretPositionFromPoint(x, y);
+      if (cp) {
+        node = cp.offsetNode;
+        off = cp.offset;
+      }
+    } else if (document.caretRangeFromPoint) {
+      const cr = document.caretRangeFromPoint(x, y);
+      if (cr) {
+        node = cr.startContainer;
+        off = cr.startOffset;
+      }
+    }
+    if (!node || node.nodeType !== 3) return null;
+    const el = node.parentElement;
+    if (!el || (el.closest && el.closest(INTERACTIVE))) return null;
+    const cs = getComputedStyle(el);
+    if (parseFloat(cs.opacity) < 0.3 || cs.visibility === 'hidden') return null;
+
+    const text = node.data;
+    const isW = (ch) => /[\p{L}\p{N}'\u2019-]/u.test(ch);
+    let a = Math.min(off, text.length);
+    let b = a;
+    while (a > 0 && isW(text[a - 1])) a--;
+    while (b < text.length && isW(text[b])) b++;
+    if (b - a < 1) return null;
+
+    const r = document.createRange();
+    r.setStart(node, a);
+    r.setEnd(node, b);
+    const rects = r.getClientRects();
+    let hit = null;
+    for (let i = 0; i < rects.length; i++) {
+      const q = rects[i];
+      if (x >= q.left - 6 && x <= q.right + 6 && y >= q.top - 6 && y <= q.bottom + 6) {
+        hit = q;
+        break;
+      }
+    }
+    return hit ? { range: r, rect: hit } : null;
+  }
+
+  function hangOnWord(now, w, x) {
+    const sy = getScroll() || 0;
+    const rr = w.rect;
+    const cw = RIG_W * k;
+    const reach = HAND.x * k;
+    const fx = clamp((x - rr.left) / Math.max(1, rr.width), 0.12, 0.88);
+    const gx = rr.left + fx * rr.width;
+    const gy = rr.top + sy + rr.height * 0.18;
+    const vy = gy - sy;
+    if (vy < 40 || vy > vh - 110) return false;
+    let gripL = gx + reach <= vw - cw * 0.5 - 4;
+    if (!gripL && gx - reach < cw * 0.5 + 4) gripL = gx < vw / 2;
+
+    st.hangA = { x: gx, y: gy, gripL };
+    st.hangKind = 'word';
+    st.hangRange = w.range;
+    st.hangFx = fx;
+    st.release = false;
+    pinned = -1;
+    hangDone = true;
+    sitting = false;
+
+    const hp0 = hangPos(st.hangA, 0);
+    const up = hp0.y < pos.y - 30;
+    startJump(now, pos, { x: hp0.x, y: hp0.y }, false, { toHang: true, web: up, dur: up ? 0.7 : 0.45 });
+    if (up) {
+      pop(pos.x, pos.y - sy, 'Thwip!');
+      sfx.thwip();
+    } else {
+      sfx.boing();
+    }
+    return true;
+  }
+
+  function onTap(e, now) {
+    const tNow = (now - t0) / 1000;
+    if (reducedMotion || !pads.length || paused) return;
+    if (st.mode !== 'stand' && st.mode !== 'land' && st.mode !== 'hang') return;
+
+    if (e.target && e.target.closest && e.target.closest(INTERACTIVE)) return;
+
+    const sy = getScroll() || 0;
+    const ch = RIG_H * k;
+    const cw = RIG_W * k;
+    const x = e.clientX;
+    const y = e.clientY;
+    const inChar = Math.abs(x - pos.x) < cw * 0.55 && y > pos.y - sy - ch && y < pos.y - sy + 8;
+
+    if (inChar) {
+      if (st.mode === 'stand') {
+        reactStart(now, ['wave', 'flex', 'flip'][Math.floor(Math.random() * 3)]);
+        lastActive = tNow;
+      }
+      return;
+    }
+    lastActive = tNow;
+
+    const w = wordAt(x, y);
+    if (w && hangOnWord(now, w, x)) return;
+
+    const j = nearestPad(x, y, sy, ch);
+    if (j < 0) return;
+
+    const curPad = pads[j];
+    const tx = clamp(x, curPad.left + cw * 0.5, curPad.right - cw * 0.5);
+    if (j === st.cur && st.mode === 'hang') {
+      st.release = true;
+      pinned = -1;
+      return;
+    }
+    if (j === st.cur) {
+      if (st.mode === 'stand' && sitK < 0.3 && Math.abs(tx - pos.x) > cw * 0.4) {
+        startJump(now, pos, { x: tx, y: curPad.top }, false, { hop: true, dur: 0.35 });
+        sfx.boing();
+      }
+      return;
+    }
+
+    pinned = j;
+    pinX = tx;
+    if (st.mode === 'hang') st.release = true;
+  }
+
+  let down = null;
+
   // Event listeners
   const onPointerMove = (e) => {
     ptr.x = e.clientX;
@@ -911,36 +1115,31 @@ export function createAndy({
   };
 
   const onPointerDown = (e) => {
-    if (e.target && e.target.closest && e.target.closest('a, button, input, textarea, select, [role="button"], .andy-controls')) {
-      return;
-    }
     ptr.x = e.clientX;
     ptr.y = e.clientY;
     ptr.t = (performance.now() - t0) / 1000;
-    if (reducedMotion || !pads.length || paused) return;
+    down = { x: e.clientX, y: e.clientY, t: performance.now(), sy: getScroll() || 0, target: e.target };
+  };
 
+  const onPointerCancel = () => {
+    down = null;
+  };
+
+  const onPointerUp = (e) => {
+    const d = down;
+    down = null;
+    if (!d) return;
+    if (d.target && d.target.closest && d.target.closest('.andy-controls')) return;
     const now = performance.now();
-    const sy = getScroll() || 0;
-    const ch = RIG_H * k;
-    const cw = RIG_W * k;
-    const inChar = Math.abs(e.clientX - pos.x) < cw * 0.55 && e.clientY > pos.y - sy - ch && e.clientY < pos.y - sy + 8;
-
-    if (st.mode === 'stand' && inChar) {
-      reactStart(now, ['wave', 'flex', 'flip'][Math.floor(Math.random() * 3)]);
-      lastActive = (now - t0) / 1000;
+    if (
+      now - d.t > 500 ||
+      Math.abs(e.clientX - d.x) > 10 ||
+      Math.abs(e.clientY - d.y) > 10 ||
+      Math.abs((getScroll() || 0) - d.sy) > 4
+    ) {
       return;
     }
-
-    const onBox = e.target && e.target.closest && e.target.closest('[data-andy-pad]');
-    if (st.mode === 'stand' && !onBox && sitK < 0.3) {
-      const curPad = target(st.cur);
-      const tx = clamp(e.clientX, curPad.left + cw * 0.5, curPad.right - cw * 0.5);
-      if (Math.abs(tx - pos.x) > cw * 0.4) {
-        startJump(now, pos, { x: tx, y: curPad.top }, false, { hop: true, dur: 0.35 });
-        sfx.boing();
-        lastActive = (now - t0) / 1000;
-      }
-    }
+    onTap({ clientX: d.x, clientY: d.y, target: d.target }, now);
   };
 
   const onVisibility = () => {
@@ -966,7 +1165,9 @@ export function createAndy({
     last = performance.now();
     measureNow();
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointercancel', onPointerCancel);
+    window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('resize', scheduleMeasure);
     window.addEventListener('orientationchange', scheduleMeasure);
     window.addEventListener('load', scheduleMeasure);
@@ -995,6 +1196,8 @@ export function createAndy({
     measureRaf = 0;
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerdown', onPointerDown);
+    window.removeEventListener('pointercancel', onPointerCancel);
+    window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('resize', scheduleMeasure);
     window.removeEventListener('orientationchange', scheduleMeasure);
     window.removeEventListener('load', scheduleMeasure);
