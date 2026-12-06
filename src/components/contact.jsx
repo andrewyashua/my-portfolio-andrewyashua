@@ -3,17 +3,24 @@ import { FaPaperPlane } from 'react-icons/fa';
 import TornPaper from './TornPaper';
 import { SquiggleUnderline } from './Doodles';
 import { useVisitor } from '../context/VisitorContext';
-import { andyPad } from '../andy';
+import { andyPad, storage, STORAGE_KEYS } from '../andy';
 
 const Contact = () => {
   const { name: visitorName } = useVisitor();
-  const [formData, setFormData] = useState({ name: visitorName || '', email: '', message: '' });
+  const [formData, setFormData] = useState(() => ({
+    name: visitorName || storage.get(STORAGE_KEYS.NAME) || '',
+    email: '',
+    message: '',
+  }));
   const nameEditedRef = useRef(false);
   const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
 
   useEffect(() => {
     if (!nameEditedRef.current) {
-      setFormData((prev) => ({ ...prev, name: visitorName || '' }));
+      setFormData((prev) => ({
+        ...prev,
+        name: visitorName || storage.get(STORAGE_KEYS.NAME) || '',
+      }));
     }
   }, [visitorName]);
 

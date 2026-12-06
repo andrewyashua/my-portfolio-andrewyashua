@@ -3,6 +3,7 @@ import { FaSpotify, FaExternalLinkAlt } from 'react-icons/fa';
 import { tornPolygon } from '../utils/tornPaper';
 import { useVisitor } from '../context/VisitorContext';
 import TornPaper from './TornPaper';
+import { getAndyController } from '../andy';
 
 /**
  * <MusicBar />
@@ -65,6 +66,8 @@ const MusicBar = () => {
   }, [barWidth]);
 
   const fetchSpotify = useCallback(async () => {
+    const eng = getAndyController();
+    if (eng) eng.busy(true);
     try {
       const res = await fetch('/.netlify/functions/spotify');
       if (res.ok) {
@@ -72,12 +75,19 @@ const MusicBar = () => {
         if (json && json.trackName) {
           setData(json);
           const trackId = json.songUrl || `${json.trackName}::${json.artistName || ''}`;
-          setLiveTrack({ trackName: json.trackName, artistName: json.artistName, trackId });
+          setLiveTrack({
+            trackName: json.trackName,
+            artistName: json.artistName,
+            trackId,
+            isPlaying: Boolean(json.isPlaying),
+          });
           setLastTrackId(trackId);
         }
       }
     } catch (e) {
       // Quiet fallback to sample track on localhost or network error
+    } finally {
+      if (eng) eng.busy(false);
     }
   }, [setLastTrackId, setLiveTrack]);
 

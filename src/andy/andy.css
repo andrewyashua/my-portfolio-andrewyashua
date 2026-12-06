@@ -503,3 +503,61 @@
   cursor: pointer;
 }
 
+/* Lane card optional name field */
+.comic-path-name-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.comic-path-name-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink, #0b0805);
+}
+
+.comic-path-name-input {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--paper, #f2ebe0);
+  color: var(--ink, #0b0805);
+  border: 2.5px solid var(--ink, #0b0805);
+  box-shadow: 3px 3px 0 var(--ink, #0b0805);
+  font-size: 0.85rem;
+}
+
+.comic-path-name-input:focus-visible {
+  outline: 3px solid var(--amber, #ff7a1a);
+  outline-offset: 2px;
+}
+
+.andy-caret-mirror {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+}
+
+/* Footer "Forget my name" button */
+.andy-forget-btn {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted, #d8ccb9);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.andy-forget-btn:hover {
+  color: var(--amber, #ff7a1a);
+}
+
+

@@ -2,10 +2,11 @@ import React from 'react';
 import SpotifyWidget from './SpotifyWidget';
 import Sticker from './Sticker';
 import { useVisitor } from '../context/VisitorContext';
-import { andyPad } from '../andy';
+import { andyPad, useAndy, CUE_PRIORITY } from '../andy';
 
 const Footer = () => {
   const { hasName, displayName } = useVisitor();
+  const { forget, say } = useAndy();
   const isLongName = hasName && displayName.length > 10;
 
   return (
@@ -96,6 +97,16 @@ const Footer = () => {
         <p className="comic-footer-copy font-mono">
           © {new Date().getFullYear()} ANDREW YASHUA / ABUJA, NG — ALL RIGHTS RESERVED
         </p>
+        <button
+          type="button"
+          className="andy-forget-btn font-mono"
+          onClick={() => {
+            forget();
+            say("Okay, we've never met.", { priority: CUE_PRIORITY.SCENE, bypassBudget: true });
+          }}
+        >
+          Forget my name
+        </button>
       </div>
     </footer>
   );

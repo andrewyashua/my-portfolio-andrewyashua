@@ -127,12 +127,13 @@ const Hero = () => {
 
           {/* Comic Buttons */}
           <div className="comic-hero-btns" {...andyPad()}>
-            <a className="btn comic-hero-btn-work" href="#work">
+            <a className="btn comic-hero-btn-work" href="#work" data-andy-cta="true">
               See the work
             </a>
             <a
               className="btn comic-hero-btn-sayhi"
               href="#contact"
+              data-andy-cta="true"
               onClick={(e) => {
                 e.preventDefault();
                 triggerSayHi();

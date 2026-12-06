@@ -108,6 +108,8 @@ const Navbar = () => {
             href="/my-resume.pdf"
             download="andrew-yashua-resume.pdf"
             title="Download Resume (PDF)"
+            data-andy-target="hiring"
+            data-andy-cta="true"
           >
             <span style={{ color: 'var(--accent)' }}>04</span>
             <span>Resume</span>

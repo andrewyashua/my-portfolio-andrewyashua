@@ -166,6 +166,8 @@ const ComicWorkCard = ({ project, index }) => {
         tapeCorner={index % 2 === 0 ? 'top-right' : 'top-left'}
         className="comic-work-card"
         style={{ transform: `rotate(${project.rotation})` }}
+        data-andy="project"
+        {...(project.id === 'camply' ? { 'data-andy-fav': 'true' } : {})}
         {...andyPad({ act: project.id === 'camply' ? 'phone' : project.id === 'rampant' ? 'draw' : '' })}
       >
         {/* Burst Callout */}
@@ -281,7 +283,7 @@ const Projects = () => {
   }, [selectedPileItem]);
 
   return (
-    <section id="work" className="comic-work-section" data-theme="work">
+    <section id="work" className="comic-work-section" data-theme="work" data-andy-target="collab">
       {/* Header: Exact reference styling */}
       <div className="comic-section-header" {...andyPad()}>
         <div className="comic-work-header-left">
