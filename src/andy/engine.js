@@ -1,5 +1,19 @@
 import rig from './rig.json';
 import { buildRig } from './buildRig';
+import { ACTS, evalAct } from './acts';
+import { createProps } from './props';
+import { createCueManager } from './cues';
+import { createBubbleManager } from './bubble';
+import {
+  FEATURES,
+  TIMINGS,
+  CUE_PRIORITY,
+  SOCIAL_HOST_MAP,
+  SEASONS,
+  BIRTHDAY,
+  QUIPS,
+  IDLE_ACT_WEIGHTS,
+} from './config';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (t) => {
@@ -27,6 +41,17 @@ function bez(S, C, E, u) {
   return { x: a * S.x + b * C.x + c * E.x, y: a * S.y + b * C.y + c * E.y };
 }
 
+function matchDateRange(mmdd, from, to) {
+  if (from <= to) return mmdd >= from && mmdd <= to;
+  return mmdd >= from || mmdd <= to;
+}
+
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
 /**
  * Creates a framework-independent Comic Andy engine instance.
  */
@@ -36,11 +61,15 @@ export function createAndy({
   thread,
   popEl,
   zzzEl,
+  bubbleEl,
+  bubbleTextEl,
+  liveEl,
   getScroll = () => window.scrollY || 0,
   getPads = () => [],
   reducedMotion = false,
   assetBase = '/andy',
   debug = false,
+  onForget = () => {},
 }) {
   const [RIG_W, RIG_H] = rig.size;
   const [ANCHOR_X] = rig.anchor;
@@ -50,20 +79,7 @@ export function createAndy({
   const HAND = rig.handReach;
 
   const J = buildRig(stage, assetBase);
-
-  // Props attached to right wrist and torso
-  const PR = {};
-  const mkProp = (cls, parent) => {
-    const d = document.createElement('div');
-    d.className = `andy-prop andy-prop-${cls}`;
-    d.style.display = 'none';
-    parent.appendChild(d);
-    return d;
-  };
-  PR.phone = mkProp('phone', J.wrR);
-  PR.pencil = mkProp('pencil', J.wrR);
-  PR.pen = mkProp('pen', J.wrR);
-  PR.book = mkProp('book', J.torso);
+  const PR = createProps(J);
 
   // Web Audio synthesizer (off until enabled)
   let ac = null;
@@ -76,7 +92,7 @@ export function createAndy({
     return ac;
   };
   const tone = (freq, to, dur, type, vol) => {
-    if (!soundOn || !ensureCtx()) return;
+    if (!soundOn || document.hidden || !ensureCtx()) return;
     const n = ac.currentTime;
     const o = ac.createOscillator();
     const g = ac.createGain();
@@ -91,7 +107,7 @@ export function createAndy({
     o.stop(n + dur + 0.02);
   };
   const noise = (dur, f0, f1, vol) => {
-    if (!soundOn || !ensureCtx()) return;
+    if (!soundOn || document.hidden || !ensureCtx()) return;
     const len = Math.floor(ac.sampleRate * dur);
     const buf = ac.createBuffer(1, len, ac.sampleRate);
     const d = buf.getChannelData(0);
@@ -112,18 +128,40 @@ export function createAndy({
     s.start(n);
   };
   const sfx = {
-    thud: () => {
-      tone(150, 45, 0.22, 'sine', 0.5);
-      noise(0.08, 400, 120, 0.12);
+    thud: (scale = 1) => {
+      const v = clamp(0.25 + scale * 0.25, 0.15, 0.5);
+      tone(150, 45, 0.22, 'sine', v);
+      noise(0.08, 400, 120, v * 0.25);
     },
+    step: () => tone(190, 120, 0.04, 'triangle', 0.06),
     boing: () => tone(220, 520, 0.16, 'triangle', 0.18),
     thwip: () => noise(0.2, 900, 4200, 0.22),
-    pop: () => tone(520, 880, 0.09, 'square', 0.1),
+    pop: () => tone(520, 880, 0.09, 'square', 0.08),
+    bubblePop: () => tone(640, 920, 0.05, 'sine', 0.05),
     huh: () => tone(300, 180, 0.2, 'sawtooth', 0.08),
+    snore: () => tone(110, 85, 0.35, 'sine', 0.03),
+    tada: () => {
+      tone(440, 554, 0.12, 'triangle', 0.12);
+      setTimeout(() => tone(659, 880, 0.22, 'triangle', 0.14), 110);
+    },
   };
+
+  const bubble = createBubbleManager({
+    bubbleEl,
+    textEl: bubbleTextEl,
+    liveEl,
+    onPopSound: () => {
+      if (FEATURES.ambientSound) sfx.bubblePop();
+    },
+  });
 
   // Pose state
   const S = { eyeX: 0, eyeY: 0, headX: 0, headY: 0, blink: 0 };
+  let activeHandProp = '';
+  let activeHeadProp = '';
+  let activeBook = false;
+  let activeBalls = false;
+
   function pose(P) {
     const t = P.t || 0;
     const breathe = Math.sin(t * 1.7);
@@ -182,13 +220,20 @@ export function createAndy({
     tf(J.torso, 0, bob, twist, 1, sq);
     const headRot =
       -twist * 0.7 +
-      S.headX * 9 +
+      (S.headX + (P.headX || 0)) * 9 +
       (P.yaw || 0) * 7 +
       Math.sin(t * 0.8) * 1.2 * calm +
       (P.peek || 0) * 6 +
       (P.sleep || 0) * 17 +
       Math.sin(t * 8) * 6 * (P.dizzy || 0);
-    tf(J.head, S.headX * 3 + (P.yaw || 0) * 7, S.headY * 4 - bob * 0.3 + (P.sleep || 0) * 8, headRot, 1, 1);
+    tf(
+      J.head,
+      (S.headX + (P.headX || 0)) * 3 + (P.yaw || 0) * 7,
+      (S.headY + (P.headY || 0)) * 4 - bob * 0.3 + (P.sleep || 0) * 8,
+      headRot,
+      1,
+      1
+    );
 
     const ex = S.eyeX * 3.4;
     const ey = S.eyeY * 2.1;
@@ -197,6 +242,10 @@ export function createAndy({
     const lidS = `scaleY(${Math.max(0.001, clamp(S.blink, 0, 1)).toFixed(3)})`;
     if (J.lidL) J.lidL.style.transform = lidS;
     if (J.lidR) J.lidR.style.transform = lidS;
+
+    if (J.shR) J.shR.style.zIndex = P.prop || activeHandProp ? '3' : '';
+    PR.showOnly(P.prop ?? activeHandProp, P.headProp ?? activeHeadProp, P.book ?? activeBook, P.balls ?? activeBalls);
+    PR.updateJuggle(t);
 
     return Math.min(rise[0], rise[1]);
   }
@@ -238,11 +287,9 @@ export function createAndy({
       })
       .filter(Boolean);
 
-    // Ensure document order top-to-bottom
     measured.sort((a, b) => a.top - b.top);
     pads = measured;
 
-    // Re-attach pad ResizeObservers
     if (padResizeObserver) {
       padResizeObserver.disconnect();
       padResizeObserver.observe(document.body);
@@ -310,14 +357,144 @@ export function createAndy({
   let nextGlance = 0;
   let lookTX = 0;
   let lookTY = 0;
-  const ptr = { x: -999, y: -999, t: -99 };
+  const ptr = { x: -999, y: -999, t: -99, restAt: 0, lastX: -999, lastY: -999, speed: 0, type: 'mouse' };
   const t0 = performance.now();
   let last = t0;
   let suppressUntil = 0;
   let running = false;
   let paused = false;
+  let calmMode = !!reducedMotion;
   let rafId = 0;
   let lastIdleFrame = 0;
+
+  // Personality state
+  let laneCardEl = null;
+  let lanePointTarget = null;
+  let laneInputFocus = false;
+  let laneCaretPt = null;
+  let dragging = false;
+  let dragOffset = { x: 0, y: 0 };
+  let dragVx = 0;
+  let dragLastX = 0;
+  let dragHoldTimer = 0;
+  let longPressTimer = 0;
+  const clickTimes = [];
+  let spotifyTrack = null;
+  let busySince = 0;
+  let busyBubbleShown = false;
+  let slowScrollStart = 0;
+  let hiddenAt = 0;
+  let lastIdleActAt = 0;
+  const lastIdleActs = [];
+  let nextIdleActGap = 7;
+  let morningYawnDone = false;
+  let impatientWatchDone = false;
+  let impatientTapDone = false;
+  let mailtoShown = false;
+  let lastSnoreAt = 0;
+  let labHeadProp = '';
+  let labDateOverride = null;
+  const usedQuips = new Set();
+  const hoverElementCooldowns = new Map();
+  let lastHoverGlobalAt = 0;
+  let footerWaved = false;
+
+  // Cue manager
+  let cuePose = null;
+  const cueMgr = createCueManager({
+    canRun: () => st.mode !== 'air' && st.mode !== 'jump' && !dragging,
+    onPreempt: () => {},
+  });
+
+  function currentDate() {
+    if (labDateOverride) {
+      const d = new Date(labDateOverride);
+      if (!Number.isNaN(d.getTime())) return d;
+    }
+    return new Date();
+  }
+
+  function getSeasonalAndTimeHeadProp() {
+    if (labHeadProp) return { prop: labHeadProp, night: false };
+    const nowD = currentDate();
+    const hour = nowD.getHours();
+    const isNight = FEATURES.timeOfDay && (hour >= 22 || hour < 5);
+    if (isNight) return { prop: 'nightcap', night: true };
+
+    if (FEATURES.seasons) {
+      const mm = String(nowD.getMonth() + 1).padStart(2, '0');
+      const dd = String(nowD.getDate()).padStart(2, '0');
+      const mmdd = `${mm}-${dd}`;
+      if (BIRTHDAY) {
+        const bFrom = typeof BIRTHDAY === 'string' ? BIRTHDAY : BIRTHDAY.from;
+        const bTo = typeof BIRTHDAY === 'string' ? BIRTHDAY : BIRTHDAY.to;
+        if (matchDateRange(mmdd, bFrom, bTo)) return { prop: 'partyHat', birthday: true, night: false };
+      }
+      for (const s of SEASONS) {
+        if (matchDateRange(mmdd, s.from, s.to)) return { prop: s.prop, night: false };
+      }
+    }
+    return { prop: '', night: false };
+  }
+
+  function playCueAct(id, opts = {}) {
+    const actName = opts.act || id;
+    const durMs = opts.dur ?? (ACTS[actName]?.dur || 2) * 1000;
+    return cueMgr.cue(id, {
+      priority: opts.priority ?? CUE_PRIORITY.AMBIENT,
+      interruptible: opts.interruptible !== false,
+      cooldown: opts.cooldown ?? 0,
+      dur: durMs,
+      restart: opts.restart,
+      replaceSame: opts.replaceSame,
+      run: (elapsed, dt, ctx) => {
+        if (calmMode && actName !== 'pointAt') {
+          cuePose = null;
+          return true;
+        }
+        cuePose = evalAct(actName, elapsed, durMs / 1000, { ...ctx, ...opts });
+      },
+      onEnd: () => {
+        cuePose = null;
+        if (typeof opts.onEnd === 'function') opts.onEnd();
+      },
+    });
+  }
+
+  function spawnConfetti() {
+    if (calmMode) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'andy-confetti-wrap';
+    document.body.appendChild(wrap);
+    const colors = ['var(--amber, #ff7a1a)', 'var(--yellow, #ffd400)', 'var(--purple, #7c3aed)', 'var(--red, #e63946)', 'var(--paper, #f2ebe0)'];
+    const sy = getScroll() || 0;
+    const ox = pos.x;
+    const oy = pos.y - sy - RIG_H * k * 0.6;
+    for (let i = 0; i < 24; i++) {
+      const p = document.createElement('div');
+      p.className = 'andy-confetti-piece';
+      p.style.left = `${ox}px`;
+      p.style.top = `${oy}px`;
+      p.style.background = colors[i % colors.length];
+      wrap.appendChild(p);
+      const ang = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.3;
+      const spd = 80 + Math.random() * 140;
+      const dx = Math.cos(ang) * spd;
+      const dy = Math.sin(ang) * spd - 60;
+      if (p.animate) {
+        p.animate(
+          [
+            { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+            { transform: `translate(${dx}px,${dy + 120}px) rotate(${Math.random() * 360}deg)`, opacity: 0 },
+          ],
+          { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }
+        );
+      }
+    }
+    window.setTimeout(() => {
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    }, 1250);
+  }
 
   const debugState = {
     G,
@@ -332,7 +509,36 @@ export function createAndy({
       for (const q in o) P[q] = o[q];
       return pose(P);
     },
+    cue: (id, opts) => playCueAct(id, opts),
+    say: (text, opts) => bubble.say(text, opts),
+    forget: () => {
+      onForget();
+      bubble.say("Okay, we've never met.", { priority: CUE_PRIORITY.SCENE, bypassBudget: true });
+    },
+    busy: (val) => setBusy(val),
+    state: () => ({
+      mode: st.mode,
+      cur: st.cur,
+      pinned,
+      hangKind: st.hangKind,
+      cue: cueMgr.getActive()?.id || null,
+      sitting,
+      sleeping: sleepK > 0.6,
+      dragging,
+      calmMode,
+    }),
   };
+
+  function setBusy(val) {
+    if (!FEATURES.loadingBusy) return;
+    if (val) {
+      if (!busySince) busySince = performance.now();
+    } else {
+      busySince = 0;
+      busyBubbleShown = false;
+      if (cueMgr.getActive()?.id === 'loading-busy') cueMgr.clear(0);
+    }
+  }
 
   function target(i) {
     return pads[clamp(i, 0, pads.length - 1)];
@@ -390,7 +596,7 @@ export function createAndy({
   }
 
   function pop(x, y, text) {
-    if (reducedMotion || !popEl) return;
+    if (calmMode || !popEl) return;
     const words = ['Thud!', 'Bam!', 'Wham!', 'Pow!'];
     popEl.textContent = text || words[Math.floor(Math.random() * words.length)];
     const side = x < vw / 2 ? 1 : -1;
@@ -465,15 +671,65 @@ export function createAndy({
     pop(pos.x, pos.y - (getScroll() || 0), kind === 'flip' ? 'Hya!' : kind === 'flex' ? 'Flex!' : 'Hey!');
   }
 
+  function getLaneSeatPos(sy, ch) {
+    if (!laneCardEl || !laneCardEl.isConnected) return null;
+    const torn = laneCardEl.querySelector('.comic-path-torn') || laneCardEl;
+    const r = torn.getBoundingClientRect();
+    const vvH = window.visualViewport ? window.visualViewport.height : vh;
+    const seatedDrop = (RIG_H - SEAT) * k;
+    const sitHeight = SEAT * k;
+    // Check if top edge has room for seated Andy; otherwise place on bubble edge or right beside card
+    if (r.top >= sitHeight * 0.65 && r.top <= vvH - 80) {
+      return {
+        x: clamp(r.right - 74 * k * 2, r.left + 80, vw - 50),
+        y: r.top + sy + seatedDrop + 4,
+        sitting: true,
+      };
+    }
+    const bub = laneCardEl.querySelector('.comic-path-bubble');
+    if (bub) {
+      const br = bub.getBoundingClientRect();
+      if (br.top >= sitHeight * 0.5) {
+        return {
+          x: clamp(br.right + 30, 50, vw - 50),
+          y: br.bottom + sy + seatedDrop * 0.4,
+          sitting: true,
+        };
+      }
+    }
+    return {
+      x: clamp(r.right + 44, 50, vw - 44),
+      y: Math.min(vvH - 12, r.bottom) + sy,
+      sitting: false,
+    };
+  }
+
+  function pickIdleVarietyAct(isSitting) {
+    const pool = IDLE_ACT_WEIGHTS.filter(
+      (item) => (!item.sitOnly || isSitting) && !lastIdleActs.includes(item.act)
+    );
+    if (!pool.length) return 'lookAround';
+    const total = pool.reduce((acc, item) => acc + item.weight, 0);
+    let r = Math.random() * total;
+    for (const item of pool) {
+      r -= item.weight;
+      if (r <= 0) {
+        lastIdleActs.push(item.act);
+        if (lastIdleActs.length > 2) lastIdleActs.shift();
+        return item.act;
+      }
+    }
+    return pool[0].act;
+  }
+
   function frame(now) {
     if (!running) return;
     rafId = requestAnimationFrame(frame);
 
     if (paused || document.hidden || debugState.hold) return;
 
-    // Throttle to ~30fps when asleep or in reduced motion while standing
-    const isSleepingIdle = st.mode === 'stand' && sleepK > 0.99;
-    if ((isSleepingIdle || (reducedMotion && st.mode === 'stand')) && now - lastIdleFrame < 32) {
+    const isSleepingIdle = st.mode === 'stand' && sleepK > 0.99 && !cueMgr.getActive();
+    if ((isSleepingIdle || (calmMode && st.mode === 'stand' && !cueMgr.getActive())) && now - lastIdleFrame < 32) {
       return;
     }
     lastIdleFrame = now;
@@ -495,23 +751,40 @@ export function createAndy({
       lean += (clamp(-vel * 0.05, -2.5, 2.5) - lean) * 0.15;
     }
 
-    if (Math.abs(dy) > 0.4) lastActive = t;
-    if (!pads.length) return;
+    if (Math.abs(dy) > 0.4) {
+      lastActive = t;
+      impatientWatchDone = false;
+      impatientTapDone = false;
+    }
+    if (!pads.length && !laneCardEl) return;
 
     const idle = t - lastActive + (debugState.idleBoost || 0);
     if (idle < 0.8) hangDone = false;
 
+    const ch = RIG_H * k;
+    const cwp = RIG_W * k;
+    const env = getSeasonalAndTimeHeadProp();
+    const sleepThreshold = laneCardEl ? TIMINGS.laneSleepAfter : env.night ? TIMINGS.nightSleepAfter : TIMINGS.sleepAfter;
+
+    // Busy loading check
+    if (busySince && now - busySince > TIMINGS.busyShowMs && !laneCardEl) {
+      playCueAct('loading-busy', { priority: CUE_PRIORITY.AMBIENT + 5, act: 'thumbTwiddle', dur: 2000 });
+      if (now - busySince > TIMINGS.busyBubbleMs && !busyBubbleShown) {
+        busyBubbleShown = true;
+        bubble.say('Loading…', { priority: 10 });
+      }
+    }
+
     let want = wantIndex(sy, st.cur >= 0 ? st.cur : 0);
     if (pinned >= 0) {
       const ptp = pads[pinned] ? pads[pinned].top - sy : -999;
-      if (ptp < 0.45 * RIG_H * k || ptp > vh - 6) pinned = -1;
+      if (ptp < 0.45 * ch || ptp > vh - 6) pinned = -1;
       else want = pinned;
     }
     if ((st.mode === 'jump' && st.toHang) || st.mode === 'hang') {
       if (!refreshWord(sy) && st.mode === 'hang') st.release = true;
     }
-    const ch = RIG_H * k;
-    const cwp = RIG_W * k;
+
     const P = {
       t,
       fold: 0,
@@ -530,6 +803,12 @@ export function createAndy({
       sleep: 0,
       dizzy: 0,
       peek: 0,
+      headX: 0,
+      headY: 0,
+      prop: '',
+      headProp: env.prop,
+      book: false,
+      balls: false,
     };
     let planted = true;
     let stretch = 1;
@@ -541,14 +820,26 @@ export function createAndy({
     const ground = target(st.mode === 'jump' ? st.pend : Math.max(st.cur, 0));
 
     if (st.mode === 'air') {
-      st.pend = want;
-      const tg = target(want);
-      pos.x = tg.cx;
-      pos.y = sy - ch * 1.4;
-      startJump(now, pos, { x: tg.cx, y: tg.top }, true);
+      if (laneCardEl) {
+        const lp = getLaneSeatPos(sy, ch);
+        if (lp) {
+          pos.x = lp.x;
+          pos.y = lp.y;
+          st.mode = 'stand';
+          st.cur = 0;
+          sitting = lp.sitting;
+          sitK = lp.sitting ? 1 : 0;
+        }
+      } else {
+        st.pend = want;
+        const tg = target(want);
+        pos.x = tg.cx;
+        pos.y = sy - ch * 1.4;
+        startJump(now, pos, { x: tg.cx, y: tg.top }, true);
+      }
     }
 
-    if (reducedMotion && st.mode !== 'stand') {
+    if (calmMode && st.mode !== 'stand' && !laneCardEl) {
       st.mode = 'stand';
       st.cur = want;
       const rt = target(want);
@@ -557,20 +848,36 @@ export function createAndy({
     }
 
     const c = target(Math.max(st.cur, 0));
-    const act = st.mode === 'stand' || st.mode === 'land' ? c.act || '' : '';
+    const act = !laneCardEl && (st.mode === 'stand' || st.mode === 'land') ? c.act || '' : '';
     let actOn =
       act &&
       t - landT > 0.7 &&
       t - landT < (act === 'write' ? 999 : act === 'wave' ? 3.2 : 6.5) &&
       idle < 4.4 &&
       sitK < 0.2 + (act === 'write' ? 1 : 0);
-    if (act === 'write' && st.mode === 'stand' && t - landT > 0.8 && !reducedMotion) {
+    if (act === 'write' && st.mode === 'stand' && t - landT > 0.8 && !calmMode) {
       actOn = idle < 40;
     }
 
-    if (st.mode === 'stand') {
-      if (!reducedMotion) {
-        sitting = idle > 4.5 || (act === 'write' && actOn);
+    // Main mode handling
+    if (dragging) {
+      planted = false;
+      sitK = 0;
+      const dp = evalAct('pickedUpDangle', t, 999, { dragVx });
+      Object.assign(P, dp);
+      rotNow = dp.rot || 0;
+    } else if (laneCardEl && st.mode === 'stand') {
+      const lp = getLaneSeatPos(sy, ch);
+      if (lp) {
+        pos.x = lp.x;
+        pos.y = lp.y;
+        sitting = lp.sitting;
+        sitK += ((sitting ? 1 : 0) - sitK) * (1 - Math.exp(-dt * 8));
+        P.sit = sitK;
+      }
+    } else if (st.mode === 'stand') {
+      if (!calmMode) {
+        sitting = idle > TIMINGS.sitAfter || (act === 'write' && actOn);
         if (idle < 0.8 && !(act === 'write' && actOn)) sitting = false;
       }
       sitK += ((sitting ? 1 : 0) - sitK) * (1 - Math.exp(-dt * (sitting ? 5 : 11)));
@@ -580,16 +887,18 @@ export function createAndy({
       pos.y = sp.y;
       P.sit = sitK;
 
-      if (want !== st.cur && !reducedMotion) {
+      if (want !== st.cur && !calmMode) {
         sitting = false;
+        cueMgr.clear(0);
         st.mode = 'crouch';
         st.t0 = now;
         st.pend = want;
       } else if (
+        !calmMode &&
         sitting &&
         sitK > 0.97 &&
-        idle > 11 &&
-        idle < 20 &&
+        idle > TIMINGS.hangStart &&
+        idle < TIMINGS.hangEnd &&
         !hangDone &&
         act !== 'write' &&
         c.top - sy + 6 * k + HAND.y * k < vh - 6 &&
@@ -602,7 +911,7 @@ export function createAndy({
         const hp0 = hangPos(st.hangA, 0);
         startJump(now, pos, { x: hp0.x, y: hp0.y }, false, { toHang: true, dur: 0.3 });
         sfx.boing();
-      } else if (reducedMotion && want !== st.cur) {
+      } else if (calmMode && want !== st.cur) {
         st.cur = want;
         const rt = target(want);
         pos.x = rt.cx;
@@ -693,26 +1002,24 @@ export function createAndy({
           landT = t;
           if (st.hop) {
             offX = Ex - c.cx;
-          } else if (st.manual) {
-            st.cur = want;
-            offX = Ex - pads[want].cx;
           } else {
             st.cur = want;
-            offX = 0;
+            offX = st.manual ? Ex - pads[want].cx : 0;
           }
           sitting = false;
           G.pointed = false;
           G.tgt = [0, 0, 0, 0];
           G.next = t + 0.9;
           const pe = pads[st.cur] && pads[st.cur].el;
-          if (pe && pe.animate && !reducedMotion) {
+          if (pe && pe.animate && !calmMode) {
             pe.animate(
               [{ translate: '0 0' }, { translate: '0 7px', offset: 0.3 }, { translate: '0 0' }],
               { duration: 300, easing: 'ease-out' }
             );
           }
           pop(pos.x, pos.y - sy);
-          sfx.thud();
+          const fallScale = clamp(Math.abs(st.toY - st.from.y) / (ch * 1.5), 0.3, 1.5);
+          sfx.thud(fallScale);
         }
       }
     } else if (st.mode === 'land') {
@@ -788,7 +1095,7 @@ export function createAndy({
       const letGo = st.release || (isWord ? th > 20 || hy < 24 || hy > vh - 40 : Math.abs(dy) > 0.4 || idle < 0.6);
       if (letGo) {
         releaseTo(now, want);
-      } else if (!isWord && idle > 20) {
+      } else if (!isWord && idle > TIMINGS.hangEnd) {
         const cs = target(st.cur);
         st.hangKind = '';
         startJump(now, pos, { x: cs.sitX, y: cs.top + (RIG_H - SEAT) * k }, false, { toSeat: true, dur: 0.45 });
@@ -797,8 +1104,8 @@ export function createAndy({
 
     if (st.mode === 'stand') sqY += (1 - sqY) * 0.3;
 
-    // Acts
-    const actTarget = actOn && st.mode === 'stand' && !reducedMotion ? 1 : 0;
+    // Box acts
+    const actTarget = actOn && st.mode === 'stand' && !calmMode && !cueMgr.getActive() ? 1 : 0;
     aw += (actTarget - aw) * (1 - Math.exp(-dt * 6));
     const nowAct = aw > 0.02 ? act : '';
     if (nowAct === 'wave') {
@@ -818,29 +1125,138 @@ export function createAndy({
     } else if (nowAct === 'write') {
       P.oR = { w: aw, s: 20 + Math.sin(t * 10) * 3, e: -100 + Math.sin(t * 10) * 8, r: 0 };
       prop = 'pen';
+      P.book = true;
       lookTX = 0;
       lookTY = 0.9;
     }
     const actBusy = aw > 0.3;
 
-    // Standing gestures
-    if (st.mode === 'stand' && t > G.next && sitK < 0.2 && !actBusy && !reducedMotion) pickGesture(t);
+    // Ambient idle variety, impatient, morning yawn, quips, Spotify dance
+    if (!calmMode && !dragging && st.mode === 'stand' && !actBusy) {
+      if (FEATURES.timeOfDay && !morningYawnDone && currentDate().getHours() >= 5 && currentDate().getHours() < 12 && idle > 1.5 && !laneCardEl) {
+        morningYawnDone = true;
+        playCueAct('morning-yawn', { priority: CUE_PRIORITY.AMBIENT, act: 'yawnStretch', dur: 2200 });
+      }
+      if (FEATURES.impatient && !laneCardEl && idle > TIMINGS.impatientWatch && !impatientWatchDone) {
+        impatientWatchDone = true;
+        playCueAct('impatient-watch', { priority: CUE_PRIORITY.AMBIENT + 1, act: 'checkWatch', dur: 2000 });
+      } else if (FEATURES.impatient && !laneCardEl && idle > TIMINGS.impatientTap && !impatientTapDone) {
+        impatientTapDone = true;
+        playCueAct('impatient-tap', { priority: CUE_PRIORITY.AMBIENT + 1, act: 'footTap', dur: 2400 });
+      }
+
+      if (FEATURES.idleVariety && idle > 2 && idle < sleepThreshold - 2 && t - lastIdleActAt > nextIdleActGap) {
+        lastIdleActAt = t;
+        nextIdleActGap = TIMINGS.actMinGap + Math.random() * (TIMINGS.actMaxGap - TIMINGS.actMinGap);
+        const chosen = laneCardEl
+          ? ['swingLegs', 'lookAround', 'thumbTwiddle'][Math.floor(Math.random() * 3)]
+          : pickIdleVarietyAct(sitting);
+        playCueAct(`idle-${chosen}`, { priority: CUE_PRIORITY.AMBIENT, act: chosen });
+        if (FEATURES.quips && !laneCardEl && Math.random() < 0.25) {
+          const avail = QUIPS.filter((q) => !usedQuips.has(q));
+          const pool = avail.length ? avail : (usedQuips.clear(), QUIPS);
+          const q = pool[Math.floor(Math.random() * pool.length)];
+          usedQuips.add(q);
+          bubble.say(q, { priority: 0 });
+        }
+      }
+
+      // Spotify dance when track is playing & widget is near
+      if (FEATURES.spotifyDance && spotifyTrack && spotifyTrack.isPlaying && !laneCardEl && idle < sleepThreshold) {
+        const musicEl = document.querySelector('.comic-music-bar, .comic-footer-spotify');
+        const nearMusic = musicEl
+          ? (() => {
+              const mr = musicEl.getBoundingClientRect();
+              return mr.bottom > -vh && mr.top < vh * 2;
+            })()
+          : true;
+        if (nearMusic && !cueMgr.getActive()) {
+          const phase = (hashStr(spotifyTrack.trackId || spotifyTrack.trackName || '') % 628) / 100;
+          playCueAct('spotify-dance', {
+            priority: CUE_PRIORITY.AMBIENT + 2,
+            act: 'dance',
+            bpm: spotifyTrack.tempo || 100,
+            phase,
+            dur: 4000,
+          });
+        }
+      }
+    }
+
+    // Tick cue manager
+    const cueCtx = {
+      posX: pos.x,
+      posYScreen: pos.y - sy,
+      ch,
+      vh,
+      vw,
+      dragVx,
+    };
+    cueMgr.tick(now, dt, cueCtx);
+    const activeCue = cueMgr.getActive();
+    if (activeCue && sleepK > 0.4 && activeCue.priority > 0) {
+      lastActive = t;
+      sleepK = 0;
+    }
+
+    // Apply cuePose overrides
+    if (cuePose) {
+      if (cuePose.oL) P.oL = cuePose.oL;
+      if (cuePose.oR) P.oR = cuePose.oR;
+      if (cuePose.wL != null) P.wL = cuePose.wL;
+      if (cuePose.wR != null) P.wR = cuePose.wR;
+      if (cuePose.fold != null) P.fold = Math.max(P.fold, cuePose.fold);
+      if (cuePose.tuck != null) P.tuck = Math.max(P.tuck, cuePose.tuck);
+      if (cuePose.up != null) P.up = Math.max(P.up, cuePose.up);
+      if (cuePose.yaw != null) P.yaw = cuePose.yaw;
+      if (cuePose.lean != null) P.lean += cuePose.lean;
+      if (cuePose.sit != null) P.sit = Math.max(P.sit, cuePose.sit);
+      if (cuePose.dangle != null) P.dangle = Math.max(P.dangle, cuePose.dangle);
+      if (cuePose.rot != null) rotNow += cuePose.rot;
+      if (cuePose.jumpArc) {
+        planted = false;
+        pos.y -= ch * 0.45 * cuePose.jumpArc;
+      }
+      if (cuePose.headX != null) P.headX += cuePose.headX;
+      if (cuePose.headY != null) P.headY += cuePose.headY;
+      if (cuePose.lookTX != null) lookTX = cuePose.lookTX;
+      if (cuePose.lookTY != null) lookTY = cuePose.lookTY;
+      if (cuePose.prop) prop = cuePose.prop;
+      if (cuePose.headProp) P.headProp = cuePose.headProp;
+      if (cuePose.book) P.book = true;
+      if (cuePose.balls) P.balls = true;
+    }
+
+    // Standing gestures (when no act & no cue)
+    if (st.mode === 'stand' && t > G.next && sitK < 0.2 && !actBusy && !cuePose && !calmMode && !laneCardEl) pickGesture(t);
     const gk = 1 - Math.exp(-dt * 7);
-    const gActive = !reducedMotion && (((st.mode === 'stand' && sitK < 0.3 && !actBusy) || st.mode === 'land'));
+    const gActive = !calmMode && !cuePose && (((st.mode === 'stand' && sitK < 0.3 && !actBusy) || st.mode === 'land'));
     const tgt = gActive ? G.tgt : [0, 0, 0, 0];
     G.wL += (tgt[0] - G.wL) * gk;
     G.wR += (tgt[1] - G.wR) * gk;
     G.pL += (tgt[2] - G.pL) * gk;
     G.pR += (tgt[3] - G.pR) * gk;
     G.yaw += ((gActive ? G.tYaw : 0) - G.yaw) * gk;
-    P.wL = G.wL;
-    P.wR = G.wR;
-    P.pL = G.pL;
-    P.pR = G.pR;
-    if (gActive) P.yaw = G.yaw;
+    if (!cuePose) {
+      P.wL = G.wL;
+      P.wR = G.wR;
+      P.pL = G.pL;
+      P.pR = G.pR;
+      if (gActive) P.yaw = G.yaw;
+    }
+
+    // Slow scroll amble
+    if (FEATURES.slowScrollAmble && Math.abs(dy) > 0.2 && Math.abs(vel) < 1.2) {
+      if (!slowScrollStart) slowScrollStart = now;
+      if (now - slowScrollStart > 3000 && st.mode === 'stand') {
+        P.lean += Math.sin(t * 2.2) * 1.6;
+      }
+    } else {
+      slowScrollStart = 0;
+    }
 
     // Fast scrolling dizziness
-    const fast = !suppressed && !reducedMotion && Math.abs(vel) > 22 ? 1 : 0;
+    const fast = !suppressed && !calmMode && Math.abs(vel) > 22 ? 1 : 0;
     dz += (fast - dz) * 0.08;
     if (dz > 0.5 && !dzPop && (st.mode === 'stand' || st.mode === 'land')) {
       dzPop = true;
@@ -857,7 +1273,7 @@ export function createAndy({
     }
 
     // Sleep
-    const sleepT = !reducedMotion && st.mode === 'stand' && sitK > 0.95 && idle > 22 ? 1 : 0;
+    const sleepT = !calmMode && st.mode === 'stand' && (sitK > 0.95 || laneCardEl) && idle > sleepThreshold ? 1 : 0;
     const wasAsleep = sleepK > 0.6;
     sleepK += (sleepT - sleepK) * (1 - Math.exp(-dt * 2.5));
     if (wasAsleep && sleepK < 0.6 && idle < 1) {
@@ -869,6 +1285,10 @@ export function createAndy({
       if (sleepK > 0.5) {
         zzzEl.classList.add('on');
         zzzEl.style.transform = `translate3d(${(pos.x + 100 * k).toFixed(1)}px,${(pos.y - sy - ch * 0.92).toFixed(1)}px,0)`;
+        if (FEATURES.ambientSound && now - lastSnoreAt > 2600) {
+          lastSnoreAt = now;
+          sfx.snore();
+        }
       } else {
         zzzEl.classList.remove('on');
       }
@@ -876,9 +1296,10 @@ export function createAndy({
 
     // Peek over box edge
     const overBox =
-      !reducedMotion &&
+      !calmMode &&
       st.mode === 'stand' &&
       !actBusy &&
+      !laneCardEl &&
       t - ptr.t < 2.5 &&
       ptr.x > c.left &&
       ptr.x < c.right &&
@@ -887,15 +1308,64 @@ export function createAndy({
     peek += ((overBox ? 1 : 0) - peek) * 0.1;
     P.peek = peek;
 
-    // Gaze & blink
-    const calmMode = (st.mode === 'stand' || st.mode === 'hang') && !actBusy;
-    if (calmMode && t - ptr.t < 2.5 && !reducedMotion) {
+    // Cursor stare & reading along
+    const calmModeIdle = (st.mode === 'stand' || st.mode === 'hang') && !actBusy && !cuePose;
+    if (laneCardEl && laneInputFocus && laneCaretPt) {
+      const hxp = pos.x;
+      const hyp = pos.y - sy - ch * 0.65;
+      lookTX = clamp((laneCaretPt.x - hxp) / (vw * 0.3), -1, 1);
+      lookTY = clamp((laneCaretPt.y - hyp) / (vh * 0.3), -1, 1);
+    } else if (laneCardEl && lanePointTarget) {
+      const r = lanePointTarget.getBoundingClientRect();
+      const tx = r.left + r.width / 2;
+      const ty = r.top + r.height / 2;
+      const aim = evalAct('pointAt', t, 2, { posX: pos.x, posYScreen: pos.y - sy, ch, vh, vw, targetX: tx, targetY: ty });
+      if (aim) Object.assign(P, aim);
+    } else if (calmModeIdle && t - ptr.t < 2.5) {
       const hxp = pos.x;
       const hyp = pos.y - sy - ch * (st.mode === 'hang' ? 0.85 : 0.9 - sitK * 0.35);
       lookTX = clamp((ptr.x - hxp) / (vw * 0.3), -1, 1);
       lookTY = clamp((ptr.y - hyp) / (vh * 0.3), -1, 1);
       nextGlance = t + 0.6;
-    } else if (t > nextGlance && calmMode && !reducedMotion) {
+
+      // Cursor stare game (mouse/pen only)
+      if (FEATURES.cursorStare && ptr.type !== 'touch' && !laneCardEl) {
+        const dist = Math.hypot(ptr.x - pos.x, ptr.y - (pos.y - sy - ch * 0.6));
+        if (dist < 250 && now - ptr.restAt > TIMINGS.starePokeMs && ptr.restAt > 0) {
+          ptr.restAt = now + 999999;
+          playCueAct('cursor-stare-poke', {
+            priority: CUE_PRIORITY.GAZE,
+            act: 'pointAt',
+            targetX: ptr.x,
+            targetY: ptr.y,
+            dur: 1200,
+            cooldown: TIMINGS.stareCooldownMs,
+            onEnd: () => playCueAct('cursor-stare-shrug', { priority: CUE_PRIORITY.GAZE, act: 'shrug', dur: 1100 }),
+          });
+        }
+      }
+    } else if (FEATURES.readAlong && calmModeIdle && idle > 2 && !laneCardEl) {
+      // Read-along scan across centered text block
+      const readEl = findCenteredReadBlock();
+      if (readEl) {
+        const rr = readEl.getBoundingClientRect();
+        const scan = (Math.sin(t * 1.8) + 1) * 0.5;
+        const rx = rr.left + rr.width * scan;
+        const ry = rr.top + rr.height * 0.5;
+        lookTX = clamp((rx - pos.x) / (vw * 0.35), -1, 1);
+        lookTY = clamp((ry - (pos.y - sy - ch * 0.85)) / (vh * 0.35), -1, 1);
+        P.headY += Math.sin(t * 2.5) * 0.15;
+      } else if (t > nextGlance) {
+        if (Math.random() < 0.3) {
+          lookTX = 0;
+          lookTY = 0;
+        } else {
+          lookTX = (Math.random() * 2 - 1) * 0.95;
+          lookTY = (Math.random() * 2 - 1) * 0.6;
+        }
+        nextGlance = t + 0.9 + Math.random() * 2;
+      }
+    } else if (t > nextGlance && calmModeIdle) {
       if (Math.random() < 0.3) {
         lookTX = 0;
         lookTY = 0;
@@ -905,6 +1375,7 @@ export function createAndy({
       }
       nextGlance = t + 0.9 + Math.random() * 2;
     }
+
     if (dz > 0.3) {
       lookTX = Math.sin(t * 13);
       lookTY = Math.cos(t * 11) * 0.6;
@@ -923,13 +1394,7 @@ export function createAndy({
     S.blink = bt >= 0 && bt <= 1 ? Math.sin(bt * Math.PI) : 0;
     if (sleepK > 0.4) S.blink = Math.max(S.blink, sleepK);
 
-    // Props visibility
-    if (J.shR) J.shR.style.zIndex = nowAct === 'phone' || nowAct === 'write' ? '3' : '';
-    PR.phone.style.display = prop === 'phone' ? 'block' : 'none';
-    PR.pencil.style.display = prop === 'pencil' ? 'block' : 'none';
-    PR.pen.style.display = prop === 'pen' ? 'block' : 'none';
-    PR.book.style.display = nowAct === 'write' ? 'block' : 'none';
-
+    P.prop = prop;
     const rise = pose(P);
 
     const vyFeet = pos.y - sy + (planted && sitK < 0.01 ? rise * k : 0);
@@ -947,15 +1412,35 @@ export function createAndy({
     }
     if (!thr) thread.style.opacity = 0;
 
-    const gy = ground.top - sy;
+    const gy = laneCardEl ? pos.y - sy : ground.top - sy;
     const alt = Math.max(0, gy - (pos.y - sy));
     const sc = 1 / (1 + alt / (ch * 0.9));
     shadow.style.transform = `translate3d(${pos.x.toFixed(1)}px,${(gy + 2).toFixed(1)}px,0) scale(${(k * 1.9 * sc).toFixed(3)},${(k * 1.9 * sc).toFixed(3)})`;
-    shadow.style.opacity = st.mode === 'hang' || (st.mode === 'jump' && st.web) ? 0 : ((0.35 + 0.65 * sc) * (1 - sitK)).toFixed(2);
+    shadow.style.opacity = dragging || st.mode === 'hang' || (st.mode === 'jump' && st.web) ? 0 : ((0.35 + 0.65 * sc) * (1 - sitK)).toFixed(2);
+
+    // Update speech bubble position
+    const headTopY = vyFeet - ch * (sitK > 0.5 ? 0.68 : 0.98);
+    bubble.update(now, pos.x, headTopY, vyFeet, vw, vh);
   }
 
-  // ---- tapping ----
-  // Only a clean tap counts (ends quickly, barely moved, page did not scroll), so touch scrolling never triggers it.
+  function findCenteredReadBlock() {
+    const blocks = document.querySelectorAll('[data-andy-read], main p, main li');
+    const mid = vh * 0.5;
+    let best = null;
+    let bestDist = 180;
+    for (const el of blocks) {
+      const r = el.getBoundingClientRect();
+      if (r.height < 14 || r.width < 40 || r.bottom < 80 || r.top > vh - 80) continue;
+      const d = Math.abs((r.top + r.bottom) / 2 - mid);
+      if (d < bestDist) {
+        bestDist = d;
+        best = el;
+      }
+    }
+    return best;
+  }
+
+  // ---- Tapping, dragging, cursor dodge, mobile long press ----
   const INTERACTIVE = 'a, button, input, textarea, select, label, summary, header, nav, [role="button"], [data-andy-ignore], .andy-controls';
 
   function nearestPad(x, y, sy, ch) {
@@ -1058,9 +1543,8 @@ export function createAndy({
 
   function onTap(e, now) {
     const tNow = (now - t0) / 1000;
-    if (reducedMotion || !pads.length || paused) return;
+    if (calmMode || !pads.length || paused || laneCardEl) return;
     if (st.mode !== 'stand' && st.mode !== 'land' && st.mode !== 'hang') return;
-
     if (e.target && e.target.closest && e.target.closest(INTERACTIVE)) return;
 
     const sy = getScroll() || 0;
@@ -1072,11 +1556,27 @@ export function createAndy({
 
     if (inChar) {
       if (st.mode === 'stand') {
-        reactStart(now, ['wave', 'flex', 'flip'][Math.floor(Math.random() * 3)]);
         lastActive = tNow;
+        if (FEATURES.fiveClickGrump) {
+          clickTimes.push(now);
+          while (clickTimes.length && now - clickTimes[0] > TIMINGS.fiveClickWindowMs) clickTimes.shift();
+          if (clickTimes.length >= 5) {
+            clickTimes.length = 0;
+            bubble.say('Okay, okay…', { priority: CUE_PRIORITY.TAP, bypassBudget: true });
+            playCueAct('five-click-grump', {
+              priority: CUE_PRIORITY.TAP + 5,
+              act: 'armsCrossedGrumpy',
+              dur: 1500,
+              onEnd: () => playCueAct('five-click-laugh', { priority: CUE_PRIORITY.TAP + 5, act: 'laugh', dur: 1600 }),
+            });
+            return;
+          }
+        }
+        reactStart(now, ['wave', 'flex', 'flip'][Math.floor(Math.random() * 3)]);
       }
       return;
     }
+
     lastActive = tNow;
 
     const w = wordAt(x, y);
@@ -1105,27 +1605,151 @@ export function createAndy({
     if (st.mode === 'hang') st.release = true;
   }
 
-  let down = null;
+  function endDrag(drop) {
+    if (!dragging) return;
+    dragging = false;
+    document.body.style.userSelect = '';
+    if (!drop || !pads.length) return;
+    const now = performance.now();
+    const sy = getScroll() || 0;
+    const ch = RIG_H * k;
+    const cw = RIG_W * k;
+    let best = -1;
+    let bestDist = 1e9;
+    // Nearest pad below pointer, else nearest overall
+    for (let i = 0; i < pads.length; i++) {
+      const p = pads[i];
+      if (p.top - sy >= pos.y - sy - 10 && p.top - sy < vh) {
+        const d = Math.abs(p.top - pos.y);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      }
+    }
+    if (best < 0) best = nearestPad(pos.x, pos.y - sy, sy, ch);
+    if (best < 0) best = clamp(st.cur, 0, pads.length - 1);
+    const pad = pads[best];
+    const tx = clamp(pos.x, pad.left + cw * 0.5, pad.right - cw * 0.5);
+    pinned = best;
+    pinX = tx;
+    st.pend = best;
+    startJump(now, pos, { x: tx, y: pad.top }, true, { manual: true });
+    playCueAct('drop-react', { priority: CUE_PRIORITY.TAP, act: Math.random() < 0.5 ? 'shrug' : 'laugh', dur: 1300 });
+  }
 
-  // Event listeners
+  let down = null;
+  let lastDodgeAt = 0;
+
   const onPointerMove = (e) => {
+    const now = performance.now();
+    const prevT = ptr.t;
+    const dtMs = Math.max(1, (now - t0) - prevT * 1000);
+    const distMoved = Math.hypot(e.clientX - ptr.lastX, e.clientY - ptr.lastY);
+    ptr.speed = distMoved / dtMs;
+    ptr.type = e.pointerType || 'mouse';
+    if (distMoved > 3) ptr.restAt = now;
+    ptr.lastX = e.clientX;
+    ptr.lastY = e.clientY;
     ptr.x = e.clientX;
     ptr.y = e.clientY;
-    ptr.t = (performance.now() - t0) / 1000;
+    ptr.t = (now - t0) / 1000;
+
+    if (dragging) {
+      const sy = getScroll() || 0;
+      const nx = clamp(e.clientX + dragOffset.x, 30, vw - 30);
+      const ny = clamp(e.clientY + dragOffset.y, RIG_H * k * 0.8, vh - 12);
+      dragVx = nx - dragLastX;
+      dragLastX = nx;
+      pos.x = nx;
+      pos.y = ny + sy;
+      return;
+    }
+
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) {
+      clearTimeout(dragHoldTimer);
+      clearTimeout(longPressTimer);
+    }
+
+    // Dodge game (mouse/pen only)
+    if (
+      FEATURES.cursorDodge &&
+      !calmMode &&
+      !laneCardEl &&
+      ptr.type !== 'touch' &&
+      st.mode === 'stand' &&
+      sleepK < 0.3 &&
+      now - lastDodgeAt > TIMINGS.dodgeCooldownMs &&
+      ptr.speed > TIMINGS.dodgeSpeedThreshold
+    ) {
+      const sy = getScroll() || 0;
+      const d = Math.hypot(e.clientX - pos.x, e.clientY - (pos.y - sy - RIG_H * k * 0.5));
+      if (d < TIMINGS.dodgeRadius) {
+        lastDodgeAt = now;
+        const curPad = target(st.cur);
+        const cw = RIG_W * k;
+        const dir = e.clientX > pos.x ? -1 : 1;
+        const tx = clamp(pos.x + dir * cw * 1.1, curPad.left + cw * 0.5, curPad.right - cw * 0.5);
+        if (Math.abs(tx - pos.x) > cw * 0.3) {
+          startJump(now, pos, { x: tx, y: curPad.top }, false, { hop: true, dur: 0.28 });
+          sfx.boing();
+        }
+      }
+    }
   };
 
   const onPointerDown = (e) => {
+    const now = performance.now();
     ptr.x = e.clientX;
     ptr.y = e.clientY;
-    ptr.t = (performance.now() - t0) / 1000;
-    down = { x: e.clientX, y: e.clientY, t: performance.now(), sy: getScroll() || 0, target: e.target };
+    ptr.t = (now - t0) / 1000;
+    ptr.type = e.pointerType || 'mouse';
+    down = { x: e.clientX, y: e.clientY, t: now, sy: getScroll() || 0, target: e.target };
+
+    if (calmMode || paused || laneCardEl) return;
+    const sy = getScroll() || 0;
+    const ch = RIG_H * k;
+    const cw = RIG_W * k;
+    const inChar = Math.abs(e.clientX - pos.x) < cw * 0.55 && e.clientY > pos.y - sy - ch && e.clientY < pos.y - sy + 8;
+
+    if (inChar && e.pointerType !== 'touch' && FEATURES.cursorDrag) {
+      clearTimeout(dragHoldTimer);
+      dragHoldTimer = window.setTimeout(() => {
+        if (!down) return;
+        dragging = true;
+        down = null;
+        const curSy = getScroll() || 0;
+        dragOffset = { x: pos.x - e.clientX, y: pos.y - curSy - e.clientY };
+        dragLastX = pos.x;
+        document.body.style.userSelect = 'none';
+        bubble.say('Whoa!', { priority: CUE_PRIORITY.FORCED, bypassBudget: true });
+      }, TIMINGS.dragHoldMs);
+    } else if (inChar && e.pointerType === 'touch' && FEATURES.mobileLongPress) {
+      clearTimeout(longPressTimer);
+      longPressTimer = window.setTimeout(() => {
+        if (!down) return;
+        down = null;
+        bubble.say('Hero mode!', { priority: CUE_PRIORITY.TAP, bypassBudget: true });
+        playCueAct('hero-mode', { priority: CUE_PRIORITY.TAP + 5, act: 'superheroPose', dur: 2200 });
+      }, TIMINGS.longPressMs);
+    }
   };
 
   const onPointerCancel = () => {
     down = null;
+    clearTimeout(dragHoldTimer);
+    clearTimeout(longPressTimer);
+    if (dragging) endDrag(true);
   };
 
   const onPointerUp = (e) => {
+    clearTimeout(dragHoldTimer);
+    clearTimeout(longPressTimer);
+    if (dragging) {
+      down = null;
+      endDrag(true);
+      return;
+    }
     const d = down;
     down = null;
     if (!d) return;
@@ -1142,8 +1766,152 @@ export function createAndy({
     onTap({ clientX: d.x, clientY: d.y, target: d.target }, now);
   };
 
+  // Delegated hover & focus cues (desktop pointer: fine only)
+  const canHover = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let hoverIntentTimer = 0;
+
+  const handleElementCue = (el) => {
+    if (calmMode || paused || laneCardEl || dragging || !el || !el.getBoundingClientRect) return;
+    const now = performance.now();
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.bottom < 0 || r.top > vh) return;
+
+    const proj = el.closest && el.closest('[data-andy="project"]');
+    if (proj && FEATURES.projectCues) {
+      const isFav = proj.hasAttribute('data-andy-fav');
+      const sy = getScroll() || 0;
+      const j = nearestPad(r.left + r.width / 2, r.top + r.height / 2, sy, RIG_H * k);
+      if (j >= 0 && j !== st.cur && st.mode === 'stand') {
+        pinned = j;
+        pinX = pads[j].cx;
+      }
+      playCueAct(isFav ? 'project-fav' : 'project-point', {
+        priority: CUE_PRIORITY.HOVER,
+        act: isFav ? 'thumbsUp' : 'pointAt',
+        targetX: r.left + r.width / 2,
+        targetY: r.top + r.height / 2,
+        dur: 1800,
+        cooldown: 2500,
+      });
+      return;
+    }
+
+    if (!FEATURES.linkCues) return;
+    const link = el.closest && el.closest('a, button');
+    if (!link || link.closest('.andy-controls, [data-andy-ignore], [data-andy-lane-card]')) return;
+    if (now - lastHoverGlobalAt < TIMINGS.linkGlobalCooldownMs) return;
+    const prevElAt = hoverElementCooldowns.get(link) || 0;
+    if (now - prevElAt < TIMINGS.linkCooldownMs) return;
+    lastHoverGlobalAt = now;
+    hoverElementCooldowns.set(link, now);
+
+    const href = link.getAttribute('href') || '';
+    if ((href.startsWith('mailto:') || href.startsWith('tel:')) && !mailtoShown) {
+      mailtoShown = true;
+      bubble.say('Call me maybe?', { priority: CUE_PRIORITY.HOVER });
+      playCueAct('mimic-call', { priority: CUE_PRIORITY.HOVER, act: 'mimicCall', dur: 2200 });
+      return;
+    }
+
+    let social = null;
+    if (FEATURES.socialProps && href.startsWith('http')) {
+      try {
+        const host = new URL(href).hostname.replace(/^www\./, '');
+        social = SOCIAL_HOST_MAP.find((s) => s.hosts.includes(host)) || null;
+      } catch (e) {}
+    }
+
+    if (social && social.act !== 'point') {
+      playCueAct(`social-${social.act}`, {
+        priority: CUE_PRIORITY.HOVER,
+        act: social.act,
+        prop: social.prop,
+        dur: 2000,
+      });
+      return;
+    }
+
+    const isCta = link.hasAttribute('data-andy-cta');
+    playCueAct(isCta ? 'cta-point' : 'link-point', {
+      priority: CUE_PRIORITY.HOVER,
+      act: 'pointAt',
+      targetX: r.left + r.width / 2,
+      targetY: r.top + r.height / 2,
+      prop: social ? social.prop : '',
+      dur: isCta ? 1800 : 1400,
+    });
+  };
+
+  const onDocMouseOver = (e) => {
+    if (!canHover) return;
+    const targetEl = e.target;
+    clearTimeout(hoverIntentTimer);
+    hoverIntentTimer = window.setTimeout(() => handleElementCue(targetEl), TIMINGS.projectHoverIntentMs);
+  };
+
+  const onDocFocusIn = (e) => {
+    handleElementCue(e.target);
+  };
+
+  // Konami code
+  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let konamiIdx = 0;
+  let lastKonamiAt = 0;
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape' && dragging) {
+      endDrag(true);
+      return;
+    }
+    if (!FEATURES.konami || calmMode) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+    const kKey = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (kKey === KONAMI[konamiIdx]) {
+      konamiIdx++;
+      if (konamiIdx === KONAMI.length) {
+        konamiIdx = 0;
+        const now = performance.now();
+        if (now - lastKonamiAt > TIMINGS.konamiCooldownMs) {
+          lastKonamiAt = now;
+          bubble.say('+30 lives', { priority: CUE_PRIORITY.SCENE, bypassBudget: true });
+          spawnConfetti();
+          playCueAct('konami-flip', { priority: CUE_PRIORITY.SCENE, act: 'backflip', dur: 850 });
+        }
+      }
+    } else {
+      konamiIdx = kKey === KONAMI[0] ? 1 : 0;
+    }
+  };
+
   const onVisibility = () => {
-    last = performance.now();
+    const now = performance.now();
+    if (document.hidden) {
+      hiddenAt = now;
+      return;
+    }
+    last = now;
+    if (!FEATURES.tabReturn || !hiddenAt || calmMode || laneCardEl) return;
+    const awayMs = now - hiddenAt;
+    hiddenAt = 0;
+    if (awayMs >= TIMINGS.tabSleepMinMs) {
+      lastActive = (now - t0) / 1000;
+      sleepK = 0;
+      bubble.say("Oh, you're back!", { priority: CUE_PRIORITY.SCENE, bypassBudget: true });
+      playCueAct('tab-startle', {
+        priority: CUE_PRIORITY.SCENE,
+        act: 'startle',
+        dur: 900,
+        cooldown: TIMINGS.tabReturnCooldownMs,
+      });
+    } else if (awayMs >= TIMINGS.tabLookUpMinMs) {
+      playCueAct('tab-lookup', {
+        priority: CUE_PRIORITY.AMBIENT + 5,
+        act: 'lookAround',
+        dur: 1400,
+        cooldown: TIMINGS.tabReturnCooldownMs,
+      });
+    }
   };
 
   const onImgLoad = (e) => {
@@ -1152,9 +1920,32 @@ export function createAndy({
     }
   };
 
+  const onBlur = () => {
+    if (dragging) endDrag(true);
+  };
+
   let padResizeObserver = null;
   if (typeof ResizeObserver !== 'undefined') {
     padResizeObserver = new ResizeObserver(scheduleMeasure);
+  }
+
+  let footerObserver = null;
+  function setupFooterObserver() {
+    if (!FEATURES.footerWave || typeof IntersectionObserver === 'undefined') return;
+    const footerEl = document.querySelector('footer');
+    if (!footerEl) return;
+    footerObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && !footerWaved && !calmMode && !laneCardEl) {
+            footerWaved = true;
+            playCueAct('footer-wave', { priority: CUE_PRIORITY.SCENE, act: 'waveHello', dur: 2200 });
+          }
+        }
+      },
+      { threshold: 0.15 }
+    );
+    footerObserver.observe(footerEl);
   }
 
   let fontDisposed = false;
@@ -1164,15 +1955,20 @@ export function createAndy({
     running = true;
     last = performance.now();
     measureNow();
+    setupFooterObserver();
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointercancel', onPointerCancel);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('blur', onBlur);
     window.addEventListener('resize', scheduleMeasure);
     window.addEventListener('orientationchange', scheduleMeasure);
     window.addEventListener('load', scheduleMeasure);
     document.addEventListener('visibilitychange', onVisibility);
     document.addEventListener('load', onImgLoad, true);
+    document.addEventListener('mouseover', onDocMouseOver, { passive: true });
+    document.addEventListener('focusin', onDocFocusIn, { passive: true });
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', scheduleMeasure);
     }
@@ -1194,24 +1990,34 @@ export function createAndy({
     rafId = 0;
     if (measureRaf) cancelAnimationFrame(measureRaf);
     measureRaf = 0;
+    clearTimeout(dragHoldTimer);
+    clearTimeout(longPressTimer);
+    clearTimeout(hoverIntentTimer);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('pointercancel', onPointerCancel);
     window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('blur', onBlur);
     window.removeEventListener('resize', scheduleMeasure);
     window.removeEventListener('orientationchange', scheduleMeasure);
     window.removeEventListener('load', scheduleMeasure);
     document.removeEventListener('visibilitychange', onVisibility);
     document.removeEventListener('load', onImgLoad, true);
+    document.removeEventListener('mouseover', onDocMouseOver);
+    document.removeEventListener('focusin', onDocFocusIn);
     if (window.visualViewport) {
       window.visualViewport.removeEventListener('resize', scheduleMeasure);
     }
     if (padResizeObserver) padResizeObserver.disconnect();
+    if (footerObserver) footerObserver.disconnect();
   }
 
   function destroy() {
     fontDisposed = true;
     stop();
+    cueMgr.clearAll();
+    bubble.clear();
     if (ac && typeof ac.close === 'function') {
       ac.close().catch(() => {});
     }
@@ -1227,6 +2033,63 @@ export function createAndy({
     stop,
     remeasure: scheduleMeasure,
     destroy,
+    say: (text, opts) => bubble.say(text, opts),
+    cue: (id, opts) => playCueAct(id, opts),
+    busy: setBusy,
+    lookAt: (x, y) => {
+      ptr.x = x;
+      ptr.y = y;
+      ptr.t = (performance.now() - t0) / 1000;
+    },
+    setCalmMode(val) {
+      calmMode = !!val;
+    },
+    setLabOverrides({ headProp, dateOverride }) {
+      labHeadProp = headProp || '';
+      labDateOverride = dateOverride || null;
+    },
+    setSpotifyTrack(track) {
+      if (spotifyTrack && track && spotifyTrack.trackId !== track.trackId) {
+        playCueAct('track-change', { priority: CUE_PRIORITY.AMBIENT + 3, act: 'lookAround', dur: 1100 });
+      }
+      spotifyTrack = track;
+    },
+    setLaneCardEl(el) {
+      const wasOpen = Boolean(laneCardEl);
+      laneCardEl = el || null;
+      if (laneCardEl && !wasOpen) {
+        lastActive = (performance.now() - t0) / 1000;
+        const lp = getLaneSeatPos(getScroll() || 0, RIG_H * k);
+        if (lp) {
+          pos.x = lp.x;
+          pos.y = lp.y;
+          st.mode = 'stand';
+          sitting = lp.sitting;
+          sitK = lp.sitting ? 1 : 0;
+        }
+      } else if (!laneCardEl && wasOpen && pads.length) {
+        sitting = false;
+        sitK = 0;
+        const tg = target(0);
+        if (!calmMode) startJump(performance.now(), pos, { x: tg.cx, y: tg.top }, false, { dur: 0.55 });
+        else {
+          st.cur = 0;
+          pos.x = tg.cx;
+          pos.y = tg.top;
+        }
+      }
+    },
+    setLaneInputState({ focused, caretPt, pointTarget }) {
+      laneInputFocus = !!focused;
+      laneCaretPt = caretPt || null;
+      lanePointTarget = pointTarget || null;
+      if (focused || pointTarget) {
+        lastActive = (performance.now() - t0) / 1000;
+      }
+    },
+    playWelcomeTada() {
+      if (FEATURES.ambientSound) sfx.tada();
+    },
     suppressSpeedReactions(ms = 1200) {
       suppressUntil = performance.now() + ms;
       vel = 0;

@@ -2,50 +2,95 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createAndy } from './engine';
 import { collectPads } from './usePads';
+import { storage, STORAGE_KEYS } from './storage';
+import { CUE_PRIORITY, NAME_EASTER_EGGS, FEATURES } from './config';
+import { useVisitor } from '../context/VisitorContext';
 import './andy.css';
 
-const STORAGE_ENABLED_KEY = 'andy_enabled';
-const STORAGE_SOUND_KEY = 'andy_sound';
-
 const OVERLAY_SELECTOR =
-  '.comic-loader-overlay, .comic-mobile-drawer, .comic-visitor-modal-overlay, .comic-path-modal-overlay, [role="dialog"]';
+  '.comic-loader-overlay, .comic-mobile-drawer, .comic-path-modal-overlay, [role="dialog"]:not([data-andy-lane-card])';
+
+// Lazy dev-only lab import (tree-shaken in production)
+const AndyLab =
+  process.env.NODE_ENV !== 'production' ? require('./lab').default : null;
+
+// Lightweight module bridge for useAndy()
+let activeEngine = null;
+let forgetHandler = () => {};
+let lastWelcomeAct = '';
+
+export function getAndyController() {
+  return activeEngine;
+}
+
+export function pickWelcomeAct() {
+  const pool = ['bow', 'waveHello', 'thumbsUp'];
+  if (Math.random() < 1 / 6) pool.push('backflip');
+  const choices = pool.filter((a) => a !== lastWelcomeAct);
+  const picked = choices[Math.floor(Math.random() * choices.length)] || 'waveHello';
+  lastWelcomeAct = picked;
+  return picked;
+}
+
+export function useAndy() {
+  return {
+    say: (text, opts) => activeEngine?.say(text, opts),
+    cue: (id, opts) => activeEngine?.cue(id, opts),
+    busy: (val) => activeEngine?.busy(val),
+    lookAt: (x, y) => activeEngine?.lookAt(x, y),
+    forget: () => forgetHandler(),
+  };
+}
 
 function readStoredBool(key, fallback) {
-  try {
-    const val = localStorage.getItem(key);
-    if (val === 'true') return true;
-    if (val === 'false') return false;
-  } catch (e) {}
+  const val = storage.get(key);
+  if (val === 'true') return true;
+  if (val === 'false') return false;
   return fallback;
 }
 
-function writeStoredBool(key, value) {
-  try {
-    localStorage.setItem(key, value ? 'true' : 'false');
-  } catch (e) {}
+function hasBlockingOverlay() {
+  if (typeof document === 'undefined') return false;
+  const dialogs = document.querySelectorAll('.comic-loader-overlay, .comic-mobile-drawer, .comic-visitor-modal-overlay');
+  for (const el of dialogs) {
+    if (!el.querySelector('[data-andy-lane-card]') && !el.hasAttribute('data-andy-lane-card')) {
+      return true;
+    }
+  }
+  return false;
 }
 
-function hasOpenOverlay() {
-  if (typeof document === 'undefined') return false;
-  return Boolean(document.querySelector(OVERLAY_SELECTOR));
+function getSearchParams() {
+  if (typeof window === 'undefined') return new URLSearchParams();
+  return new URLSearchParams(window.location.search);
 }
 
 const Andy = () => {
-  const [enabled, setEnabled] = useState(() => readStoredBool(STORAGE_ENABLED_KEY, true));
+  const { liveTrack, clearVisitor, isPathOpen } = useVisitor();
+  const params = getSearchParams();
+  const urlOff = params.get('andy') === 'off';
+  const urlCalm = params.get('andy') === 'calm';
+  const urlLab = process.env.NODE_ENV !== 'production' && params.get('andy') === 'lab';
+
+  const [enabled, setEnabled] = useState(() => !urlOff && readStoredBool(STORAGE_KEYS.ENABLED, true));
   const [soundOn, setSoundOn] = useState(false);
-  const [overlayOpen, setOverlayOpen] = useState(() => hasOpenOverlay());
+  const [overlayOpen, setOverlayOpen] = useState(() => hasBlockingOverlay());
   const [mounted, setMounted] = useState(false);
+  const [calmOverride, setCalmOverride] = useState(urlCalm);
 
   const stageRef = useRef(null);
   const shadowRef = useRef(null);
   const threadRef = useRef(null);
   const popRef = useRef(null);
   const zzzRef = useRef(null);
+  const bubbleRef = useRef(null);
+  const bubbleTextRef = useRef(null);
+  const liveRef = useRef(null);
   const engineRef = useRef(null);
 
   // Defer mounting until after first paint
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || urlOff) {
       setMounted(false);
       return;
     }
@@ -70,11 +115,11 @@ const Andy = () => {
       cancelled = true;
       window.clearTimeout(tid);
     };
-  }, [enabled]);
+  }, [enabled, urlOff]);
 
   // Preload only head.webp and torso.webp when enabled
   useEffect(() => {
-    if (!enabled || typeof document === 'undefined') return;
+    if (!enabled || urlOff || typeof document === 'undefined') return;
     const links = ['/andy/head.webp', '/andy/torso.webp'].map((href) => {
       const existing = document.head.querySelector(`link[rel="preload"][href="${href}"]`);
       if (existing) return null;
@@ -90,24 +135,25 @@ const Andy = () => {
         if (link && link.parentNode) link.parentNode.removeChild(link);
       });
     };
-  }, [enabled]);
+  }, [enabled, urlOff]);
 
-  // Observe modals, drawers, and loader overlays
+  // Observe modals, drawers, and loader overlays (ignoring lane card)
   useEffect(() => {
     if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
-    const check = () => setOverlayOpen(hasOpenOverlay());
+    const check = () => setOverlayOpen(hasBlockingOverlay());
     check();
     const obs = new MutationObserver(check);
     obs.observe(document.body, { childList: true, subtree: true });
     return () => obs.disconnect();
   }, []);
 
-  // Create & manage the engine
+  // Create & manage engine
   useEffect(() => {
-    if (!enabled || !mounted) {
+    if (!enabled || urlOff || !mounted) {
       if (engineRef.current) {
         engineRef.current.destroy();
         engineRef.current = null;
+        activeEngine = null;
       }
       return;
     }
@@ -117,16 +163,27 @@ const Andy = () => {
     const thread = threadRef.current;
     const popEl = popRef.current;
     const zzzEl = zzzRef.current;
+    const bubbleEl = bubbleRef.current;
+    const bubbleTextEl = bubbleTextRef.current;
+    const liveEl = liveRef.current;
     if (!stage || !shadow || !thread || !popEl || !zzzEl) return;
 
     const reduce =
-      typeof window !== 'undefined' && window.matchMedia
+      calmOverride ||
+      (typeof window !== 'undefined' && window.matchMedia
         ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        : false;
+        : false);
 
     const isDebug =
       process.env.NODE_ENV !== 'production' ||
-      (typeof window !== 'undefined' && window.location.search.includes('andy-debug'));
+      (typeof window !== 'undefined' &&
+        (window.location.search.includes('andy-debug') || window.location.search.includes('andy=lab')));
+
+    const handleForget = () => {
+      storage.clearAndyKeys();
+      if (typeof clearVisitor === 'function') clearVisitor();
+    };
+    forgetHandler = handleForget;
 
     const engine = createAndy({
       stage,
@@ -134,19 +191,53 @@ const Andy = () => {
       thread,
       popEl,
       zzzEl,
+      bubbleEl,
+      bubbleTextEl,
+      liveEl,
       getScroll: () => window.scrollY || 0,
       getPads: () => collectPads(document),
       reducedMotion: reduce,
       assetBase: '/andy',
       debug: isDebug,
+      onForget: handleForget,
     });
 
     engineRef.current = engine;
+    activeEngine = engine;
     engine.suppressSpeedReactions(1200);
     engine.start();
-    engine.setPaused(hasOpenOverlay());
+    engine.setPaused(hasBlockingOverlay());
 
-    // Suppress speed reactions on anchor link clicks (#work, #about, etc.)
+    // Returning visitor greeting once per session (when lane card isn't open)
+    if (FEATURES.nameWelcome && !isPathOpen && !hasBlockingOverlay()) {
+      const greeted = storage.getSession(STORAGE_KEYS.GREETED);
+      const storedName = storage.get(STORAGE_KEYS.NAME);
+      const visited = storage.get(STORAGE_KEYS.VISITED);
+      if (!greeted) {
+        storage.setSession(STORAGE_KEYS.GREETED, '1');
+        storage.set(STORAGE_KEYS.VISITED, '1');
+        window.setTimeout(() => {
+          if (engineRef.current !== engine) return;
+          if (storedName) {
+            const egg = NAME_EASTER_EGGS[storedName.toLowerCase()];
+            if (egg) {
+              engine.cue('welcome-egg', { priority: CUE_PRIORITY.SCENE, act: 'laugh', dur: 1800 });
+              engine.say(egg, { priority: CUE_PRIORITY.SCENE, ms: 3200, bypassBudget: true });
+            } else {
+              engine.cue('welcome-back', { priority: CUE_PRIORITY.SCENE, act: 'bow', dur: 1500 });
+              engine.say(`Welcome back, ${storedName}!`, {
+                priority: CUE_PRIORITY.SCENE,
+                ms: 3200,
+                bypassBudget: true,
+              });
+            }
+          } else if (!visited) {
+            engine.cue('first-wave', { priority: CUE_PRIORITY.SCENE, act: 'waveHello', dur: 2000 });
+          }
+        }, 1000);
+      }
+    }
+
     const onDocClick = (e) => {
       const anchor = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
       if (anchor) {
@@ -160,16 +251,37 @@ const Andy = () => {
       engine.destroy();
       if (engineRef.current === engine) {
         engineRef.current = null;
+        activeEngine = null;
       }
     };
-  }, [enabled, mounted]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, urlOff, mounted]);
 
-  // Pause/resume when overlay state changes
+  // Update calmMode dynamically from lab
+  useEffect(() => {
+    if (engineRef.current) {
+      const reduce =
+        calmOverride ||
+        (typeof window !== 'undefined' && window.matchMedia
+          ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          : false);
+      engineRef.current.setCalmMode(reduce);
+    }
+  }, [calmOverride]);
+
+  // Pause/resume when blocking overlay changes
   useEffect(() => {
     if (engineRef.current) {
       engineRef.current.setPaused(overlayOpen);
     }
   }, [overlayOpen]);
+
+  // Sync Spotify track
+  useEffect(() => {
+    if (engineRef.current) {
+      engineRef.current.setSpotifyTrack(liveTrack);
+    }
+  }, [liveTrack]);
 
   // Sync sound state to engine
   useEffect(() => {
@@ -182,7 +294,7 @@ const Andy = () => {
     e.stopPropagation();
     setSoundOn((prev) => {
       const next = !prev;
-      writeStoredBool(STORAGE_SOUND_KEY, next);
+      storage.set(STORAGE_KEYS.SOUND, next ? 'true' : 'false');
       return next;
     });
   };
@@ -191,17 +303,21 @@ const Andy = () => {
     e.stopPropagation();
     setEnabled((prev) => {
       const next = !prev;
-      writeStoredBool(STORAGE_ENABLED_KEY, next);
+      storage.set(STORAGE_KEYS.ENABLED, next ? 'true' : 'false');
       return next;
     });
   };
 
-  if (typeof document === 'undefined') return null;
+  if (typeof document === 'undefined' || urlOff) return null;
 
   return createPortal(
     <>
+      <div className="andy-sr-only" aria-live="polite" aria-atomic="true" ref={liveRef} />
       {enabled && mounted && (
-        <div className={`andy-layer${overlayOpen ? ' is-hidden' : ''}`} aria-hidden="true">
+        <div
+          className={`andy-layer${overlayOpen ? ' is-hidden' : ''}${isPathOpen ? ' is-on-lane' : ''}`}
+          aria-hidden="true"
+        >
           <div className="andy-shadow" ref={shadowRef} />
           <div className="andy-thread" ref={threadRef} />
           <div className="andy-stage" ref={stageRef} />
@@ -213,7 +329,13 @@ const Andy = () => {
           <div className="andy-pop" ref={popRef}>
             Thud!
           </div>
+          <div className="andy-bubble" ref={bubbleRef}>
+            <span ref={bubbleTextRef} />
+          </div>
         </div>
+      )}
+      {urlLab && AndyLab && (
+        <AndyLab engineRef={engineRef} calmOverride={calmOverride} onCalmChange={setCalmOverride} />
       )}
       <div className="andy-controls">
         {enabled && (
