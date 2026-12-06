@@ -3,6 +3,7 @@ import TornPaper from './TornPaper';
 import Sticker from './Sticker';
 import { HandCircle } from './Doodles';
 import { useVisitor } from '../context/VisitorContext';
+import { andyPad } from '../andy';
 
 function getTimeGreeting(displayName) {
   const now = new Date();
@@ -112,7 +113,7 @@ const Hero = () => {
           </span>
 
           {/* Bangers Big Comic Title: Upright, no italics */}
-          <h1 className="comic-hero-title font-comic">
+          <h1 className="comic-hero-title font-comic" {...andyPad({ act: 'wave' })}>
             <span className="hero-title-line">I build apps</span>
             <span className="hero-title-line">
               people <HandCircle color="var(--accent)">actually</HandCircle> use!
@@ -125,7 +126,7 @@ const Hero = () => {
           </p>
 
           {/* Comic Buttons */}
-          <div className="comic-hero-btns">
+          <div className="comic-hero-btns" {...andyPad()}>
             <a className="btn comic-hero-btn-work" href="#work">
               See the work
             </a>

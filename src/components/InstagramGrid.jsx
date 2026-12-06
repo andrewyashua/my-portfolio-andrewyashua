@@ -3,6 +3,7 @@ import { FaInstagram } from 'react-icons/fa';
 import instagramData from '../data/instagram.json';
 import TornPaper from './TornPaper';
 import { SquiggleUnderline, DoodleStar } from './Doodles';
+import { andyPad } from '../andy';
 
 // Inline SVGs for media type badges (top-right, accent color, aria-hidden)
 const ReelBadge = () => (
@@ -52,7 +53,7 @@ const InstagramGrid = () => {
       aria-label="Instagram feed"
     >
       <div className="container">
-        <div className="comic-ig-header">
+        <div className="comic-ig-header" {...andyPad()}>
           <div className="comic-ig-header-left">
             <div className="comic-ig-meta">
               <span className="cap">[04] // VISUAL ARCHIVE // DISPATCHES</span>
@@ -84,6 +85,7 @@ const InstagramGrid = () => {
               tapeCorner={idx % 2 === 0 ? 'top-left' : 'top-right'}
               className="comic-ig-card"
               style={{ transform: `rotate(${TILE_TILTS[idx % TILE_TILTS.length]})` }}
+              {...(idx === 0 || idx === 2 || idx === 4 ? andyPad() : {})}
             >
               <a
                 href={post.url}
@@ -128,6 +130,7 @@ const InstagramGrid = () => {
             tapeCorner="top-right"
             className="comic-ig-card comic-ig-follow-card"
             style={{ transform: 'rotate(1.2deg)' }}
+            {...andyPad()}
           >
             <a
               href="https://www.instagram.com/andr_vrse/"

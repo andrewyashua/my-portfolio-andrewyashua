@@ -1,0 +1,568 @@
+{
+ "version": 1,
+ "about": "Rig data for the comic Andy character. Coordinates are rig pixels: the source art is 686x1506, soles at y=1506, body centre x=343. Draw order inside a joint is array order, first = furthest back.",
+ "size": [
+  686,
+  1506
+ ],
+ "anchor": [
+  343,
+  1506
+ ],
+ "parts": {
+  "head": {
+   "file": "head.webp",
+   "x": 262,
+   "y": 0,
+   "w": 181,
+   "h": 268,
+   "bytes": 10620
+  },
+  "torso": {
+   "file": "torso.webp",
+   "x": 140,
+   "y": 188,
+   "w": 411,
+   "h": 569,
+   "bytes": 26582
+  },
+  "uarmL": {
+   "file": "uarmL.webp",
+   "x": 20,
+   "y": 318,
+   "w": 189,
+   "h": 296,
+   "bytes": 6432
+  },
+  "farmL": {
+   "file": "farmL.webp",
+   "x": 0,
+   "y": 567,
+   "w": 197,
+   "h": 184,
+   "bytes": 4796
+  },
+  "handL": {
+   "file": "handL.webp",
+   "x": 7,
+   "y": 744,
+   "w": 75,
+   "h": 144,
+   "bytes": 3504
+  },
+  "uarmR": {
+   "file": "uarmR.webp",
+   "x": 477,
+   "y": 318,
+   "w": 191,
+   "h": 296,
+   "bytes": 6002
+  },
+  "farmR": {
+   "file": "farmR.webp",
+   "x": 489,
+   "y": 567,
+   "w": 197,
+   "h": 184,
+   "bytes": 4222
+  },
+  "handR": {
+   "file": "handR.webp",
+   "x": 605,
+   "y": 744,
+   "w": 74,
+   "h": 144,
+   "bytes": 3350
+  },
+  "hips": {
+   "file": "hips.webp",
+   "x": 151,
+   "y": 740,
+   "w": 385,
+   "h": 150,
+   "bytes": 6444
+  },
+  "thighL": {
+   "file": "thighL.webp",
+   "x": 121,
+   "y": 819,
+   "w": 229,
+   "h": 285,
+   "bytes": 7116
+  },
+  "thighR": {
+   "file": "thighR.webp",
+   "x": 337,
+   "y": 819,
+   "w": 239,
+   "h": 285,
+   "bytes": 6934
+  },
+  "shinL": {
+   "file": "shinL.webp",
+   "x": 87,
+   "y": 1046,
+   "w": 219,
+   "h": 277,
+   "bytes": 7134
+  },
+  "shinR": {
+   "file": "shinR.webp",
+   "x": 380,
+   "y": 1046,
+   "w": 230,
+   "h": 277,
+   "bytes": 6806
+  },
+  "footL": {
+   "file": "footL.webp",
+   "x": 40,
+   "y": 1296,
+   "w": 195,
+   "h": 208,
+   "bytes": 9438
+  },
+  "footR": {
+   "file": "footR.webp",
+   "x": 456,
+   "y": 1296,
+   "w": 192,
+   "h": 210,
+   "bytes": 8878
+  }
+ },
+ "pivots": {
+  "hipL": [
+   275,
+   810
+  ],
+  "kneeL": [
+   205,
+   1085
+  ],
+  "ankleL": [
+   185,
+   1312
+  ],
+  "hipR": [
+   411,
+   810
+  ],
+  "kneeR": [
+   487,
+   1085
+  ],
+  "ankleR": [
+   515,
+   1312
+  ],
+  "torso": [
+   343,
+   760
+  ],
+  "shL": [
+   185,
+   345
+  ],
+  "elL": [
+   105,
+   585
+  ],
+  "wrL": [
+   58,
+   742
+  ],
+  "shR": [
+   501,
+   345
+  ],
+  "elR": [
+   581,
+   585
+  ],
+  "wrR": [
+   628,
+   742
+  ],
+  "head": [
+   343,
+   240
+  ]
+ },
+ "tree": [
+  {
+   "t": "joint",
+   "id": "hipR",
+   "pivot": [
+    411,
+    810
+   ],
+   "children": [
+    {
+     "t": "joint",
+     "id": "kneeR",
+     "pivot": [
+      487,
+      1085
+     ],
+     "children": [
+      {
+       "t": "joint",
+       "id": "ankleR",
+       "pivot": [
+        515,
+        1312
+       ],
+       "children": [
+        {
+         "t": "img",
+         "part": "footR",
+         "pivot": [
+          515,
+          1312
+         ]
+        }
+       ]
+      },
+      {
+       "t": "img",
+       "part": "shinR",
+       "pivot": [
+        487,
+        1085
+       ],
+       "id": "shinR"
+      }
+     ]
+    },
+    {
+     "t": "img",
+     "part": "thighR",
+     "pivot": [
+      411,
+      810
+     ],
+     "id": "thighR"
+    }
+   ]
+  },
+  {
+   "t": "joint",
+   "id": "hipL",
+   "pivot": [
+    275,
+    810
+   ],
+   "children": [
+    {
+     "t": "joint",
+     "id": "kneeL",
+     "pivot": [
+      205,
+      1085
+     ],
+     "children": [
+      {
+       "t": "joint",
+       "id": "ankleL",
+       "pivot": [
+        185,
+        1312
+       ],
+       "children": [
+        {
+         "t": "img",
+         "part": "footL",
+         "pivot": [
+          185,
+          1312
+         ]
+        }
+       ]
+      },
+      {
+       "t": "img",
+       "part": "shinL",
+       "pivot": [
+        205,
+        1085
+       ],
+       "id": "shinL"
+      }
+     ]
+    },
+    {
+     "t": "img",
+     "part": "thighL",
+     "pivot": [
+      275,
+      810
+     ],
+     "id": "thighL"
+    }
+   ]
+  },
+  {
+   "t": "img",
+   "part": "hips",
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  {
+   "t": "joint",
+   "id": "torso",
+   "pivot": [
+    343,
+    760
+   ],
+   "children": [
+    {
+     "t": "joint",
+     "id": "shL",
+     "pivot": [
+      185,
+      345
+     ],
+     "children": [
+      {
+       "t": "joint",
+       "id": "elL",
+       "pivot": [
+        105,
+        585
+       ],
+       "children": [
+        {
+         "t": "joint",
+         "id": "wrL",
+         "pivot": [
+          58,
+          742
+         ],
+         "children": [
+          {
+           "t": "img",
+           "part": "handL",
+           "pivot": [
+            58,
+            742
+           ]
+          }
+         ]
+        },
+        {
+         "t": "img",
+         "part": "farmL",
+         "pivot": [
+          105,
+          585
+         ]
+        }
+       ]
+      },
+      {
+       "t": "img",
+       "part": "uarmL",
+       "pivot": [
+        185,
+        345
+       ]
+      }
+     ]
+    },
+    {
+     "t": "joint",
+     "id": "shR",
+     "pivot": [
+      501,
+      345
+     ],
+     "children": [
+      {
+       "t": "joint",
+       "id": "elR",
+       "pivot": [
+        581,
+        585
+       ],
+       "children": [
+        {
+         "t": "joint",
+         "id": "wrR",
+         "pivot": [
+          628,
+          742
+         ],
+         "children": [
+          {
+           "t": "img",
+           "part": "handR",
+           "pivot": [
+            628,
+            742
+           ]
+          }
+         ]
+        },
+        {
+         "t": "img",
+         "part": "farmR",
+         "pivot": [
+          581,
+          585
+         ]
+        }
+       ]
+      },
+      {
+       "t": "img",
+       "part": "uarmR",
+       "pivot": [
+        501,
+        345
+       ]
+      }
+     ]
+    },
+    {
+     "t": "img",
+     "part": "torso",
+     "pivot": [
+      343,
+      760
+     ]
+    },
+    {
+     "t": "joint",
+     "id": "head",
+     "pivot": [
+      343,
+      240
+     ],
+     "children": [
+      {
+       "t": "img",
+       "part": "head",
+       "pivot": [
+        343,
+        240
+       ]
+      },
+      {
+       "t": "eyes"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "eyes": {
+  "left": {
+   "polygon": [
+    [
+     305,
+     112
+    ],
+    [
+     311,
+     109
+    ],
+    [
+     320,
+     108
+    ],
+    [
+     328,
+     110
+    ],
+    [
+     335,
+     116
+    ],
+    [
+     328,
+     117
+    ],
+    [
+     320,
+     117.5
+    ],
+    [
+     311,
+     115.5
+    ]
+   ],
+   "iris": [
+    319.5,
+    112.6
+   ]
+  },
+  "right": {
+   "polygon": [
+    [
+     366,
+     114
+    ],
+    [
+     372,
+     112
+    ],
+    [
+     381,
+     110.5
+    ],
+    [
+     390,
+     113
+    ],
+    [
+     398,
+     117
+    ],
+    [
+     390,
+     120
+    ],
+    [
+     381,
+     121
+    ],
+    [
+     372,
+     118.5
+    ]
+   ],
+   "iris": [
+    381.5,
+    115.6
+   ]
+  },
+  "irisRadius": 6.4,
+  "pupilRadius": 3.1,
+  "highlight": {
+   "dx": 2.2,
+   "dy": -2.2,
+   "r": 1.2
+  },
+  "colors": {
+   "iris": "#3a190f",
+   "pupil": "#120504",
+   "highlight": "#f2d9c0",
+   "lid": "#5c2818",
+   "lash": "#1a0a06"
+  },
+  "svgMarkup": "<svg class=\"eyes\" width=\"686\" height=\"300\" viewBox=\"0 0 686 300\" style=\"left:-343px;top:-240px\">\n<defs>\n<clipPath id=\"clipL\"><polygon points=\"305,112 311,109 320,108 328,110 335,116 328,117 320,117.5 311,115.5\"/></clipPath>\n<clipPath id=\"clipR\"><polygon points=\"366,114 372,112 381,110.5 390,113 398,117 390,120 381,121 372,118.5\"/></clipPath>\n</defs>\n<g clip-path=\"url(#clipL)\"><g id=\"irisL\"><circle cx=\"319.5\" cy=\"112.6\" r=\"6.4\" fill=\"#3a190f\"/><circle cx=\"319.5\" cy=\"112.6\" r=\"3.1\" fill=\"#120504\"/><circle cx=\"321.7\" cy=\"110.39999999999999\" r=\"1.2\" fill=\"#f2d9c0\"/></g></g>\n<g clip-path=\"url(#clipR)\"><g id=\"irisR\"><circle cx=\"381.5\" cy=\"115.6\" r=\"6.4\" fill=\"#3a190f\"/><circle cx=\"381.5\" cy=\"115.6\" r=\"3.1\" fill=\"#120504\"/><circle cx=\"383.7\" cy=\"113.39999999999999\" r=\"1.2\" fill=\"#f2d9c0\"/></g></g>\n<g id=\"lidL\" style=\"transform-box:fill-box;transform-origin:50% 0%\"><polygon points=\"303,109 309,106 318,105 328,107 335,113 328,114 318,114.5 309,112.5\" fill=\"#5c2818\"/><polyline points=\"305,112 311,109 320,108 328,110 335,116\" fill=\"none\" stroke=\"#1a0a06\" stroke-width=\"1.6\"/></g>\n<g id=\"lidR\" style=\"transform-box:fill-box;transform-origin:50% 0%\"><polygon points=\"366,111 372,109 381,107.5 390,110 398,114 390,117 381,118 372,115.5\" fill=\"#5c2818\"/><polyline points=\"366,114 372,112 381,110.5 390,113 398,117\" fill=\"none\" stroke=\"#1a0a06\" stroke-width=\"1.6\"/></g>\n</svg>",
+  "note": "The sclera (eye white) is painted into head.webp. The iris group moves, the lid group scaleY-blinks from its top edge. Place the svg inside the head joint at left=-343px, top=-240px (so svg coords equal rig coords)."
+ },
+ "legLengths": {
+  "thigh": 275,
+  "shin": 227
+ },
+ "seatY": 880,
+ "handReach": {
+  "x": 178,
+  "y": 1728
+ }
+}

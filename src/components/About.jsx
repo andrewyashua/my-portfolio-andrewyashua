@@ -4,6 +4,7 @@ import TornPaper from './TornPaper';
 import Sticker from './Sticker';
 import { SquiggleUnderline, DoodleArrow, DoodleStar } from './Doodles';
 import { useVisitor } from '../context/VisitorContext';
+import { andyPad } from '../andy';
 
 // Animated Counter Component with comic styling
 const AnimatedStat = ({ endValue, label, suffix = '', prefix = '' }) => {
@@ -110,7 +111,7 @@ const About = () => {
   return (
     <section id="about" className="comic-about-section" data-theme="about">
       {/* Header: Issue #03 ORIGIN STORY */}
-      <div className="comic-section-header">
+      <div className="comic-section-header" {...andyPad()}>
         <span className="cap">Issue #03</span>
         <h2 className="comic-section-title font-comic">ORIGIN STORY</h2>
         <SquiggleUnderline color="var(--accent)" className="comic-about-squiggle" />
@@ -125,6 +126,7 @@ const About = () => {
           tape={true}
           tapeCorner="top-left"
           className="comic-about-owl-panel"
+          {...andyPad({ act: 'draw' })}
         >
           <picture>
             <source srcSet="/images/about-portrait-owl.webp" type="image/webp" />
@@ -166,13 +168,13 @@ const About = () => {
 
           {/* 4 Comic Caption Boxes (Torn Paper Boxes) */}
           <div className="comic-about-boxes-grid font-mono">
-            <TornPaper seed="about-box-1" amplitude={5} className="comic-about-box paper">
+            <TornPaper seed="about-box-1" amplitude={5} className="comic-about-box paper" {...andyPad()}>
               Self-taught solo developer and founder.
             </TornPaper>
             <TornPaper seed="about-box-2" amplitude={5} className="comic-about-box yellow">
               Based in Abuja, Nigeria.
             </TornPaper>
-            <TornPaper seed="about-box-3" amplitude={5} className="comic-about-box yellow">
+            <TornPaper seed="about-box-3" amplitude={5} className="comic-about-box yellow" {...andyPad()}>
               Design background. Builder's brain.
             </TornPaper>
             <TornPaper seed="about-box-4" amplitude={5} className="comic-about-box paper">
@@ -205,7 +207,7 @@ const About = () => {
       {/* Extended CV, Capabilities & Timeline Content */}
       <div className="comic-about-extended-content">
         {/* Animated Live Stats */}
-        <div className="comic-stats-grid">
+        <div className="comic-stats-grid" {...andyPad()}>
           <AnimatedStat endValue={14} label="PRODUCTION BUILDS" suffix="+" />
           <AnimatedStat endValue={1450} label="WIKIPEDIA EDITS" suffix="+" />
           <AnimatedStat endValue={99} label="LIGHTHOUSE SCORE" suffix="%" />
@@ -232,6 +234,7 @@ const About = () => {
                   tapeCorner={idx % 2 === 0 ? 'top-left' : 'top-right'}
                   className={`comic-skill-card ${idx % 2 === 1 ? 'is-yellow' : ''}`}
                   style={{ transform: `rotate(${tilts[idx % tilts.length]})` }}
+                  {...(idx === 0 || idx === 2 ? andyPad() : {})}
                 >
                   <div className="comic-skill-cat-row">
                     <span className="comic-skill-cat font-comic">{grp.category}</span>
@@ -263,7 +266,7 @@ const About = () => {
             {TIMELINE_DATA.map((item, idx) => (
               <div key={item.title} className="comic-timeline-item">
                 <div className="comic-timeline-year font-head">{item.year}</div>
-                <TornPaper seed={`timeline-${idx}`} sides={['top', 'bottom']} amplitude={4} className="comic-timeline-body">
+                <TornPaper seed={`timeline-${idx}`} sides={['top', 'bottom']} amplitude={4} className="comic-timeline-body" {...andyPad()}>
                   <h4 className="comic-timeline-title font-comic">{item.title}</h4>
                   <span className="comic-timeline-org font-mono">{item.org}</span>
                   <p className="comic-timeline-desc">{item.desc}</p>

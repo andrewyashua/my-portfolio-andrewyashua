@@ -2,13 +2,14 @@ import React from 'react';
 import SpotifyWidget from './SpotifyWidget';
 import Sticker from './Sticker';
 import { useVisitor } from '../context/VisitorContext';
+import { andyPad } from '../andy';
 
 const Footer = () => {
   const { hasName, displayName } = useVisitor();
   const isLongName = hasName && displayName.length > 10;
 
   return (
-    <footer id="footer" className="comic-footer" data-theme="footer" aria-label="Site footer">
+    <footer id="footer" className="comic-footer" data-theme="footer" aria-label="Site footer" {...andyPad({ act: 'wave' })}>
       <div className="comic-footer-container">
         {/* Top Row: Title on Left, Character + Bubble on Right */}
         <div className="comic-footer-top-row">

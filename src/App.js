@@ -24,6 +24,7 @@ import VisitorPromptModal from './components/VisitorPromptModal';
 import ChoosePathModal from './components/ChoosePathModal';
 import { VisitorProvider, useVisitor } from './context/VisitorContext';
 import stripsConfig from './data/strips.json';
+import { Andy } from './andy';
 
 // Main Single-Page Portfolio View
 const Home = () => {
@@ -80,6 +81,7 @@ const Home = () => {
       <Journal />
       <InstagramGrid />
       <Contact />
+      <Andy />
     </>
   );
 };
