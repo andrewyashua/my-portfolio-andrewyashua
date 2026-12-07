@@ -2,6 +2,7 @@ import React from 'react';
 import TornPaper from './TornPaper';
 import Sticker from './Sticker';
 import { SquiggleUnderline } from './Doodles';
+import { andyPad } from '../andy';
 
 const ESSAYS = [
   {
@@ -40,7 +41,7 @@ const Journal = () => {
   return (
     <section id="journal" className="comic-journal-section" data-theme="journal">
       {/* Header matching reference mockup */}
-      <div className="comic-section-header">
+      <div className="comic-section-header" {...andyPad()}>
         <span className="cap">Issue #04</span>
         <h2 className="comic-section-title font-comic">THE JOURNAL</h2>
         <SquiggleUnderline color="var(--accent)" className="comic-journal-squiggle" />
@@ -65,6 +66,7 @@ const Journal = () => {
             tapeCorner={idx % 2 === 0 ? 'top-right' : 'top-left'}
             className={`comic-journal-card ${essay.bg}`}
             style={{ transform: `rotate(${essay.rot})` }}
+            {...andyPad({ act: idx === 0 ? 'write' : '' })}
           >
             <span className="comic-journal-date font-mono">
               {essay.date} / {essay.number}

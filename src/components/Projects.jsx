@@ -4,6 +4,7 @@ import TornPaper from './TornPaper';
 import Sticker from './Sticker';
 import { SquiggleUnderline } from './Doodles';
 import { useVisitor } from '../context/VisitorContext';
+import { andyPad } from '../andy';
 
 /* =========================================================================
    1. PRIMARY SHOWCASE PROJECTS (CASES #01 - #04)
@@ -165,6 +166,9 @@ const ComicWorkCard = ({ project, index }) => {
         tapeCorner={index % 2 === 0 ? 'top-right' : 'top-left'}
         className="comic-work-card"
         style={{ transform: `rotate(${project.rotation})` }}
+        data-andy="project"
+        {...(project.id === 'camply' ? { 'data-andy-fav': 'true' } : {})}
+        {...andyPad({ act: project.id === 'camply' ? 'phone' : project.id === 'rampant' ? 'draw' : '' })}
       >
         {/* Burst Callout */}
         {project.burst && (
@@ -204,7 +208,7 @@ const ComicWorkCard = ({ project, index }) => {
         </div>
 
         {/* Title & One-liner Outcome */}
-        <h3 className="comic-card-title font-comic">{project.title}</h3>
+        <h3 className="comic-card-title font-comic" {...andyPad()}>{project.title}</h3>
         <p className="comic-card-outcome">{project.outcome}</p>
 
         {/* Tech Chips */}
@@ -279,9 +283,9 @@ const Projects = () => {
   }, [selectedPileItem]);
 
   return (
-    <section id="work" className="comic-work-section" data-theme="work">
+    <section id="work" className="comic-work-section" data-theme="work" data-andy-target="collab">
       {/* Header: Exact reference styling */}
-      <div className="comic-section-header">
+      <div className="comic-section-header" {...andyPad()}>
         <div className="comic-work-header-left">
           <span className="cap">
             {hasName ? (
@@ -329,7 +333,7 @@ const Projects = () => {
 
       {/* The Pile: Interactive Experiments Grid */}
       <div className="comic-pile-section">
-        <div className="comic-pile-header">
+        <div className="comic-pile-header" {...andyPad()}>
           <span className="cap">Archive // Daily Builds</span>
           <h3 className="comic-pile-title font-comic">THE PILE</h3>
           <p className="comic-pile-desc">
@@ -338,13 +342,14 @@ const Projects = () => {
         </div>
 
         <div className="comic-pile-grid">
-          {PILE_PROJECTS.map((item) => (
+          {PILE_PROJECTS.map((item, pileIdx) => (
             <TornPaper
               key={item.title}
               seed={`pile-${item.title}`}
               sides={['top', 'bottom']}
               amplitude={5}
               className="comic-pile-card"
+              {...(pileIdx % 2 === 0 ? andyPad() : {})}
               role="button"
               tabIndex={0}
               onClick={() => setSelectedPileItem(item)}

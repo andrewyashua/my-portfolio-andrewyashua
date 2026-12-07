@@ -3,16 +3,24 @@ import { FaPaperPlane } from 'react-icons/fa';
 import TornPaper from './TornPaper';
 import { SquiggleUnderline } from './Doodles';
 import { useVisitor } from '../context/VisitorContext';
+import { andyPad, storage, STORAGE_KEYS } from '../andy';
 
 const Contact = () => {
   const { name: visitorName } = useVisitor();
-  const [formData, setFormData] = useState({ name: visitorName || '', email: '', message: '' });
+  const [formData, setFormData] = useState(() => ({
+    name: visitorName || storage.get(STORAGE_KEYS.NAME) || '',
+    email: '',
+    message: '',
+  }));
   const nameEditedRef = useRef(false);
   const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
 
   useEffect(() => {
     if (!nameEditedRef.current) {
-      setFormData((prev) => ({ ...prev, name: visitorName || '' }));
+      setFormData((prev) => ({
+        ...prev,
+        name: visitorName || storage.get(STORAGE_KEYS.NAME) || '',
+      }));
     }
   }, [visitorName]);
 
@@ -49,7 +57,7 @@ const Contact = () => {
 
   return (
     <section id="contact" className="comic-contact-section" data-theme="hero" aria-label="Contact and Inquiries">
-      <div className="comic-section-header">
+      <div className="comic-section-header" {...andyPad()}>
         <span className="cap">Issue #05</span>
         <h2 className="comic-section-title font-comic">SAY HI</h2>
         <SquiggleUnderline color="var(--accent)" className="comic-contact-squiggle" />
@@ -58,6 +66,7 @@ const Contact = () => {
       <TornPaper
         seed="contact-card-dispatch"
         sides={['top', 'right', 'bottom', 'left']}
+        {...andyPad({ act: 'wave' })}
         amplitude={7}
         tape={true}
         tapeCorner="top-left"

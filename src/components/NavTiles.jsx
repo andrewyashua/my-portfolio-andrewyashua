@@ -1,9 +1,10 @@
 import React from 'react';
 import TornPaper from './TornPaper';
+import { andyPad } from '../andy';
 
 const TickerBand = () => {
   return (
-    <div className="comic-ticker-container" aria-hidden="true">
+    <div className="comic-ticker-container" aria-hidden="true" {...andyPad()}>
       <TornPaper
         seed="ticker-band-torn"
         sides={['top', 'bottom']}

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback, useMemo } from 'react';
 import stripsConfig from '../data/strips.json';
+import { andyPad } from '../andy';
 
 /**
  * <Flipbook id="..." />
@@ -269,6 +270,7 @@ const Flipbook = ({ id }) => {
     <div
       ref={containerRef}
       className="flipbook-panel"
+      {...andyPad()}
       data-theme={config.accent || 'work'}
       style={{
         transform: `rotate(${config.tilt || '0deg'})`,

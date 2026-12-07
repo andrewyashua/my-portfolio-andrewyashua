@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import TornPaper from './TornPaper';
 import { SquiggleUnderline, DoodleStar } from './Doodles';
 import { useVisitor } from '../context/VisitorContext';
+import { cleanName, storage, STORAGE_KEYS, getAndyController, CUE_PRIORITY } from '../andy';
 
 const Loader = ({ onFinish }) => {
   const { isReturning, displayName, setName } = useVisitor();
@@ -10,7 +11,14 @@ const Loader = ({ onFinish }) => {
   const [step, setStep] = useState(() => (isReturning ? 'welcome' : 'counter')); // 'counter' | 'prompt' | 'stamp' | 'welcome'
   const [nameInput, setNameInput] = useState('');
   const [stampedName, setStampedName] = useState('');
+  const [andyCoverReady, setAndyCoverReady] = useState(false);
   const finishedRef = useRef(false);
+  const promptWrapRef = useRef(null);
+  const inputRef = useRef(null);
+  const mirrorRef = useRef(null);
+  const oohTimerRef = useRef(0);
+  const lastOohNameRef = useRef('');
+  const hadTextRef = useRef(false);
 
   const prefersReducedMotion =
     typeof window !== 'undefined' && window.matchMedia
@@ -85,17 +93,145 @@ const Loader = ({ onFinish }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleaned = setName(nameInput);
+    const res = cleanName(nameInput);
+    const eng = getAndyController();
     if (cleaned) {
+      const display = res.empty ? cleaned : res.name;
+      storage.set(STORAGE_KEYS.NAME, display);
+      if (eng) {
+        eng.cue('intro-submit', { priority: CUE_PRIORITY.SCENE, act: 'waveHello', dur: 1600, replaceSame: true });
+        eng.say(`Nice to meet you, ${display}!`, {
+          priority: CUE_PRIORITY.SCENE,
+          ms: 2600,
+          bypassBudget: true,
+          replace: true,
+        });
+      }
       setStampedName(cleaned);
       setStep('stamp');
     } else {
+      if (eng) {
+        eng.cue('intro-empty', { priority: CUE_PRIORITY.SCENE, act: 'shrug', dur: 1100, replaceSame: true });
+        eng.say('No worries!', { priority: CUE_PRIORITY.SCENE, ms: 2000, bypassBudget: true, replace: true });
+      }
       completeLoader();
     }
   };
 
-  const handleSkip = () => {
+  const handleSkip = useCallback(() => {
     setName('');
+    const eng = getAndyController();
+    if (eng) {
+      eng.cue('intro-skip', { priority: CUE_PRIORITY.SCENE, act: 'shrug', dur: 1100, replaceSame: true });
+      eng.say('No worries!', { priority: CUE_PRIORITY.SCENE, ms: 2000, bypassBudget: true, replace: true });
+    }
     completeLoader();
+  }, [setName, completeLoader]);
+
+  // Attach Andy to the intro cover when step === 'prompt'
+  useEffect(() => {
+    if (step !== 'prompt') {
+      setAndyCoverReady(false);
+      return undefined;
+    }
+
+    let innerTimer = 0;
+    const tryAttach = () => {
+      const eng = getAndyController();
+      if (!eng || !promptWrapRef.current) {
+        attachTimer = window.setTimeout(tryAttach, 80);
+        return;
+      }
+      setAndyCoverReady(true);
+      eng.setLaneCardEl(promptWrapRef.current, { dropIn: true });
+      innerTimer = window.setTimeout(() => {
+        const cur = getAndyController();
+        if (!cur) return;
+        cur.cue('intro-greet', { priority: CUE_PRIORITY.SCENE, act: 'waveHello', dur: 2000, replaceSame: true });
+        cur.say('WHO GOES THERE?', {
+          priority: CUE_PRIORITY.SCENE,
+          ms: 3200,
+          bypassBudget: true,
+          replace: true,
+        });
+      }, 460);
+    };
+    let attachTimer = window.setTimeout(tryAttach, 400);
+
+    const onEsc = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        handleSkip();
+      }
+    };
+    window.addEventListener('keydown', onEsc);
+
+    return () => {
+      clearTimeout(attachTimer);
+      clearTimeout(innerTimer);
+      clearTimeout(oohTimerRef.current);
+      window.removeEventListener('keydown', onEsc);
+      const eng = getAndyController();
+      if (eng) {
+        eng.setLaneInputState({ focused: false, caretPt: null, pointTarget: null });
+        eng.setLaneCardEl(null);
+      }
+    };
+  }, [step, handleSkip]);
+
+  const measureCaret = (inputEl) => {
+    if (!inputEl || !mirrorRef.current) return null;
+    const cs = getComputedStyle(inputEl);
+    const mirror = mirrorRef.current;
+    mirror.style.font = cs.font;
+    mirror.style.letterSpacing = cs.letterSpacing;
+    const sel = inputEl.selectionStart ?? inputEl.value.length;
+    mirror.textContent = inputEl.value.slice(0, sel);
+    const r = inputEl.getBoundingClientRect();
+    const mw = mirror.getBoundingClientRect().width;
+    return {
+      x: Math.min(r.right - 8, r.left + 12 + mw - inputEl.scrollLeft),
+      y: r.top + r.height / 2,
+    };
+  };
+
+  const updateCaret = () => {
+    const eng = getAndyController();
+    if (!eng || !inputRef.current) return;
+    eng.setLaneInputState({
+      focused: true,
+      caretPt: measureCaret(inputRef.current),
+      pointTarget: null,
+    });
+  };
+
+  const handleNameChange = (e) => {
+    const raw = e.target.value;
+    setNameInput(raw);
+    updateCaret();
+
+    const eng = getAndyController();
+    if (!eng) return;
+
+    const res = cleanName(raw);
+    clearTimeout(oohTimerRef.current);
+
+    if (hadTextRef.current && res.empty) {
+      eng.cue('intro-clear', { priority: CUE_PRIORITY.SCENE, act: 'shrug', dur: 1100, replaceSame: true });
+    } else if (!res.empty) {
+      oohTimerRef.current = window.setTimeout(() => {
+        const cur = getAndyController();
+        if (!cur || lastOohNameRef.current === res.name) return;
+        lastOohNameRef.current = res.name;
+        cur.say(`Ooh, ${res.name}?`, {
+          priority: CUE_PRIORITY.SCENE,
+          ms: 2400,
+          bypassBudget: true,
+          replace: true,
+        });
+      }, 600);
+    }
+    hadTextRef.current = !res.empty;
   };
 
   const canSkipStep = step === 'stamp' || step === 'welcome';
@@ -106,6 +242,7 @@ const Loader = ({ onFinish }) => {
       role="dialog"
       aria-modal="true"
       aria-label="Welcome comic cover loader"
+      data-andy-cover={andyCoverReady ? 'ready' : 'wait'}
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } }}
       onClick={canSkipStep ? completeLoader : undefined}
@@ -199,12 +336,13 @@ const Loader = ({ onFinish }) => {
             ) : (
               <motion.div
                 key="prompt"
+                ref={promptWrapRef}
                 className="comic-cover-prompt-wrap"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                <div className="bubble comic-cover-bubble boiling-line">
+                <div className="bubble comic-cover-bubble boiling-line" aria-hidden="true">
                   <span>who goes there?</span>
                   <div className="tail" style={{ bottom: '-14px', left: '60px' }} />
                 </div>
@@ -237,16 +375,31 @@ const Loader = ({ onFinish }) => {
                         Your name
                       </label>
                       <input
+                        ref={inputRef}
                         id="loader-name-input"
                         type="text"
                         value={nameInput}
-                        onChange={(e) => setNameInput(e.target.value)}
+                        onChange={handleNameChange}
+                        onFocus={updateCaret}
+                        onClick={updateCaret}
+                        onKeyUp={updateCaret}
+                        onSelect={updateCaret}
+                        onBlur={() => {
+                          const eng = getAndyController();
+                          if (!eng) return;
+                          eng.setLaneInputState({ focused: false, caretPt: null, pointTarget: null });
+                          if (!cleanName(nameInput).empty) {
+                            eng.cue('intro-blur-nod', { priority: CUE_PRIORITY.GAZE, act: 'bow', dur: 650, replaceSame: true });
+                          }
+                        }}
                         placeholder="e.g. Peter Parker"
                         autoFocus
-                        maxLength={20}
+                        maxLength={24}
                         autoComplete="given-name"
+                        enterKeyHint="done"
                         className="comic-cover-input font-mono"
                       />
+                      <span ref={mirrorRef} className="andy-caret-mirror" aria-hidden="true" />
                       <p className="comic-name-privacy-note font-mono">
                         Your name stays in your browser.
                       </p>
