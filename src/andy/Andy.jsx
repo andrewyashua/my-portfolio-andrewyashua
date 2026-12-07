@@ -48,13 +48,22 @@ function readStoredBool(key, fallback) {
 
 function hasBlockingOverlay() {
   if (typeof document === 'undefined') return false;
-  const dialogs = document.querySelectorAll('.comic-loader-overlay, .comic-mobile-drawer, .comic-visitor-modal-overlay');
+  const cover = document.querySelector('.comic-loader-overlay');
+  if (cover && cover.getAttribute('data-andy-cover') !== 'ready') {
+    return true;
+  }
+  const dialogs = document.querySelectorAll('.comic-mobile-drawer, .comic-visitor-modal-overlay');
   for (const el of dialogs) {
     if (!el.querySelector('[data-andy-lane-card]') && !el.hasAttribute('data-andy-lane-card')) {
       return true;
     }
   }
   return false;
+}
+
+function hasCoverOverlay() {
+  if (typeof document === 'undefined') return false;
+  return Boolean(document.querySelector('.comic-loader-overlay[data-andy-cover="ready"]'));
 }
 
 function getSearchParams() {
@@ -72,6 +81,7 @@ const Andy = () => {
   const [enabled, setEnabled] = useState(() => !urlOff && readStoredBool(STORAGE_KEYS.ENABLED, true));
   const [soundOn, setSoundOn] = useState(false);
   const [overlayOpen, setOverlayOpen] = useState(() => hasBlockingOverlay());
+  const [coverOpen, setCoverOpen] = useState(() => hasCoverOverlay());
   const [mounted, setMounted] = useState(false);
   const [calmOverride, setCalmOverride] = useState(urlCalm);
 
@@ -98,7 +108,7 @@ const Andy = () => {
     };
 
     if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(mountNow, { timeout: 800 });
+      const id = window.requestIdleCallback(mountNow, { timeout: 250 });
       return () => {
         cancelled = true;
         if (typeof window.cancelIdleCallback === 'function') {
@@ -107,7 +117,7 @@ const Andy = () => {
       };
     }
 
-    const tid = window.setTimeout(mountNow, 120);
+    const tid = window.setTimeout(mountNow, 50);
     return () => {
       cancelled = true;
       window.clearTimeout(tid);
@@ -134,15 +144,31 @@ const Andy = () => {
     };
   }, [enabled, urlOff]);
 
-  // Observe modals, drawers, and loader overlays (ignoring lane card)
+  // Observe modals, drawers, and cover overlays (ignoring lane card & intro cover)
   useEffect(() => {
     if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
-    const check = () => setOverlayOpen(hasBlockingOverlay());
+    const check = () => {
+      setOverlayOpen(hasBlockingOverlay());
+      setCoverOpen(hasCoverOverlay());
+    };
     check();
     const obs = new MutationObserver(check);
-    obs.observe(document.body, { childList: true, subtree: true });
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-andy-cover'] });
     return () => obs.disconnect();
   }, []);
+
+  // Toggle body.andy-active so static bubbles hide when Andy is active (and return on ?andy=off / reduced motion)
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const reduce =
+      calmOverride ||
+      (typeof window !== 'undefined' && window.matchMedia
+        ? Boolean(window.matchMedia('(prefers-reduced-motion: reduce)')?.matches)
+        : false);
+    const active = Boolean(enabled && !urlOff && mounted && !reduce);
+    document.body.classList.toggle('andy-active', active);
+    return () => document.body.classList.remove('andy-active');
+  }, [enabled, urlOff, mounted, calmOverride]);
 
   // Create & manage engine
   useEffect(() => {
@@ -168,7 +194,7 @@ const Andy = () => {
     const reduce =
       calmOverride ||
       (typeof window !== 'undefined' && window.matchMedia
-        ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? Boolean(window.matchMedia('(prefers-reduced-motion: reduce)')?.matches)
         : false);
 
     const isDebug =
@@ -205,8 +231,8 @@ const Andy = () => {
     engine.start();
     engine.setPaused(hasBlockingOverlay());
 
-    // Returning visitor greeting once per session (when lane card isn't open)
-    if (FEATURES.nameWelcome && !isPathOpen && !hasBlockingOverlay()) {
+    // Returning visitor greeting once per session (when lane card and cover aren't open)
+    if (FEATURES.nameWelcome && !isPathOpen && !hasCoverOverlay() && !hasBlockingOverlay()) {
       const greeted = storage.getSession(STORAGE_KEYS.GREETED);
       const storedName = storage.get(STORAGE_KEYS.NAME);
       const visited = storage.get(STORAGE_KEYS.VISITED);
@@ -312,7 +338,7 @@ const Andy = () => {
       <div className="andy-sr-only" aria-live="polite" aria-atomic="true" ref={liveRef} />
       {enabled && mounted && (
         <div
-          className={`andy-layer${overlayOpen ? ' is-hidden' : ''}${isPathOpen ? ' is-on-lane' : ''}`}
+          className={`andy-layer${overlayOpen ? ' is-hidden' : ''}${isPathOpen ? ' is-on-lane' : ''}${coverOpen ? ' is-on-cover' : ''}`}
           aria-hidden="true"
         >
           <div className="andy-shadow" ref={shadowRef} />

@@ -269,7 +269,7 @@
   border: 0;
 }
 
-/* Speech bubble */
+/* Speech bubble (matches site comic .bubble style) */
 .andy-bubble {
   position: fixed;
   left: 0;
@@ -277,47 +277,91 @@
   z-index: 970;
   pointer-events: none;
   max-width: 220px;
-  padding: 8px 12px;
-  background: var(--paper, #f2ebe0);
+  padding: 10px 16px;
+  background: #ffffff;
   color: var(--ink, #0b0805);
-  border: 2.5px solid var(--ink, #0b0805);
+  border: 3px solid var(--ink, #0b0805);
+  border-radius: 999px;
   box-shadow: 4px 4px 0 var(--ink, #0b0805);
-  font-family: var(--font-mono, monospace);
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-family: var(--font-comic, "Bangers", "Anton", sans-serif);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.2;
   opacity: 0;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.16s ease;
   word-wrap: break-word;
-}
-
-@media (min-width: 760px) {
-  .andy-bubble {
-    max-width: 280px;
-    font-size: 0.84rem;
-  }
 }
 
 .andy-bubble.is-open {
   opacity: 1;
 }
 
+.andy-bubble > span {
+  display: inline-block;
+  animation: andy-bob 2.4s ease-in-out infinite;
+}
+
+@keyframes andy-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@media (min-width: 760px) {
+  .andy-bubble {
+    max-width: 280px;
+    font-size: 1.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andy-bubble > span {
+    animation: none;
+  }
+}
+
+.andy-bubble::before,
 .andy-bubble::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -10px;
-  margin-left: -7px;
-  border-left: 7px solid transparent;
-  border-right: 7px solid transparent;
-  border-top: 10px solid var(--ink, #0b0805);
+  width: 0;
+  height: 0;
+}
+
+.andy-bubble::before {
+  bottom: -14px;
+  margin-left: -9px;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 14px solid var(--ink, #0b0805);
+}
+
+.andy-bubble::after {
+  bottom: -9px;
+  margin-left: -6px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 10px solid #ffffff;
+}
+
+.andy-bubble.is-below::before {
+  bottom: auto;
+  top: -14px;
+  border-top: none;
+  border-bottom: 14px solid var(--ink, #0b0805);
 }
 
 .andy-bubble.is-below::after {
   bottom: auto;
-  top: -10px;
+  top: -9px;
   border-top: none;
-  border-bottom: 10px solid var(--ink, #0b0805);
+  border-bottom: 10px solid #ffffff;
 }
 
 /* Inline SVG/CSS props */
@@ -436,7 +480,7 @@
   pointer-events: none;
 }
 
-/* Lane card elevation when Andy sits on it */
+/* Intro cover & Lane card elevation */
 .andy-layer.is-on-lane {
   z-index: 1250;
 }
@@ -451,6 +495,33 @@
 
 .andy-layer.is-on-lane .andy-bubble {
   z-index: 1255;
+}
+
+.andy-layer.is-on-cover {
+  z-index: 100001;
+}
+
+.andy-layer.is-on-cover .andy-stage {
+  z-index: 100002;
+}
+
+.andy-layer.is-on-cover .andy-shadow {
+  z-index: 100001;
+}
+
+.andy-layer.is-on-cover .andy-bubble {
+  z-index: 100005;
+}
+
+/* Hide original static bubbles while Andy is active and has a valid perch */
+body.andy-active:not(.andy-cover-fallback) .comic-cover-bubble,
+body.andy-active:not(.andy-cover-fallback) .comic-path-bubble {
+  display: none !important;
+}
+
+body.andy-cover-fallback .andy-layer.is-on-cover,
+body.andy-cover-fallback .andy-layer.is-on-lane {
+  visibility: hidden !important;
 }
 
 /* Dev lab panel */
@@ -503,46 +574,13 @@
   cursor: pointer;
 }
 
-/* Lane card optional name field */
-.comic-path-name-wrap {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 12px;
-  text-align: left;
-}
-
-.comic-path-name-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink, #0b0805);
-}
-
-.comic-path-name-input {
-  width: 100%;
-  padding: 8px 10px;
-  background: var(--paper, #f2ebe0);
-  color: var(--ink, #0b0805);
-  border: 2.5px solid var(--ink, #0b0805);
-  box-shadow: 3px 3px 0 var(--ink, #0b0805);
-  font-size: 0.85rem;
-}
-
-.comic-path-name-input:focus-visible {
-  outline: 3px solid var(--amber, #ff7a1a);
-  outline-offset: 2px;
-}
-
 .andy-caret-mirror {
-  position: absolute;
+  position: fixed;
   visibility: hidden;
   white-space: pre;
   pointer-events: none;
-  left: 0;
-  top: 0;
+  left: -9999px;
+  top: -9999px;
 }
 
 /* Footer "Forget my name" button */

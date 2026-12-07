@@ -34,6 +34,8 @@ export const FEATURES = {
 };
 
 export const TIMINGS = {
+  coverScale: 0.72,
+  coverExtraTopMargin: 64,
   sitAfter: 4.5,
   impatientWatch: 8,
   impatientTap: 10,

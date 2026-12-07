@@ -526,6 +526,7 @@ export function createAndy({
       sleeping: sleepK > 0.6,
       dragging,
       calmMode,
+      perch: chosenPerch,
     }),
   };
 
@@ -671,37 +672,140 @@ export function createAndy({
     pop(pos.x, pos.y - (getScroll() || 0), kind === 'flip' ? 'Hya!' : kind === 'flex' ? 'Flex!' : 'Hey!');
   }
 
-  function getLaneSeatPos(sy, ch) {
-    if (!laneCardEl || !laneCardEl.isConnected) return null;
-    const torn = laneCardEl.querySelector('.comic-path-torn') || laneCardEl;
-    const r = torn.getBoundingClientRect();
-    const vvH = window.visualViewport ? window.visualViewport.height : vh;
-    const seatedDrop = (RIG_H - SEAT) * k;
-    const sitHeight = SEAT * k;
-    // Check if top edge has room for seated Andy; otherwise place on bubble edge or right beside card
-    if (r.top >= sitHeight * 0.65 && r.top <= vvH - 80) {
-      return {
-        x: clamp(r.right - 74 * k * 2, r.left + 80, vw - 50),
-        y: r.top + sy + seatedDrop + 4,
-        sitting: true,
-      };
-    }
-    const bub = laneCardEl.querySelector('.comic-path-bubble');
-    if (bub) {
-      const br = bub.getBoundingClientRect();
-      if (br.top >= sitHeight * 0.5) {
-        return {
-          x: clamp(br.right + 30, 50, vw - 50),
-          y: br.bottom + sy + seatedDrop * 0.4,
-          sitting: true,
-        };
+  let chosenPerch = null;
+  let coverFallback = false;
+
+  function rectsIntersect(a, b) {
+    return a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+  }
+
+  function getCoverObstacles(rootOverlay) {
+    if (!rootOverlay) return [];
+    const sel =
+      'h1, h2, .comic-cover-tagline, .comic-cover-top-strip, .comic-cover-prompt-eyebrow, .comic-cover-prompt-sub, .comic-cover-input, .comic-cover-submit-btn, .comic-cover-skip-btn, .comic-cover-quick-skip, .comic-cover-prompt-burst, .torn-tape, .comic-path-title, .comic-path-btn, input, button, a';
+    const els = rootOverlay.querySelectorAll(sel);
+    const out = [];
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        out.push({ l: r.left - 10, r: r.right + 10, t: r.top - 10, b: r.bottom + 10 });
       }
     }
-    return {
-      x: clamp(r.right + 44, 50, vw - 44),
-      y: Math.min(vvH - 12, r.bottom) + sy,
-      sitting: false,
-    };
+    return out;
+  }
+
+  function chooseCoverPerch(sy) {
+    if (!laneCardEl || !laneCardEl.isConnected) {
+      chosenPerch = null;
+      if (coverFallback && typeof document !== 'undefined') {
+        coverFallback = false;
+        document.body.classList.remove('andy-cover-fallback');
+      }
+      return null;
+    }
+
+    const torn = laneCardEl.querySelector('.comic-cover-prompt-torn, .comic-path-torn') || laneCardEl;
+    const r = torn.getBoundingClientRect();
+    const vvH = window.visualViewport ? window.visualViewport.height : vh;
+    const kCover = k * (TIMINGS.coverScale || 0.72);
+    const chC = RIG_H * kCover;
+    const cwC = RIG_W * kCover;
+    const seatedDrop = (RIG_H - SEAT) * kCover;
+    const bw = Math.max(bubbleEl?.offsetWidth || 0, Math.min(280, vw - 20));
+    const bh = Math.max(bubbleEl?.offsetHeight || 0, 56);
+    const pad = 8;
+
+    const rootOverlay = laneCardEl.closest('.comic-loader-overlay, [data-andy-lane-card]') || laneCardEl;
+    const coverFrame = laneCardEl.closest('.comic-loader-cover') || torn;
+    const fr = coverFrame.getBoundingClientRect();
+    const obs = getCoverObstacles(rootOverlay);
+
+    // Candidates in priority order (Section 4)
+    const candidates = [
+      { id: 'top-center', x: r.left + r.width * 0.5, edgeY: r.top + 4, sitting: true, bubbleSide: 'top' },
+      { id: 'top-left-third', x: r.left + r.width * 0.30, edgeY: r.top + 4, sitting: true, bubbleSide: 'top' },
+      { id: 'top-right-third', x: r.left + r.width * 0.70, edgeY: r.top + 4, sitting: true, bubbleSide: 'top' },
+      { id: 'top-center-right-bub', x: r.left + r.width * 0.5, edgeY: r.top + 4, sitting: true, bubbleSide: 'right' },
+      { id: 'top-center-left-bub', x: r.left + r.width * 0.5, edgeY: r.top + 4, sitting: true, bubbleSide: 'left' },
+      { id: 'top-left-side-bub', x: r.left + r.width * 0.28, edgeY: r.top + 4, sitting: true, bubbleSide: 'right' },
+      { id: 'top-right-side-bub', x: r.left + r.width * 0.72, edgeY: r.top + 4, sitting: true, bubbleSide: 'left' },
+      { id: 'outside-right', x: fr.right + cwC * 0.72, edgeY: Math.min(vvH - 16, r.bottom), sitting: false, bubbleSide: 'top' },
+      { id: 'outside-left', x: fr.left - cwC * 0.72, edgeY: Math.min(vvH - 16, r.bottom), sitting: false, bubbleSide: 'top' },
+      { id: 'below-card', x: r.left + r.width * 0.5, edgeY: Math.min(vvH - 12, r.bottom + chC * 1.1), sitting: false, bubbleSide: 'top' },
+    ];
+
+    let picked = null;
+    for (const cand of candidates) {
+      const vyFeet = cand.edgeY + (cand.sitting ? seatedDrop : 0);
+      const headTop = vyFeet - chC;
+      // Body + raised wave arm box
+      const bodyBox = {
+        l: cand.x - cwC * 0.45,
+        r: cand.x + cwC * 0.36,
+        t: headTop,
+        b: cand.sitting ? cand.edgeY + 6 : vyFeet,
+      };
+      // Bubble box
+      let bx = clamp(cand.x - bw / 2, pad, vw - bw - pad);
+      let by = headTop - bh - 18;
+      if (cand.bubbleSide === 'left') {
+        bx = cand.x - bw - 44;
+        by = headTop;
+      } else if (cand.bubbleSide === 'right') {
+        bx = cand.x + 44;
+        by = headTop;
+      }
+      const bubBox = { l: bx, r: bx + bw, t: by, b: by + bh };
+
+      // Check viewport bounds
+      if (
+        bodyBox.l < pad ||
+        bodyBox.r > vw - pad ||
+        bodyBox.t < pad ||
+        bodyBox.b > vvH - pad ||
+        bubBox.l < pad ||
+        bubBox.r > vw - pad ||
+        bubBox.t < pad ||
+        bubBox.b > vvH - pad
+      ) {
+        continue;
+      }
+
+      // Check obstacle intersections
+      let hits = false;
+      for (const o of obs) {
+        if (rectsIntersect(bodyBox, o) || rectsIntersect(bubBox, o)) {
+          hits = true;
+          break;
+        }
+      }
+      if (!hits) {
+        picked = {
+          id: cand.id,
+          x: cand.x,
+          y: vyFeet + sy,
+          sitting: cand.sitting,
+          bubbleSide: cand.bubbleSide,
+        };
+        break;
+      }
+    }
+
+    if (!picked) {
+      chosenPerch = null;
+      if (!coverFallback && typeof document !== 'undefined') {
+        coverFallback = true;
+        document.body.classList.add('andy-cover-fallback');
+      }
+      return null;
+    }
+
+    if (coverFallback && typeof document !== 'undefined') {
+      coverFallback = false;
+      document.body.classList.remove('andy-cover-fallback');
+    }
+    chosenPerch = picked;
+    return picked;
   }
 
   function pickIdleVarietyAct(isSitting) {
@@ -761,8 +865,9 @@ export function createAndy({
     const idle = t - lastActive + (debugState.idleBoost || 0);
     if (idle < 0.8) hangDone = false;
 
-    const ch = RIG_H * k;
-    const cwp = RIG_W * k;
+    const kEff = laneCardEl ? k * (TIMINGS.coverScale || 0.72) : k;
+    const ch = RIG_H * kEff;
+    const cwp = RIG_W * kEff;
     const env = getSeasonalAndTimeHeadProp();
     const sleepThreshold = laneCardEl ? TIMINGS.laneSleepAfter : env.night ? TIMINGS.nightSleepAfter : TIMINGS.sleepAfter;
 
@@ -821,7 +926,7 @@ export function createAndy({
 
     if (st.mode === 'air') {
       if (laneCardEl) {
-        const lp = getLaneSeatPos(sy, ch);
+        const lp = chooseCoverPerch(sy);
         if (lp) {
           pos.x = lp.x;
           pos.y = lp.y;
@@ -867,7 +972,7 @@ export function createAndy({
       Object.assign(P, dp);
       rotNow = dp.rot || 0;
     } else if (laneCardEl && st.mode === 'stand') {
-      const lp = getLaneSeatPos(sy, ch);
+      const lp = chooseCoverPerch(sy);
       if (lp) {
         pos.x = lp.x;
         pos.y = lp.y;
@@ -950,7 +1055,7 @@ export function createAndy({
         Ex = hpe.x;
         Ey = hpe.y;
       }
-      if (st.toSeat) {
+      if (st.toSeat && !laneCardEl) {
         Ex = target(st.cur).sitX;
         Ey = target(st.cur).top + (RIG_H - SEAT) * k;
       }
@@ -1397,10 +1502,11 @@ export function createAndy({
     P.prop = prop;
     const rise = pose(P);
 
-    const vyFeet = pos.y - sy + (planted && sitK < 0.01 ? rise * k : 0);
+    const vyFeet = pos.y - sy + (planted && sitK < 0.01 ? rise * kEff : 0);
     const yawS = 1 - 0.09 * Math.abs(P.yaw);
     rot = rotNow;
-    stage.style.transform = `translate3d(${pos.x.toFixed(1)}px,${vyFeet.toFixed(1)}px,0) rotate(${(lean * 0.3 + rot).toFixed(2)}deg) scale(${(k * yawS * squashX).toFixed(4)},${(k * sqY * stretch).toFixed(4)}) translate(-${ANCHOR_X}px,-${RIG_H}px)`;
+    stage.style.transform = `translate3d(${pos.x.toFixed(1)}px,${vyFeet.toFixed(1)}px,0) rotate(${(lean * 0.3 + rot).toFixed(2)}deg) scale(${(kEff * yawS * squashX).toFixed(4)},${(kEff * sqY * stretch).toFixed(4)}) translate(-${ANCHOR_X}px,-${RIG_H}px)`;
+    stage.style.visibility = laneCardEl && coverFallback ? 'hidden' : '';
 
     if (webHand) {
       const hv = rotv(HAND.x * k, -HAND.y * k, rot + lean * 0.3);
@@ -1415,12 +1521,12 @@ export function createAndy({
     const gy = laneCardEl ? pos.y - sy : ground.top - sy;
     const alt = Math.max(0, gy - (pos.y - sy));
     const sc = 1 / (1 + alt / (ch * 0.9));
-    shadow.style.transform = `translate3d(${pos.x.toFixed(1)}px,${(gy + 2).toFixed(1)}px,0) scale(${(k * 1.9 * sc).toFixed(3)},${(k * 1.9 * sc).toFixed(3)})`;
-    shadow.style.opacity = dragging || st.mode === 'hang' || (st.mode === 'jump' && st.web) ? 0 : ((0.35 + 0.65 * sc) * (1 - sitK)).toFixed(2);
+    shadow.style.transform = `translate3d(${pos.x.toFixed(1)}px,${(gy + 2).toFixed(1)}px,0) scale(${(kEff * 1.9 * sc).toFixed(3)},${(kEff * 1.9 * sc).toFixed(3)})`;
+    shadow.style.opacity = (laneCardEl && coverFallback) || dragging || st.mode === 'hang' || (st.mode === 'jump' && st.web) ? 0 : ((0.35 + 0.65 * sc) * (1 - sitK)).toFixed(2);
 
-    // Update speech bubble position
-    const headTopY = vyFeet - ch * (sitK > 0.5 ? 0.68 : 0.98);
-    bubble.update(now, pos.x, headTopY, vyFeet, vw, vh);
+    // Update speech bubble position (headTopY is always vyFeet - RIG_H * kEff)
+    const headTopY = vyFeet - ch;
+    bubble.update(now, pos.x, headTopY, vyFeet, vw, vh, chosenPerch?.bubbleSide || 'top');
   }
 
   function findCenteredReadBlock() {
@@ -1770,7 +1876,7 @@ export function createAndy({
   };
 
   // Delegated hover & focus cues (desktop pointer: fine only)
-  const canHover = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const canHover = typeof window !== 'undefined' && window.matchMedia && Boolean(window.matchMedia('(hover: hover) and (pointer: fine)')?.matches);
   let hoverIntentTimer = 0;
 
   const handleElementCue = (el) => {
@@ -2057,28 +2163,53 @@ export function createAndy({
       }
       spotifyTrack = track;
     },
-    setLaneCardEl(el) {
+    setLaneCardEl(el, opt = {}) {
       const wasOpen = Boolean(laneCardEl);
       laneCardEl = el || null;
-      if (laneCardEl && !wasOpen) {
+      if (laneCardEl) {
         lastActive = (performance.now() - t0) / 1000;
-        const lp = getLaneSeatPos(getScroll() || 0, RIG_H * k);
+        const lp = chooseCoverPerch(getScroll() || 0);
         if (lp) {
-          pos.x = lp.x;
-          pos.y = lp.y;
-          st.mode = 'stand';
-          sitting = lp.sitting;
-          sitK = lp.sitting ? 1 : 0;
+          if (opt.dropIn && !calmMode && !wasOpen) {
+            pos.x = lp.x;
+            pos.y = lp.y - RIG_H * k * (TIMINGS.coverScale || 0.72) * 0.9;
+            st.mode = 'jump';
+            st.t0 = performance.now();
+            st.from = { x: pos.x, y: pos.y };
+            st.toX = lp.x;
+            st.toY = lp.y;
+            st.fall = true;
+            st.web = false;
+            st.hop = false;
+            st.toSeat = lp.sitting;
+            st.toHang = false;
+            st.manual = true;
+            st.dur = 0.45;
+          } else {
+            pos.x = lp.x;
+            pos.y = lp.y;
+            st.mode = 'stand';
+            sitting = lp.sitting;
+            sitK = lp.sitting ? 1 : 0;
+          }
         }
-      } else if (!laneCardEl && wasOpen && pads.length) {
-        sitting = false;
-        sitK = 0;
-        const tg = target(0);
-        if (!calmMode) startJump(performance.now(), pos, { x: tg.cx, y: tg.top }, false, { dur: 0.55 });
-        else {
-          st.cur = 0;
-          pos.x = tg.cx;
-          pos.y = tg.top;
+      } else if (wasOpen) {
+        chosenPerch = null;
+        if (coverFallback && typeof document !== 'undefined') {
+          coverFallback = false;
+          document.body.classList.remove('andy-cover-fallback');
+        }
+        stage.style.visibility = '';
+        if (pads.length) {
+          sitting = false;
+          sitK = 0;
+          const tg = target(0);
+          if (!calmMode) startJump(performance.now(), pos, { x: tg.cx, y: tg.top }, false, { dur: 0.55 });
+          else {
+            st.cur = 0;
+            pos.x = tg.cx;
+            pos.y = tg.top;
+          }
         }
       }
     },

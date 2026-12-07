@@ -92,7 +92,7 @@ export function createBubbleManager({ bubbleEl, textEl, liveEl, onPopSound = () 
     if (bubbleEl) bubbleEl.classList.remove('is-open');
   }
 
-  function update(now, posX, headTopY, headBottomY, vw, vh) {
+  function update(now, posX, headTopY, headBottomY, vw, vh, preferredSide = 'top') {
     if (active && now >= active.expiresAt) {
       active = null;
       if (queue.length > 0) {
@@ -107,13 +107,24 @@ export function createBubbleManager({ bubbleEl, textEl, liveEl, onPopSound = () 
 
     const bw = bubbleEl.offsetWidth || 180;
     const bh = bubbleEl.offsetHeight || 48;
-    const margin = 12;
-    const clampedX = Math.max(bw / 2 + margin, Math.min(vw - bw / 2 - margin, posX));
-    const flipBelow = headTopY - bh - 18 < 54;
-    const y = flipBelow ? Math.min(vh - bh - margin, headBottomY + 14) : Math.max(margin, headTopY - bh - 14);
+    const margin = 10;
+    let x = Math.max(margin, Math.min(vw - bw - margin, posX - bw / 2));
+    let y = headTopY - bh - 18;
+    let flipBelow = false;
+
+    if (preferredSide === 'left') {
+      x = Math.max(margin, posX - bw - 48);
+      y = Math.max(margin, headTopY);
+    } else if (preferredSide === 'right') {
+      x = Math.min(vw - bw - margin, posX + 48);
+      y = Math.max(margin, headTopY);
+    } else if (preferredSide === 'below' || y < margin) {
+      flipBelow = true;
+      y = Math.min(vh - bh - margin, headBottomY + 14);
+    }
 
     bubbleEl.classList.toggle('is-below', flipBelow);
-    bubbleEl.style.transform = `translate3d(${(clampedX - bw / 2).toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    bubbleEl.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
   }
 
   return {
