@@ -85,15 +85,6 @@ export function createProps(J) {
     </svg>`)
   );
 
-  props.nightcap = mkDiv('nightcap', J.head);
-  props.nightcap.appendChild(
-    svgEl(`<svg viewBox="0 0 200 130" width="200" height="130" aria-hidden="true">
-      <path d="M28 106 C46 24, 134 18, 174 68 L142 106 Z" fill="#2f6bff" stroke="#0b0805" stroke-width="6"/>
-      <rect x="22" y="96" width="134" height="20" rx="10" fill="#a78bfa" stroke="#0b0805" stroke-width="5"/>
-      <circle cx="178" cy="72" r="14" fill="#f2ebe0" stroke="#0b0805" stroke-width="5"/>
-    </svg>`)
-  );
-
   props.witchHat = mkDiv('witch-hat', J.head);
   props.witchHat.appendChild(
     svgEl(`<svg viewBox="0 0 210 140" width="210" height="140" aria-hidden="true">
@@ -135,7 +126,6 @@ export function createProps(J) {
       props.headphones.style.display = headProp === 'headphones' ? 'block' : 'none';
       props.santaHat.style.display = headProp === 'santaHat' ? 'block' : 'none';
       props.partyHat.style.display = headProp === 'partyHat' ? 'block' : 'none';
-      props.nightcap.style.display = headProp === 'nightcap' ? 'block' : 'none';
       props.witchHat.style.display = headProp === 'witchHat' ? 'block' : 'none';
       props.greenWhiteGreenHeadband.style.display = headProp === 'greenWhiteGreenHeadband' ? 'block' : 'none';
     },

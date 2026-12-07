@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ACTS } from './acts';
 
 const PROPS = ['', 'phone', 'pencil', 'pen', 'miniLaptop', 'camera', 'megaphone'];
-const HEAD_PROPS = ['', 'headphones', 'santaHat', 'partyHat', 'nightcap', 'witchHat', 'greenWhiteGreenHeadband'];
+const HEAD_PROPS = ['', 'headphones', 'santaHat', 'partyHat', 'witchHat', 'greenWhiteGreenHeadband'];
 
 const AndyLab = ({ engineRef, onCalmChange, calmOverride }) => {
   const actNames = Object.keys(ACTS);

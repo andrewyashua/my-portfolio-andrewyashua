@@ -26,6 +26,7 @@
   height: 1506px;
   transform-origin: 0 0;
   will-change: transform;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
 }
 
 .andy-shadow {
@@ -35,10 +36,11 @@
   z-index: 800;
   pointer-events: none;
   width: 400px;
-  height: 44px;
-  margin: -22px 0 0 -200px;
+  height: 48px;
+  margin: -24px 0 0 -200px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.7), transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.38) 42%, transparent 72%);
+  filter: blur(3px);
   will-change: transform;
 }
 
@@ -410,14 +412,6 @@
   width: 140px;
   height: 140px;
   transform: rotate(5deg);
-}
-
-.andy-prop-nightcap {
-  left: -94px;
-  top: -308px;
-  width: 200px;
-  height: 130px;
-  transform: rotate(-8deg);
 }
 
 .andy-prop-witch-hat {

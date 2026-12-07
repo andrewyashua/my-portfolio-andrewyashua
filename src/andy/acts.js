@@ -21,16 +21,27 @@ export const ACTS = {
     dur: 3.0,
     loop: false,
     eval(t, w) {
-      return { oL: { w, s: 152, e: -12 + Math.sin(t * 9) * 26, r: 0 }, lookTX: 0, lookTY: 0 };
+      const ph = t * 6.8;
+      return {
+        oL: { w, s: 146 + Math.sin(ph) * 3, e: -4 + Math.sin(ph - 0.4) * 16, r: Math.sin(ph - 0.8) * 6 },
+        oR: { w: w * 0.35, s: 10, e: -10, r: 0 },
+        lean: (-2 + Math.sin(ph) * 1.2) * w,
+        headX: -0.18 * w,
+        lookTX: 0,
+        lookTY: 0,
+      };
     },
   },
   waveHello: {
     dur: 2.2,
     loop: false,
     eval(t, w) {
+      const ph = t * 7.4;
       return {
-        oL: { w, s: 158, e: -18 + Math.sin(t * 11) * 28, r: Math.sin(t * 11) * 10 },
-        lean: Math.sin(t * 3) * 2 * w,
+        oL: { w, s: 148 + Math.sin(ph) * 3, e: -6 + Math.sin(ph - 0.4) * 18, r: Math.sin(ph - 0.8) * 7 },
+        oR: { w: w * 0.35, s: 12, e: -12, r: 0 },
+        lean: (-2.5 + Math.sin(ph) * 1.4) * w,
+        headX: -0.2 * w,
         lookTX: 0,
         lookTY: -0.1,
       };

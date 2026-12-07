@@ -173,26 +173,59 @@ export function createAndy({
     const rise = [0, 0];
     const sit = P.sit || 0;
 
+    const walk = P.walk;
+    const walkAmp = walk ? clamp(walk.amp || 0, 0, 1) : 0;
+    const walkPh = walk ? walk.phase || 0 : 0;
+    const walkBob = walkAmp > 0.01 ? -Math.abs(Math.sin(walkPh)) * 4.5 * walkAmp : 0;
+
     function leg(i, hip, knee, ankle, thigh, shin, lift, sgn) {
       const sy1 = lerp(clamp(1 - 0.17 * lift, 0.55, 1), 0.42, sit);
       const sy2 = clamp(1 - 0.13 * lift, 0.6, 1);
-      const dang = Math.sin(t * 2.4 + (sgn > 0 ? 0 : Math.PI)) * (13 * sit + 6 * (P.dangle || 0));
-      tf(hip, 0, 0, lerp(sgn * (2 + shift * 1.1 * calm + 6 * ((P.fold || 0) + (P.tuck || 0))), sgn * 12, sit), 1, 1);
+      const dangPhase = t * 2.1 + (sgn > 0 ? 0 : 2.2);
+      const dang = Math.sin(dangPhase) * (13 * sit + 5.5 * (P.dangle || 0));
+      const dangKnee = (P.dangle || 0) * (10 + Math.cos(dangPhase) * 6);
+      const wStride = Math.sin(walkPh + (sgn > 0 ? 0 : Math.PI)) * walkAmp;
+      const wKnee = Math.max(0, -Math.cos(walkPh + (sgn > 0 ? 0 : Math.PI))) * 22 * walkAmp;
+      const wAnkle = Math.sin(walkPh + (sgn > 0 ? 0.5 : Math.PI + 0.5)) * 10 * walkAmp;
+      tf(
+        hip,
+        0,
+        0,
+        lerp(sgn * (2 + shift * 1.1 * calm + 6 * ((P.fold || 0) + (P.tuck || 0))), sgn * 12, sit) + wStride * 16,
+        1,
+        1
+      );
       if (thigh) thigh.style.transform = `scale(1,${sy1.toFixed(3)})`;
-      tf(knee, 0, -(1 - sy1) * THIGH, lerp(sgn * (4 + 17 * lift), sgn * 6, sit) + dang, 1, 1);
+      tf(
+        knee,
+        0,
+        -(1 - sy1) * THIGH,
+        lerp(sgn * (4 + 17 * lift), sgn * 6, sit) + dang + (sgn > 0 ? -1 : 1) * dangKnee + wKnee,
+        1,
+        1
+      );
       if (shin) shin.style.transform = `scale(1,${sy2.toFixed(3)})`;
-      tf(ankle, 0, -(1 - sy2) * SHIN, lerp(-sgn * (7 + 12 * lift), -sgn * 2, sit) - dang * 0.5, 1, 1);
+      tf(
+        ankle,
+        0,
+        -(1 - sy2) * SHIN,
+        lerp(-sgn * (7 + 12 * lift), -sgn * 2, sit) - dang * 0.5 + wAnkle,
+        1,
+        1
+      );
       rise[i] = (1 - sy1) * THIGH + (1 - sy2) * SHIN;
     }
     leg(0, J.hipL, J.kneeL, J.ankleL, J.thighL, J.shinL, liftL, 1);
     leg(1, J.hipR, J.kneeR, J.ankleR, J.thighR, J.shinR, liftR, -1);
 
     function arm(sh, el, wr, sgn, w, p, up, ph, o) {
-      const sway = (2.4 + Math.sin(t * 0.9 + ph) * 1.6) * calm;
+      const sway = (2.6 + Math.sin(t * 0.9 + ph) * 2.1 + breathe * 1.4) * calm;
+      const wArm = Math.sin(walkPh + (sgn > 0 ? Math.PI : 0)) * 16 * walkAmp;
+      const wElb = -8 * walkAmp + Math.sin(walkPh + (sgn > 0 ? Math.PI - 0.4 : -0.4)) * 8 * walkAmp;
       const pa = 60 + Math.sin(t * 6 + ph) * 3;
-      let s = lerp(lerp(lerp(sway, 26, w || 0), pa, p || 0), 128, up || 0);
-      let e = lerp(lerp(lerp(-(9 + Math.sin(t * 1.1 + ph) * 3 * calm), -82, w || 0), -5, p || 0), -22, up || 0);
-      let r = lerp(Math.sin(t * 1.3 + ph) * 3 * calm, -14, w || 0) - 4 * (p || 0) * Math.sin(t * 6);
+      let s = lerp(lerp(lerp(sway + wArm, 26, w || 0), pa, p || 0), 128, up || 0);
+      let e = lerp(lerp(lerp(-(9 + Math.sin(t * 1.1 + ph) * 4.5 * calm) + wElb, -82, w || 0), -5, p || 0), -22, up || 0);
+      let r = lerp(Math.sin(t * 1.3 + ph) * 4 * calm, -14, w || 0) - 4 * (p || 0) * Math.sin(t * 6);
       s = lerp(s, 20, sit);
       e = lerp(e, -22, sit);
       if (o && o.w > 0) {
@@ -200,29 +233,31 @@ export function createAndy({
         e = lerp(e, o.e, o.w);
         r = lerp(r, o.r || 0, o.w);
       }
-      tf(sh, 0, 0, sgn * s, 1, 1);
-      tf(el, 0, 0, sgn * e, 1, 1);
+      const raiseK = clamp(Math.abs(s) / 140, 0, 1);
+      const bendK = Math.min(1, Math.abs(e) / 90);
+      tf(sh, sgn * raiseK * 11, -raiseK * 4, sgn * s, 1, 1);
+      tf(el, 0, -bendK * 5, sgn * e, 1, 1);
       tf(wr, 0, 0, sgn * r, 1, 1);
     }
     arm(J.shL, J.elL, J.wrL, 1, P.wL, P.pL, P.up, 0, P.oL);
     arm(J.shR, J.elR, J.wrR, -1, P.wR, P.pR, P.up, 1.3, P.oR);
 
-    const bob = breathe * 2.2 * calm;
+    const bob = breathe * 3.0 * calm + walkBob;
     const twist =
       (P.lean || 0) +
-      shift * 0.9 * calm +
+      shift * 1.2 * calm +
       (P.yaw || 0) * 3.5 +
-      Math.sin(t * 1.2) * 1.6 * sit +
+      Math.sin(t * 1.2) * 1.8 * sit +
       (P.peek || 0) * 4 +
       (P.sleep || 0) * 3 +
       Math.sin(t * 9) * 5 * (P.dizzy || 0);
-    const sq = 1 + breathe * 0.008 * calm;
+    const sq = 1 + breathe * 0.013 * calm;
     tf(J.torso, 0, bob, twist, 1, sq);
     const headRot =
       -twist * 0.7 +
       (S.headX + (P.headX || 0)) * 9 +
       (P.yaw || 0) * 7 +
-      Math.sin(t * 0.8) * 1.2 * calm +
+      (Math.sin(t * 0.8) * 1.8 + Math.sin(t * 1.45) * 0.9) * calm +
       (P.peek || 0) * 6 +
       (P.sleep || 0) * 17 +
       Math.sin(t * 8) * 6 * (P.dizzy || 0);
@@ -419,7 +454,6 @@ export function createAndy({
     const nowD = currentDate();
     const hour = nowD.getHours();
     const isNight = FEATURES.timeOfDay && (hour >= 22 || hour < 5);
-    if (isNight) return { prop: 'nightcap', night: true };
 
     if (FEATURES.seasons) {
       const mm = String(nowD.getMonth() + 1).padStart(2, '0');
@@ -428,13 +462,13 @@ export function createAndy({
       if (BIRTHDAY) {
         const bFrom = typeof BIRTHDAY === 'string' ? BIRTHDAY : BIRTHDAY.from;
         const bTo = typeof BIRTHDAY === 'string' ? BIRTHDAY : BIRTHDAY.to;
-        if (matchDateRange(mmdd, bFrom, bTo)) return { prop: 'partyHat', birthday: true, night: false };
+        if (matchDateRange(mmdd, bFrom, bTo)) return { prop: 'partyHat', birthday: true, night: isNight };
       }
       for (const s of SEASONS) {
-        if (matchDateRange(mmdd, s.from, s.to)) return { prop: s.prop, night: false };
+        if (matchDateRange(mmdd, s.from, s.to)) return { prop: s.prop, night: isNight };
       }
     }
-    return { prop: '', night: false };
+    return { prop: '', night: isNight };
   }
 
   function playCueAct(id, opts = {}) {
@@ -1075,17 +1109,46 @@ export function createAndy({
         P.up = 0;
         webHand = true;
       } else {
-        pos.x = lerp(st.from.x, Ex, smooth(u));
-        let arc = st.fall ? 0 : st.hop ? ch * 0.35 : Math.max(ch * 0.55, Math.abs(Ey - st.from.y) * 0.12);
-        if (st.toHang) arc = ch * 0.15;
-        pos.y = lerp(st.from.y, Ey, st.fall ? u * u : u) - arc * 4 * u * (1 - u);
-        P.tuck = (st.toHang ? 0.6 : 1.5) * Math.pow(Math.sin(Math.PI * u), 0.6);
-        P.up = st.fall ? 0.9 : st.toHang ? 0.2 : 0.5 + 0.5 * Math.sin(Math.PI * u);
-        if (st.toHang) {
-          const gl = st.hangA.gripL;
-          const go = { w: smooth((u - 0.4) * 2), s: 178, e: -3, r: 0 };
-          if (gl) P.oL = go;
-          else P.oR = go;
+        const isShortWalk = st.hop && !st.fall && !st.toHang && !st.toSeat && Math.abs(Ex - st.from.x) < ch * 1.4;
+        if (isShortWalk) {
+          planted = true;
+          pos.x = lerp(st.from.x, Ex, smooth(u));
+          pos.y = lerp(st.from.y, Ey, u);
+          const dir = Ex >= st.from.x ? 1 : -1;
+          P.walk = { phase: u * Math.PI * 3, amp: Math.sin(Math.PI * u), dir };
+          P.lean += dir * 4 * Math.sin(Math.PI * u);
+          P.yaw = dir * 0.35 * Math.sin(Math.PI * u);
+        } else {
+          pos.x = lerp(st.from.x, Ex, u);
+          let arc = st.fall ? 0 : st.hop ? ch * 0.35 : Math.max(ch * 0.55, Math.abs(Ey - st.from.y) * 0.12);
+          if (st.toHang) arc = ch * 0.15;
+          pos.y = lerp(st.from.y, Ey, st.fall ? u * u : u) - arc * 4 * u * (1 - u);
+          // 3-phase jump: takeoff extension -> apex tuck -> landing prep
+          if (st.fall) {
+            P.tuck = 0.45 * (1 - u);
+            P.up = 0.85;
+            P.fold = 0.3 * u;
+          } else if (u < 0.24) {
+            const kTake = u / 0.24;
+            P.tuck = 0.2 + 0.5 * kTake;
+            P.up = 0.85 - 0.25 * kTake;
+          } else if (u < 0.72) {
+            const kApex = (u - 0.24) / 0.48;
+            P.tuck = 0.7 + 0.6 * Math.sin(Math.PI * kApex);
+            P.up = 0.6 - 0.2 * Math.sin(Math.PI * kApex);
+          } else {
+            const kLand = (u - 0.72) / 0.28;
+            P.tuck = 0.7 * (1 - kLand * 0.75);
+            P.fold = 0.38 * kLand;
+            P.up = 0.4 - 0.22 * kLand;
+          }
+          P.lean += clamp((Ex - st.from.x) / 140, -1, 1) * 6 * Math.sin(Math.PI * u);
+          if (st.toHang) {
+            const gl = st.hangA.gripL;
+            const go = { w: smooth((u - 0.4) * 2), s: 176, e: -4, r: 0 };
+            if (gl) P.oL = go;
+            else P.oR = go;
+          }
         }
       }
       stretch = 1 + (u < 0.25 ? 0.06 * (1 - u / 0.25) : 0.02);
@@ -1153,7 +1216,11 @@ export function createAndy({
         P.up = 0.4;
       } else if (st.rk === 'wave') {
         const wv = Math.sin(Math.PI * Math.min(1, ur * 1.1));
-        P.oL = { w: wv, s: 152, e: -12 + Math.sin(t * 11) * 26, r: 0 };
+        const ph = t * 7.0;
+        P.oL = { w: wv, s: 146 + Math.sin(ph) * 3, e: -4 + Math.sin(ph - 0.4) * 16, r: Math.sin(ph - 0.8) * 6 };
+        P.oR = { w: wv * 0.35, s: 10, e: -10, r: 0 };
+        P.lean += (-2 + Math.sin(ph) * 1.2) * wv;
+        P.headX += -0.18 * wv;
         lookTX = 0;
         lookTY = 0;
       } else {
@@ -1180,11 +1247,15 @@ export function createAndy({
       rotNow = hp.rot;
       P.dangle = 1;
       stretch = 1.02;
-      const grip = { w: 1, s: 178, e: -3, r: 0 };
+      P.lean += (hp.gripL ? -1 : 1) * (4 + Math.sin(th * 1.7) * 2);
+      const grip = { w: 1, s: 176, e: -4, r: 0 };
       const fa2 = Math.floor(th / 3.2) % 3;
-      let free = null;
-      if (fa2 === 0) free = { w: 1, s: 62 + Math.sin(th * 5) * 3, e: -5, r: 0 };
-      else if (fa2 === 1) free = { w: 1, s: 150, e: -12 + Math.sin(th * 9) * 26, r: 0 };
+      let free = { w: 1, s: 14 + Math.sin(th * 1.8) * 5, e: -14 + Math.sin(th * 2.2) * 5, r: 0 };
+      if (fa2 === 0) free = { w: 1, s: 48 + Math.sin(th * 3.5) * 6, e: -16 + Math.sin(th * 2.5) * 5, r: 0 };
+      else if (fa2 === 1) {
+        const ph = th * 6.8;
+        free = { w: 1, s: 146 + Math.sin(ph) * 3, e: -4 + Math.sin(ph - 0.4) * 16, r: Math.sin(ph - 0.8) * 6 };
+      }
       if (hp.gripL) {
         P.oL = grip;
         P.oR = free;
@@ -1214,7 +1285,11 @@ export function createAndy({
     aw += (actTarget - aw) * (1 - Math.exp(-dt * 6));
     const nowAct = aw > 0.02 ? act : '';
     if (nowAct === 'wave') {
-      P.oL = { w: aw, s: 152, e: -12 + Math.sin(t * 9) * 26, r: 0 };
+      const ph = t * 6.8;
+      P.oL = { w: aw, s: 146 + Math.sin(ph) * 3, e: -4 + Math.sin(ph - 0.4) * 16, r: Math.sin(ph - 0.8) * 6 };
+      P.oR = { w: aw * 0.35, s: 10, e: -10, r: 0 };
+      P.lean += (-2 + Math.sin(ph) * 1.2) * aw;
+      P.headX += -0.18 * aw;
       lookTX = 0;
       lookTY = 0;
     } else if (nowAct === 'phone') {
@@ -1350,11 +1425,12 @@ export function createAndy({
       if (gActive) P.yaw = G.yaw;
     }
 
-    // Slow scroll amble
+    // Slow scroll amble (walking gait)
     if (FEATURES.slowScrollAmble && Math.abs(dy) > 0.2 && Math.abs(vel) < 1.2) {
       if (!slowScrollStart) slowScrollStart = now;
-      if (now - slowScrollStart > 3000 && st.mode === 'stand') {
-        P.lean += Math.sin(t * 2.2) * 1.6;
+      if (now - slowScrollStart > 1600 && st.mode === 'stand' && sitK < 0.2) {
+        P.walk = { phase: t * 5.4, amp: 0.65, dir: dy > 0 ? 1 : -1 };
+        P.lean += Math.sin(t * 2.2) * 1.4;
       }
     } else {
       slowScrollStart = 0;
@@ -1433,10 +1509,15 @@ export function createAndy({
       lookTY = clamp((ptr.y - hyp) / (vh * 0.3), -1, 1);
       nextGlance = t + 0.6;
 
-      // Cursor stare game (mouse/pen only)
-      if (FEATURES.cursorStare && ptr.type !== 'touch' && !laneCardEl) {
+      // Cursor proximity curiosity & stare game (mouse/pen only)
+      if (ptr.type !== 'touch' && !laneCardEl) {
         const dist = Math.hypot(ptr.x - pos.x, ptr.y - (pos.y - sy - ch * 0.6));
-        if (dist < 250 && now - ptr.restAt > TIMINGS.starePokeMs && ptr.restAt > 0) {
+        if (dist < 200) {
+          const prox = 1 - dist / 200;
+          P.headX += lookTX * 0.25 * prox;
+          P.lean += lookTX * 1.4 * prox;
+        }
+        if (FEATURES.cursorStare && dist < 250 && now - ptr.restAt > TIMINGS.starePokeMs && ptr.restAt > 0) {
           ptr.restAt = now + 999999;
           playCueAct('cursor-stare-poke', {
             priority: CUE_PRIORITY.GAZE,
@@ -1485,19 +1566,20 @@ export function createAndy({
       lookTX = Math.sin(t * 13);
       lookTY = Math.cos(t * 11) * 0.6;
     }
-    S.eyeX += (lookTX - S.eyeX) * 0.28;
-    if (st.mode !== 'jump') S.eyeY += (lookTY - S.eyeY) * 0.28;
-    S.headX += (S.eyeX - S.headX) * 0.05;
-    S.headY += (S.eyeY - S.headY) * 0.05;
+    S.eyeX += (lookTX - S.eyeX) * 0.36;
+    if (st.mode !== 'jump') S.eyeY += (lookTY - S.eyeY) * 0.36;
+    S.headX += (S.eyeX - S.headX) * 0.11;
+    S.headY += (S.eyeY - S.headY) * 0.11;
 
     if (t > nextBlink) {
       blinkStart = t;
       nextBlink = t + 1.8 + Math.random() * 3.4;
       if (Math.random() < 0.2) nextBlink = t + 0.28;
     }
-    const bt = (t - blinkStart) / 0.2;
-    S.blink = bt >= 0 && bt <= 1 ? Math.sin(bt * Math.PI) : 0;
-    if (sleepK > 0.4) S.blink = Math.max(S.blink, sleepK);
+    const bt = (t - blinkStart) / 0.22;
+    const blinkCurve = bt >= 0 && bt <= 1 ? Math.pow(Math.sin(bt * Math.PI), 0.72) : 0;
+    const relaxedLid = 0.1 + (sleepK > 0 ? sleepK * 0.9 : 0);
+    S.blink = Math.max(relaxedLid, blinkCurve, sleepK > 0.4 ? sleepK : 0);
 
     P.prop = prop;
     const rise = pose(P);
@@ -1681,7 +1763,29 @@ export function createAndy({
             return;
           }
         }
-        if (st.mode === 'stand') reactStart(now, ['wave', 'flex', 'flip'][Math.floor(Math.random() * 3)]);
+        if (st.mode === 'stand') {
+          if (Math.random() < 0.45) {
+            reactStart(now, ['wave', 'flex', 'flip'][Math.floor(Math.random() * 3)]);
+          } else {
+            const tapActs = [
+              { act: 'waveHello', label: 'Hey!' },
+              { act: 'thumbsUp', label: 'Nice!' },
+              { act: 'powerPose', label: 'Bam!' },
+              { act: 'laugh', label: 'Haha!' },
+              { act: 'fistBump', label: 'Yo!' },
+              { act: 'bow', label: 'Ta-da!' },
+              { act: 'backflip', label: 'Hya!' },
+            ];
+            const pick = tapActs[Math.floor(Math.random() * tapActs.length)];
+            sfx.pop();
+            pop(pos.x, pos.y - sy, pick.label);
+            playCueAct(`tap-${pick.act}`, {
+              priority: CUE_PRIORITY.TAP,
+              act: pick.act,
+              replaceSame: true,
+            });
+          }
+        }
       }
       return;
     }
