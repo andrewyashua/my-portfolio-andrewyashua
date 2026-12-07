@@ -102,7 +102,7 @@ const Footer = () => {
           className="andy-forget-btn font-mono"
           onClick={() => {
             forget();
-            say("Okay, we've never met.", { priority: CUE_PRIORITY.SCENE, bypassBudget: true });
+            say("Okay, we've never met.", { priority: CUE_PRIORITY.SCENE, bypassBudget: true, replace: true });
           }}
         >
           Forget my name

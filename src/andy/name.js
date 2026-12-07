@@ -9,7 +9,7 @@
 
 // eslint-disable-next-line no-control-regex
 const CONTROL_RE = /[\u0000-\u001F\u007F-\u009F]/g;
-const ALLOWED_CHAR_RE = /[\p{L}\p{M}\p{N} '.\-]/u;
+const ALLOWED_CHAR_RE = /[\p{L}\p{M}\p{N} '.-]/u;
 
 export function cleanName(raw) {
   if (typeof raw !== 'string') {

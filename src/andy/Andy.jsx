@@ -7,9 +7,6 @@ import { CUE_PRIORITY, NAME_EASTER_EGGS, FEATURES } from './config';
 import { useVisitor } from '../context/VisitorContext';
 import './andy.css';
 
-const OVERLAY_SELECTOR =
-  '.comic-loader-overlay, .comic-mobile-drawer, .comic-path-modal-overlay, [role="dialog"]:not([data-andy-lane-card])';
-
 // Lazy dev-only lab import (tree-shaken in production)
 const AndyLab =
   process.env.NODE_ENV !== 'production' ? require('./lab').default : null;

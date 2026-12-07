@@ -1544,7 +1544,7 @@ export function createAndy({
   function onTap(e, now) {
     const tNow = (now - t0) / 1000;
     if (calmMode || !pads.length || paused || laneCardEl) return;
-    if (st.mode !== 'stand' && st.mode !== 'land' && st.mode !== 'hang') return;
+    if (st.mode !== 'stand' && st.mode !== 'land' && st.mode !== 'hang' && st.mode !== 'react') return;
     if (e.target && e.target.closest && e.target.closest(INTERACTIVE)) return;
 
     const sy = getScroll() || 0;
@@ -1555,24 +1555,27 @@ export function createAndy({
     const inChar = Math.abs(x - pos.x) < cw * 0.55 && y > pos.y - sy - ch && y < pos.y - sy + 8;
 
     if (inChar) {
-      if (st.mode === 'stand') {
+      if (st.mode === 'stand' || st.mode === 'react' || st.mode === 'land') {
         lastActive = tNow;
         if (FEATURES.fiveClickGrump) {
           clickTimes.push(now);
           while (clickTimes.length && now - clickTimes[0] > TIMINGS.fiveClickWindowMs) clickTimes.shift();
           if (clickTimes.length >= 5) {
             clickTimes.length = 0;
-            bubble.say('Okay, okay…', { priority: CUE_PRIORITY.TAP, bypassBudget: true });
+            st.mode = 'stand';
+            rot = 0;
+            bubble.say('Okay, okay…', { priority: CUE_PRIORITY.TAP, bypassBudget: true, replace: true });
             playCueAct('five-click-grump', {
               priority: CUE_PRIORITY.TAP + 5,
               act: 'armsCrossedGrumpy',
               dur: 1500,
+              replaceSame: true,
               onEnd: () => playCueAct('five-click-laugh', { priority: CUE_PRIORITY.TAP + 5, act: 'laugh', dur: 1600 }),
             });
             return;
           }
         }
-        reactStart(now, ['wave', 'flex', 'flip'][Math.floor(Math.random() * 3)]);
+        if (st.mode === 'stand') reactStart(now, ['wave', 'flex', 'flip'][Math.floor(Math.random() * 3)]);
       }
       return;
     }
@@ -1872,11 +1875,11 @@ export function createAndy({
       if (konamiIdx === KONAMI.length) {
         konamiIdx = 0;
         const now = performance.now();
-        if (now - lastKonamiAt > TIMINGS.konamiCooldownMs) {
+        if (!lastKonamiAt || now - lastKonamiAt > TIMINGS.konamiCooldownMs) {
           lastKonamiAt = now;
-          bubble.say('+30 lives', { priority: CUE_PRIORITY.SCENE, bypassBudget: true });
+          bubble.say('+30 lives', { priority: CUE_PRIORITY.SCENE, bypassBudget: true, replace: true });
           spawnConfetti();
-          playCueAct('konami-flip', { priority: CUE_PRIORITY.SCENE, act: 'backflip', dur: 850 });
+          playCueAct('konami-flip', { priority: CUE_PRIORITY.SCENE, act: 'backflip', dur: 850, replaceSame: true });
         }
       }
     } else {

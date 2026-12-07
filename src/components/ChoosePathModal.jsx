@@ -172,16 +172,16 @@ const ChoosePathModal = () => {
     }, 2500);
 
     if (res.stripped) {
-      eng.cue('name-strip', { priority: CUE_PRIORITY.SCENE, act: 'headScratch', dur: 1400, cooldown: 4000 });
+      eng.cue('name-strip', { priority: CUE_PRIORITY.SCENE, act: 'headScratch', dur: 1400, cooldown: 4000, replaceSame: true });
     }
     if ((res.truncated || Array.from(raw).length >= 24) && !longWarnedRef.current) {
       longWarnedRef.current = true;
-      eng.say('whoa, long one!', { priority: CUE_PRIORITY.SCENE, ms: 2200, bypassBudget: true });
+      eng.say('whoa, long one!', { priority: CUE_PRIORITY.SCENE, ms: 2200, bypassBudget: true, replace: true });
     }
     if (hadTextRef.current && res.empty) {
-      eng.cue('name-clear', { priority: CUE_PRIORITY.SCENE, act: 'shrug', dur: 1200 });
+      eng.cue('name-clear', { priority: CUE_PRIORITY.SCENE, act: 'shrug', dur: 1200, replaceSame: true });
     } else if (raw.endsWith(' ')) {
-      eng.cue('name-word-nod', { priority: CUE_PRIORITY.GAZE, act: 'bow', dur: 650, restart: true });
+      eng.cue('name-word-nod', { priority: CUE_PRIORITY.GAZE, act: 'bow', dur: 650, restart: true, replaceSame: true });
     }
     hadTextRef.current = !res.empty;
   };
@@ -202,12 +202,13 @@ const ChoosePathModal = () => {
       const saved = commitStoredName();
       const eng = getAndyController();
       if (eng) {
-        eng.cue('name-enter', { priority: CUE_PRIORITY.SCENE, act: 'waveHello', dur: 1800 });
+        eng.cue('name-enter', { priority: CUE_PRIORITY.SCENE, act: 'waveHello', dur: 1800, replaceSame: true });
         if (saved) {
           eng.say(`Nice to meet you, ${saved}! Now pick a lane.`, {
             priority: CUE_PRIORITY.SCENE,
             ms: 2800,
             bypassBudget: true,
+            replace: true,
           });
         }
       }
@@ -254,7 +255,7 @@ const ChoosePathModal = () => {
       } else {
         eng.cue('lane-skip', { priority: CUE_PRIORITY.SCENE, act: 'shrug', dur: 1000 });
       }
-      eng.say(resp.bubble, { priority: CUE_PRIORITY.SCENE, ms: 2000, bypassBudget: true });
+      eng.say(resp.bubble, { priority: CUE_PRIORITY.SCENE, ms: 2000, bypassBudget: true, replace: true });
     }
 
     closeTimerRef.current = window.setTimeout(() => {
@@ -270,15 +271,15 @@ const ChoosePathModal = () => {
         const effectiveName = savedName || storage.get(STORAGE_KEYS.NAME) || '';
         const egg = effectiveName ? NAME_EASTER_EGGS[effectiveName.toLowerCase()] : '';
         if (egg) {
-          heroEng.cue('welcome-egg', { priority: CUE_PRIORITY.SCENE, act: 'laugh', dur: 1800 });
-          heroEng.say(egg, { priority: CUE_PRIORITY.SCENE, ms: 3400, bypassBudget: true });
+          heroEng.cue('welcome-egg', { priority: CUE_PRIORITY.SCENE, act: 'laugh', dur: 1800, replaceSame: true });
+          heroEng.say(egg, { priority: CUE_PRIORITY.SCENE, ms: 3400, bypassBudget: true, replace: true });
         } else if (effectiveName) {
-          heroEng.cue('welcome-name', { priority: CUE_PRIORITY.SCENE, act: pickWelcomeAct(), dur: 1800 });
-          heroEng.say(`Welcome, ${effectiveName}!`, { priority: CUE_PRIORITY.SCENE, ms: 3500, bypassBudget: true });
+          heroEng.cue('welcome-name', { priority: CUE_PRIORITY.SCENE, act: pickWelcomeAct(), dur: 1800, replaceSame: true });
+          heroEng.say(`Welcome, ${effectiveName}!`, { priority: CUE_PRIORITY.SCENE, ms: 3500, bypassBudget: true, replace: true });
           heroEng.playWelcomeTada();
         } else {
-          heroEng.cue('welcome-stranger', { priority: CUE_PRIORITY.SCENE, act: 'waveHello', dur: 1800 });
-          heroEng.say('Welcome, stranger!', { priority: CUE_PRIORITY.SCENE, ms: 3200, bypassBudget: true });
+          heroEng.cue('welcome-stranger', { priority: CUE_PRIORITY.SCENE, act: 'waveHello', dur: 1800, replaceSame: true });
+          heroEng.say('Welcome, stranger!', { priority: CUE_PRIORITY.SCENE, ms: 3200, bypassBudget: true, replace: true });
         }
 
         if ((laneKey === 'hiring' || laneKey === 'collaborate') && resp.followUp) {
