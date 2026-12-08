@@ -377,3 +377,15 @@ body.light .featured-camply {
     justify-content: center;
     margin-top: 48px;
 }
+
+@media (max-width: 768px) {
+    .camply-glow {
+        filter: none;
+        opacity: 0.65;
+    }
+
+    .project-card {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}

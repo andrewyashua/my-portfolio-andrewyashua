@@ -4400,3 +4400,21 @@ section[id] {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   MOBILE GPU PERFORMANCE (disable expensive blurs/drop-shadows on touch/small screens)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .comic-visitor-modal-backdrop,
+  .comic-navbar,
+  .comic-drawer-backdrop,
+  .comic-music-bar,
+  .comic-toast {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .comic-visitor-modal-backdrop {
+    background: rgba(11, 8, 5, 0.92);
+  }
+}

@@ -708,6 +708,11 @@ export function createAndy({
 
   let chosenPerch = null;
   let coverFallback = false;
+  let perchCache = null;
+  let perchCacheAt = 0;
+  let perchCacheEl = null;
+  let perchCacheW = 0;
+  let perchCacheH = 0;
 
   function rectsIntersect(a, b) {
     return a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
@@ -728,14 +733,27 @@ export function createAndy({
     return out;
   }
 
-  function chooseCoverPerch(sy) {
+  function chooseCoverPerch(sy, nowMs = performance.now()) {
     if (!laneCardEl || !laneCardEl.isConnected) {
       chosenPerch = null;
+      perchCache = null;
+      perchCacheEl = null;
       if (coverFallback && typeof document !== 'undefined') {
         coverFallback = false;
         document.body.classList.remove('andy-cover-fallback');
       }
       return null;
+    }
+
+    if (
+      perchCache &&
+      perchCacheEl === laneCardEl &&
+      perchCacheW === vw &&
+      perchCacheH === vh &&
+      nowMs - perchCacheAt < 350
+    ) {
+      chosenPerch = perchCache;
+      return perchCache;
     }
 
     const torn = laneCardEl.querySelector('.comic-cover-prompt-torn, .comic-path-torn') || laneCardEl;
@@ -826,7 +844,28 @@ export function createAndy({
     }
 
     if (!picked) {
+      // Peep from behind the top edge of the torn card (e.g. mobile cover / narrow viewports)
+      const peepX = clamp(r.left + r.width * 0.56, pad + cwC * 0.3, vw - pad - cwC * 0.3);
+      const peepFeetY = r.top + chC * 0.58;
+      if (r.top > 56 && peepFeetY - chC > 8) {
+        picked = {
+          id: 'peep-behind-card',
+          x: peepX,
+          y: peepFeetY + sy,
+          sitting: false,
+          bubbleSide: 'top',
+          clipAtY: r.top + 6,
+        };
+      }
+    }
+
+    if (!picked) {
       chosenPerch = null;
+      perchCache = null;
+      perchCacheEl = laneCardEl;
+      perchCacheW = vw;
+      perchCacheH = vh;
+      perchCacheAt = nowMs;
       if (!coverFallback && typeof document !== 'undefined') {
         coverFallback = true;
         document.body.classList.add('andy-cover-fallback');
@@ -839,6 +878,11 @@ export function createAndy({
       document.body.classList.remove('andy-cover-fallback');
     }
     chosenPerch = picked;
+    perchCache = picked;
+    perchCacheEl = laneCardEl;
+    perchCacheW = vw;
+    perchCacheH = vh;
+    perchCacheAt = nowMs;
     return picked;
   }
 
@@ -960,7 +1004,7 @@ export function createAndy({
 
     if (st.mode === 'air') {
       if (laneCardEl) {
-        const lp = chooseCoverPerch(sy);
+        const lp = chooseCoverPerch(sy, now);
         if (lp) {
           pos.x = lp.x;
           pos.y = lp.y;
@@ -1006,13 +1050,14 @@ export function createAndy({
       Object.assign(P, dp);
       rotNow = dp.rot || 0;
     } else if (laneCardEl && st.mode === 'stand') {
-      const lp = chooseCoverPerch(sy);
+      const lp = chooseCoverPerch(sy, now);
       if (lp) {
         pos.x = lp.x;
         pos.y = lp.y;
         sitting = lp.sitting;
         sitK += ((sitting ? 1 : 0) - sitK) * (1 - Math.exp(-dt * 8));
         P.sit = sitK;
+        if (lp.clipAtY != null) P.peek = 0.22;
       }
     } else if (st.mode === 'stand') {
       if (!calmMode) {
@@ -1532,7 +1577,7 @@ export function createAndy({
       }
     } else if (FEATURES.readAlong && calmModeIdle && idle > 2 && !laneCardEl) {
       // Read-along scan across centered text block
-      const readEl = findCenteredReadBlock();
+      const readEl = findCenteredReadBlock(now);
       if (readEl) {
         const rr = readEl.getBoundingClientRect();
         const scan = (Math.sin(t * 1.8) + 1) * 0.5;
@@ -1589,6 +1634,12 @@ export function createAndy({
     rot = rotNow;
     stage.style.transform = `translate3d(${pos.x.toFixed(1)}px,${vyFeet.toFixed(1)}px,0) rotate(${(lean * 0.3 + rot).toFixed(2)}deg) scale(${(kEff * yawS * squashX).toFixed(4)},${(kEff * sqY * stretch).toFixed(4)}) translate(-${ANCHOR_X}px,-${RIG_H}px)`;
     stage.style.visibility = laneCardEl && coverFallback ? 'hidden' : '';
+    if (laneCardEl && chosenPerch && chosenPerch.clipAtY != null) {
+      const clipBottom = Math.max(0, (vyFeet - chosenPerch.clipAtY) / kEff);
+      stage.style.clipPath = `inset(0px 0px ${clipBottom.toFixed(1)}px 0px)`;
+    } else if (stage.style.clipPath) {
+      stage.style.clipPath = '';
+    }
 
     if (webHand) {
       const hv = rotv(HAND.x * k, -HAND.y * k, rot + lean * 0.3);
@@ -1604,14 +1655,25 @@ export function createAndy({
     const alt = Math.max(0, gy - (pos.y - sy));
     const sc = 1 / (1 + alt / (ch * 0.9));
     shadow.style.transform = `translate3d(${pos.x.toFixed(1)}px,${(gy + 2).toFixed(1)}px,0) scale(${(kEff * 1.9 * sc).toFixed(3)},${(kEff * 1.9 * sc).toFixed(3)})`;
-    shadow.style.opacity = (laneCardEl && coverFallback) || dragging || st.mode === 'hang' || (st.mode === 'jump' && st.web) ? 0 : ((0.35 + 0.65 * sc) * (1 - sitK)).toFixed(2);
+    shadow.style.opacity =
+      (laneCardEl && (coverFallback || chosenPerch?.clipAtY != null)) ||
+      dragging ||
+      st.mode === 'hang' ||
+      (st.mode === 'jump' && st.web)
+        ? 0
+        : ((0.35 + 0.65 * sc) * (1 - sitK)).toFixed(2);
 
     // Update speech bubble position (headTopY is always vyFeet - RIG_H * kEff)
     const headTopY = vyFeet - ch;
     bubble.update(now, pos.x, headTopY, vyFeet, vw, vh, chosenPerch?.bubbleSide || 'top');
   }
 
-  function findCenteredReadBlock() {
+  let cachedReadBlock = null;
+  let lastReadCheckAt = 0;
+
+  function findCenteredReadBlock(nowMs = performance.now()) {
+    if (nowMs - lastReadCheckAt < 400) return cachedReadBlock;
+    lastReadCheckAt = nowMs;
     const blocks = document.querySelectorAll('[data-andy-read], main p, main li');
     const mid = vh * 0.5;
     let best = null;
@@ -1625,6 +1687,7 @@ export function createAndy({
         best = el;
       }
     }
+    cachedReadBlock = best;
     return best;
   }
 
@@ -1647,6 +1710,7 @@ export function createAndy({
         best = i;
       }
     }
+    cachedReadBlock = best;
     return best;
   }
 

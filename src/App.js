@@ -103,12 +103,15 @@ function AppShell() {
     }
   }, []);
 
-  // Initialize Lenis smooth scroll (respecting prefers-reduced-motion)
+  // Initialize Lenis smooth scroll (respecting prefers-reduced-motion and skipping touch devices)
   useEffect(() => {
     const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia
       ? window.matchMedia('(prefers-reduced-motion: reduce)')?.matches
       : false;
-    if (prefersReducedMotion) return;
+    const isCoarsePointer = typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(pointer: coarse)')?.matches
+      : false;
+    if (prefersReducedMotion || isCoarsePointer) return;
 
     const lenis = new Lenis({
       duration: 1.1,
@@ -120,12 +123,13 @@ function AppShell() {
       touchMultiplier: 1.5,
     });
 
+    let rafId = 0;
     function raf(time) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    const rafId = requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     return () => {
       cancelAnimationFrame(rafId);
