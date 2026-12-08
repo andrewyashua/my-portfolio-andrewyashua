@@ -507,10 +507,21 @@
   z-index: 100005;
 }
 
-/* Hide original static bubbles while Andy is active and has a valid perch */
+/* Hide original static bubbles while Andy is active and has a valid perch (keep layout space to prevent card shake) */
 body.andy-active:not(.andy-cover-fallback) .comic-cover-bubble,
 body.andy-active:not(.andy-cover-fallback) .comic-path-bubble {
-  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 768px) {
+  .andy-stage {
+    filter: none;
+  }
+
+  .andy-shadow {
+    filter: none;
+  }
 }
 
 body.andy-cover-fallback .andy-layer.is-on-cover,
